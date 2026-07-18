@@ -1,0 +1,21 @@
+# Core
+Django>=5.1
+psycopg2-binary>=2.9.9
+Pillow>=10.4.0
+django-environ>=0.11.2
+
+# Development
+django-debug-toolbar>=4.4.6
+black>=24.8.0
+isort>=5.13.2
+flake8>=7.1.0
+
+# Optional / Future
+django-allauth>=0.63.6          # для расширенной авторизации
+django-modeltranslation>=0.18.0 # для мультиязычности моделей
+djangorestframework>=3.15.2    # для API
+drf-spectacular>=0.27.2        # Swagger документация
+
+# Production
+gunicorn>=23.0.0
+whitenoise>=6.7.0
