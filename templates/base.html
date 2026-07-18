@@ -1,0 +1,82 @@
+{% load static i18n %}
+
+<!DOCTYPE html>
+<html lang="{% get_current_language %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Basic SEO -->
+    <title>{% block title %}Revolution Idle Wiki — Интерактивная карта прогресса{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Интерактивная база знаний и карта развития для игры Revolution Idle. Орбиты, гайды, механики и прогресс.{% endblock %}">
+    <meta name="keywords" content="Revolution Idle, wiki, гайды, карта прогресса, idle game, prestige, ascension">
+    <meta name="author" content="Revolution Idle Wiki">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Social -->
+    <meta property="og:title" content="{% block og_title %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{% static 'img/og-image.jpg' %}">
+    <meta property="og:site_name" content="Revolution Idle Wiki">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{% endblock %}">
+
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <div class="logo">
+                <h1>{% trans "Revolution Idle Wiki" %}</h1>
+            </div>
+            
+            <div class="header-controls">
+                <!-- Поиск -->
+                <div class="search-bar">
+                    <input type="text" id="global-search" placeholder="{% trans 'Поиск по гайдам...' %}">
+                </div>
+                
+                <!-- Переключатель языка -->
+                <div class="lang-switch">
+                    <a href="{% url 'set_language' %}?language=ru" class="{% if LANGUAGE_CODE == 'ru' %}active{% endif %}">🇷🇺 RU</a>
+                    <a href="{% url 'set_language' %}?language=en" class="{% if LANGUAGE_CODE == 'en' %}active{% endif %}">🇬🇧 EN</a>
+                </div>
+                
+                <!-- Авторизация -->
+                <div class="auth">
+                    {% if user.is_authenticated %}
+                        <span>{% trans "Привет" %}, {{ user.username }}</span>
+                    {% else %}
+                        <a href="#">{% trans "Войти" %}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2026 Revolution Idle Wiki. {% trans "Все права защищены." %}</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/api.js' %}"></script>
+    <script src="{% static 'js/tree.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
