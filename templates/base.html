@@ -1,7 +1,8 @@
 {% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 <!DOCTYPE html>
-<html lang="{% get_current_language %}">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,14 +49,24 @@
                 
                 <!-- Переключатель языка -->
                 <div class="lang-switch">
-                    <a href="{% url 'set_language' %}?language=ru" class="{% if LANGUAGE_CODE == 'ru' %}active{% endif %}">🇷🇺 RU</a>
-                    <a href="{% url 'set_language' %}?language=en" class="{% if LANGUAGE_CODE == 'en' %}active{% endif %}">🇬🇧 EN</a>
+                    <form action="/i18n/setlang/" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button name="language" value="ru">
+                            🇷🇺 RU
+                        </button>
+                        <button name="language" value="en">
+                            🇬🇧 EN
+                        </button>
+                    </form>
                 </div>
                 
                 <!-- Авторизация -->
                 <div class="auth">
                     {% if user.is_authenticated %}
-                        <span>{% trans "Привет" %}, {{ user.username }}</span>
+                        <span>
+                            {% blocktrans with username=user.username %}Привет, {{ username }}{% endblocktrans %}
+                        </span>
                     {% else %}
                         <a href="#">{% trans "Войти" %}</a>
                     {% endif %}
@@ -76,6 +87,14 @@
     </footer>
 
     <script src="{% static 'js/api.js' %}"></script>
+    <script src="{% static 'js/utils.js' %}"></script>
+    <script src="{% static 'js/layout.js' %}"></script>
+    <script src="{% static 'js/renderer.js' %}"></script>
+    <script src="{% static 'js/controls.js' %}"></script>
+    <script src="{% static 'js/selection.js' %}"></script>
+    <script src="{% static 'js/guide.js' %}"></script>
+    <script src="{% static 'js/search.js' %}"></script>
+    <script src="{% static 'js/animations.js' %}"></script>
     <script src="{% static 'js/tree.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>

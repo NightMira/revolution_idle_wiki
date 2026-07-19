@@ -60,3 +60,21 @@ mg: migrate
 rs: runserver
 
 runserver: dev
+
+messages:
+	python manage.py makemessages \
+	-l en \
+	--ignore=venv/* \
+	--ignore=node_modules/* \
+	--ignore=static/* \
+	--ignore=media/*
+
+	python manage.py makemessages \
+	-l ru \
+	--ignore=venv/* \
+	--ignore=node_modules/* \
+	--ignore=static/* \
+	--ignore=media/*
+
+compile:
+	python manage.py compilemessages
