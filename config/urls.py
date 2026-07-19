@@ -10,4 +10,5 @@ urlpatterns = [
     path('i18n/setlang/', set_language, name='set_language'),
     path('sitemap.xml', sitemap, {'sitemaps': {'nodes': NodeSitemap}}, name='django.contrib.sitemaps.views.sitemap'),
     path('', include('wiki.urls')),
+    path('api/', include('api.urls')),
 ]
