@@ -1,81 +1,252 @@
-// Controls for SVG Tree (Zoom + Pan)
+// controls.js
+// Revolution Idle Wiki
+// D3 Zoom & Pan Controller
 
 const Controls = {
+
     svg: null,
-    scale: 1,
-    minScale: 0.4,
-    maxScale: 3.5,
-    translateX: 0,
-    translateY: 0,
-    isDragging: false,
-    lastX: 0,
-    lastY: 0,
+    viewport: null,
+    zoom: null,
 
-    init(svgElement) {
-        this.svg = svgElement;
-        this.attachEvents();
+    minScale: 0.35,
+    maxScale: 4,
+
+    currentTransform: d3.zoomIdentity,
+
+    init(svgSelector = "#tree-svg") {
+
+        this.svg = d3.select(svgSelector);
+
+        this.viewport = this.svg.select("#viewport");
+
+        this.createZoom();
+
+        this.attachShortcuts();
+
     },
 
-    attachEvents() {
-        // Wheel Zoom
-        this.svg.addEventListener('wheel', (e) => {
-            e.preventDefault();
-            const rect = this.svg.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
+    //-----------------------------------------
+    // Zoom
+    //-----------------------------------------
 
-            const delta = e.deltaY > 0 ? -0.1 : 0.1;
-            const newScale = Math.max(this.minScale, Math.min(this.maxScale, this.scale + delta));
+    createZoom() {
 
-            // Zoom to cursor
-            this.translateX = mouseX - (mouseX - this.translateX) * (newScale / this.scale);
-            this.translateY = mouseY - (mouseY - this.translateY) * (newScale / this.scale);
-            this.scale = newScale;
+        this.zoom = d3.zoom()
 
-            this.updateTransform();
-        });
+            .scaleExtent([
+                this.minScale,
+                this.maxScale
+            ])
 
-        // Mouse Drag (Pan)
-        this.svg.addEventListener('mousedown', (e) => {
-            if (e.button === 0) {
-                this.isDragging = true;
-                this.lastX = e.clientX;
-                this.lastY = e.clientY;
-                this.svg.style.cursor = 'grabbing';
+            .filter(event => {
+
+                // ЛКМ
+                if (event.type === "mousedown")
+                    return event.button === 0;
+
+                // колесо
+                if (event.type === "wheel")
+                    return true;
+
+                // touch
+                if (event.type === "touchstart")
+                    return true;
+
+                return !event.ctrlKey;
+
+            })
+
+            .on("zoom", (event) => {
+
+                this.currentTransform = event.transform;
+
+                this.viewport.attr(
+                    "transform",
+                    event.transform
+                );
+
+            });
+
+        this.svg.call(this.zoom);
+
+    },
+
+    //-----------------------------------------
+    // Центрирование
+    //-----------------------------------------
+
+    centerOn(node) {
+
+        if (!node)
+            return;
+
+        const width =
+            this.svg.node().clientWidth;
+
+        const height =
+            this.svg.node().clientHeight;
+
+        const transform = d3.zoomIdentity
+            .translate(
+                this.svg.node().clientWidth / 2 - node.x * this.currentTransform.k,
+                this.svg.node().clientHeight / 2 - node.y * this.currentTransform.k
+            )
+            .scale(this.currentTransform.k);
+
+        this.svg
+            .transition()
+            .duration(700)
+            .call(
+                this.zoom.transform,
+                transform
+            );
+
+    },
+
+    //-----------------------------------------
+    // Масштаб
+    //-----------------------------------------
+
+    zoomIn() {
+
+        this.svg
+            .transition()
+            .duration(250)
+            .call(
+                this.zoom.scaleBy,
+                1.2
+            );
+
+    },
+
+    zoomOut() {
+
+        this.svg
+            .transition()
+            .duration(250)
+            .call(
+                this.zoom.scaleBy,
+                0.8
+            );
+
+    },
+
+    //-----------------------------------------
+    // Полный обзор дерева
+    //-----------------------------------------
+
+    fit(nodes) {
+
+        if (!nodes.length)
+            return;
+
+        const minX = d3.min(nodes, d => d.x);
+        const maxX = d3.max(nodes, d => d.x);
+
+        const minY = d3.min(nodes, d => d.y);
+        const maxY = d3.max(nodes, d => d.y);
+
+        const width =
+            maxX - minX;
+
+        const height =
+            maxY - minY;
+
+        const svgWidth =
+            this.svg.node().clientWidth;
+
+        const svgHeight =
+            this.svg.node().clientHeight;
+
+        const scale =
+            Math.min(
+                svgWidth / (width + 200),
+                svgHeight / (height + 200)
+            );
+
+        const transform =
+            d3.zoomIdentity
+
+                .translate(
+                    svgWidth / 2,
+                    svgHeight / 2
+                )
+
+                .scale(scale)
+
+                .translate(
+                    -(minX + maxX) / 2,
+                    -(minY + maxY) / 2
+                );
+
+        this.svg
+            .transition()
+            .duration(800)
+            .call(
+                this.zoom.transform,
+                transform
+            );
+
+    },
+
+    //-----------------------------------------
+    // Сброс
+    //-----------------------------------------
+
+    reset() {
+
+        this.svg
+            .transition()
+            .duration(600)
+            .call(
+                this.zoom.transform,
+                d3.zoomIdentity
+            );
+
+    },
+
+    //-----------------------------------------
+    // Горячие клавиши
+    //-----------------------------------------
+
+    attachShortcuts() {
+
+        document.addEventListener(
+            "keydown",
+            (event) => {
+
+                switch (event.key) {
+
+                    case "+":
+                    case "=":
+
+                        this.zoomIn();
+                        break;
+
+                    case "-":
+
+                        this.zoomOut();
+                        break;
+
+                    case "0":
+
+                        this.reset();
+                        break;
+
+                    case "f":
+
+                        if (window.Tree?.nodes)
+                            this.fit(window.Tree.nodes);
+
+                        break;
+
+                }
+
             }
-        });
+        );
 
-        document.addEventListener('mousemove', (e) => {
-            if (!this.isDragging) return;
-            this.translateX += e.clientX - this.lastX;
-            this.translateY += e.clientY - this.lastY;
-            this.lastX = e.clientX;
-            this.lastY = e.clientY;
-            this.updateTransform();
-        });
-
-        document.addEventListener('mouseup', () => {
-            this.isDragging = false;
-            if (this.svg) this.svg.style.cursor = 'grab';
-        });
-
-        // Double click - reset
-        this.svg.addEventListener('dblclick', () => {
-            this.resetView();
-        });
-    },
-
-    updateTransform() {
-        this.svg.style.transformOrigin = '0 0';
-        this.svg.style.transform = `translate(${this.translateX}px, ${this.translateY}px) scale(${this.scale})`;
-    },
-
-    resetView() {
-        this.scale = 1;
-        this.translateX = 0;
-        this.translateY = 0;
-        this.updateTransform();
     }
+
 };
 
 window.Controls = Controls;

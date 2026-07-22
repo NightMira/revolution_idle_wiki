@@ -1,51 +1,236 @@
-// Node Selection & Path Highlighting
+// selection.js
+// Revolution Idle Wiki
+// Node Selection Manager
 
 const Selection = {
-    currentNode: null,
-    highlightedPath: [],
+
+    current: null,
+
+    //----------------------------------------
+    // Выбор ноды
+    //----------------------------------------
 
     selectNode(node) {
-        this.currentNode = node;
-        
-        // Убираем предыдущую подсветку
-        document.querySelectorAll('.node').forEach(el => {
-            el.classList.remove('active', 'highlighted');
-        });
 
-        // Активируем текущую ноду
-        const activeNode = document.querySelector(`.node[data-id="${node.id}"]`);
-        if (activeNode) activeNode.classList.add('active');
+        if (!node)
+            return;
 
-        // Обновляем панель гайда
-        this.updateGuidePanel(node);
+        this.current = node;
 
-        // Подсветка пути к корню (опционально)
-        this.highlightPath(node);
+        this.clearSelection();
+
+        this.activateNode(node);
+
+        const path =
+            this.collectPath(node);
+
+        const ids =
+            path.map(n => n.id);
+
+        Renderer.highlightPath(ids);
+
+        Animations.highlightLinks(ids);
+
+        Animations.highlightOrbit(
+            node.orbit
+        );
+
+        GuidePanel.show(node);
+
+        Controls.centerOn(node);
+
     },
 
-    updateGuidePanel(node) {
-        document.getElementById('node-title').textContent = node.title || 'Без названия';
-        document.getElementById('node-desc').textContent = node.short_description || 'Нет описания';
-        
-        const btn = document.getElementById('full-guide-btn');
-        if (btn) {
-            btn.onclick = () => openFullGuide(node);
+    //----------------------------------------
+    // Подсветить выбранную ноду
+    //----------------------------------------
+
+    activateNode(node) {
+
+        const element =
+            d3.select(
+                `node[data-id="${node.id}"]`
+            );
+            console.log(element);
+
+        element.classed(
+            "active",
+            true
+        );
+
+        Animations.select(
+            element.node()
+        );
+
+    },
+
+    //----------------------------------------
+    // Очистить выделение
+    //----------------------------------------
+
+    clearSelection() {
+
+        d3.selectAll(".node")
+            .classed(
+                "active",
+                false
+            );
+
+        d3.selectAll("#links path")
+            .classed(
+                "highlight",
+                false
+            );
+
+    },
+
+    //----------------------------------------
+    // Построение пути до корня
+    //----------------------------------------
+
+    collectPath(node) {
+
+        if (!window.Tree)
+            return [node];
+
+        const result = [];
+
+        const map =
+            new Map(
+                window.Tree.nodes.map(
+                    n => [n.id, n]
+                )
+            );
+
+        let current = node;
+
+        while (current) {
+
+            result.unshift(current);
+
+            current =
+                map.get(current.parent);
+
         }
+
+        return result;
+
     },
 
-    highlightPath(node) {
-        // Логика подсветки цепочки от корня до ноды
-        console.log('Подсветка пути для ноды:', node.title);
-        // Реализация через классы .highlighted
+    //----------------------------------------
+    // Следующая рекомендуемая нода
+    //----------------------------------------
+
+    next(node = this.current) {
+
+        if (!node)
+            return null;
+
+        const children =
+            window.Tree.nodes.filter(
+                n => n.parent === node.id
+            );
+
+        if (!children.length)
+            return null;
+
+        children.sort(
+            (a, b) =>
+                a.order - b.order
+        );
+
+        return children[0];
+
+    },
+
+    //----------------------------------------
+    // Родитель
+    //----------------------------------------
+
+    parent(node = this.current) {
+
+        if (!node)
+            return null;
+
+        return window.Tree.nodes.find(
+            n => n.id === node.parent
+        );
+
+    },
+
+    //----------------------------------------
+    // Все потомки
+    //----------------------------------------
+
+    descendants(node = this.current) {
+
+        const result = [];
+
+        const visit = current => {
+
+            const children =
+                window.Tree.nodes.filter(
+                    n => n.parent === current.id
+                );
+
+            children.forEach(child => {
+
+                result.push(child);
+
+                visit(child);
+
+            });
+
+        };
+
+        visit(node);
+
+        return result;
+
+    },
+
+    //----------------------------------------
+    // Выбрать следующую
+    //----------------------------------------
+
+    selectNext() {
+
+        const next =
+            this.next();
+
+        if (next)
+            this.selectNode(next);
+
+    },
+
+    //----------------------------------------
+    // Выбрать родителя
+    //----------------------------------------
+
+    selectParent() {
+
+        const parent =
+            this.parent();
+
+        if (parent)
+            this.selectNode(parent);
+
+    },
+
+    //----------------------------------------
+    // Сброс
+    //----------------------------------------
+
+    clear() {
+
+        this.current = null;
+
+        this.clearSelection();
+
+        GuidePanel.hide();
+
     }
+
 };
 
-// Глобальная функция для вызова из renderer
-window.selectNode = (node) => Selection.selectNode(node);
-
-function openFullGuide(node) {
-    if (node.full_guide) {
-        // Открытие модального окна с iframe или fetch HTML
-        console.log('Открываем полный гайд:', node.title);
-    }
-}
+window.Selection = Selection;

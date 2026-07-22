@@ -30,7 +30,10 @@
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tree.css' %}">
+    <link rel="stylesheet" href="{% static 'css/guide.css' %}">
+    <link rel="stylesheet" href="{% static 'css/guide-modal.css' %}">
+    <link rel="stylesheet" href="{% static 'css/icons.css' %}">
     
     {% block extra_css %}{% endblock %}
 </head>
@@ -85,6 +88,8 @@
             <p>&copy; 2026 Revolution Idle Wiki. {% trans "Все права защищены." %}</p>
         </div>
     </footer>
+    
+    <script src="https://d3js.org/d3.v7.min.js"></script>
 
     <script src="{% static 'js/api.js' %}"></script>
     <script src="{% static 'js/utils.js' %}"></script>

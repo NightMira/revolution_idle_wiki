@@ -1,0 +1,46 @@
+from rest_framework import serializers
+from wiki.models import GuideNode, Orbit, Icon, Category
+
+class IconSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Icon
+        fields = ['id', 'name', 'svg_code']
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ['id', 'name', 'slug']
+
+class OrbitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Orbit
+        fields = ['id', 'name', 'order']
+
+class GuideNodeSerializer(serializers.ModelSerializer):
+    orbit = OrbitSerializer(read_only=True)
+    children = serializers.SerializerMethodField()
+
+    class Meta:
+        model = GuideNode
+        fields = [
+            'id', 'title', 'slug', 'short_description', 
+            'icon', 'full_guide', 'is_published',
+            'orbit', 'parent', 'order', 'children'
+        ]
+
+    def get_children(self, obj):
+        children = obj.children.filter(is_published=True)
+        return GuideNodeSerializer(children, many=True).data
+
+class TreeSerializer(serializers.ModelSerializer):
+    icon = IconSerializer(read_only=True)
+    category = CategorySerializer(read_only=True)
+    orbit = OrbitSerializer(read_only=True)
+
+    class Meta:
+        model = GuideNode
+        fields = [
+            'id', 'title', 'slug', 'short_description', 'icon',
+            'category', 'orbit', 'parent', 'order', 'status', 'is_published'
+        ]

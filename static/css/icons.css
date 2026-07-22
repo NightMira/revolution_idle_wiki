@@ -1,0 +1,40 @@
+.icon-link {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border: 5px solid var(--border);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 1);
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    position: relative; 
+    overflow: hidden;
+}
+
+.icon-link:hover {
+    /* background: rgba(0, 0, 0, 0.65); */
+    color: var(--text-primary);
+    transform: scale(1.12);
+}
+
+.icon-link svg {
+    padding-top: 8px;
+    width: 64px;
+    height: 64px;
+    stroke: currentColor;
+}
+
+.node {
+    /* pointer-events: none; */
+    transition: all 0.25s ease;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.node:hover {
+    filter: drop-shadow(0 0 25px #c084ff);
+}

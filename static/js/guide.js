@@ -1,68 +1,224 @@
-// Guide Panel Controller
+// guide.js
+// Guide Panel & Guide Modal
 
 const GuidePanel = {
+
     panel: null,
-    fullGuideModal: null,
+    modal: null,
+    cache: new Map(),
+    currentNode: null,
 
     init() {
-        this.panel = document.querySelector('.guide-panel');
+
+        this.panel = document.querySelector(".guide-panel");
+
+        this.createModal();
+
     },
 
-    show(node) {
-        if (!this.panel) return;
+    createModal() {
 
-        document.getElementById('node-title').textContent = node.title;
-        document.getElementById('node-desc').innerHTML = node.short_description || 'Описание отсутствует';
-
-        const fullBtn = document.getElementById('full-guide-btn');
-        if (fullBtn) {
-            fullBtn.onclick = () => this.openFullGuide(node);
-        }
-
-        this.panel.classList.add('visible');
-    },
-
-    hide() {
-        if (this.panel) this.panel.classList.remove('visible');
-    },
-
-    async openFullGuide(node) {
-        if (!node.full_guide) {
-            alert('Полный гайд ещё не загружен');
+        if (document.getElementById("guide-modal")) {
+            this.modal = document.getElementById("guide-modal");
             return;
         }
 
-        // Создаём модальное окно
-        let modal = document.getElementById('full-guide-modal');
-        if (!modal) {
-            modal = document.createElement('div');
-            modal.id = 'full-guide-modal';
-            modal.innerHTML = `
-                <div class="modal-content">
-                    <button class="close-btn">✕</button>
-                    <div class="guide-content" id="guide-content"></div>
+        this.modal = document.createElement("div");
+        this.modal.id = "guide-modal";
+
+        this.modal.innerHTML = `
+            <div class="guide-modal-window">
+
+                <div class="guide-modal-header">
+
+                    <h2 id="guide-modal-title"></h2>
+
+                    <button class="guide-close">
+                        ✕
+                    </button>
+
                 </div>
-            `;
-            document.body.appendChild(modal);
+
+                <div id="guide-modal-content"></div>
+
+            </div>
+        `;
+
+        document.body.appendChild(this.modal);
+
+        this.modal
+            .querySelector(".guide-close")
+            .addEventListener("click", () => this.close());
+
+        this.modal.addEventListener("click", (e) => {
+
+            if (e.target === this.modal)
+                this.close();
+
+        });
+
+        document.addEventListener("keydown", (e) => {
+
+            if (
+                e.key === "Escape" &&
+                this.modal.classList.contains("open")
+            ) {
+                this.close();
+            }
+
+        });
+
+    },
+
+    show(node) {
+
+        this.currentNode = node;
+        console.log("GuidePanel.show", node);
+
+        document.getElementById("node-title").textContent =
+            node.title || "Без названия";
+
+        document.getElementById("node-desc").innerHTML =
+            node.short_description || "Описание отсутствует.";
+
+        const fullBtn = document.getElementById("full-guide-btn");
+
+        if (fullBtn) {
+
+            fullBtn.disabled = false;
+
+            fullBtn.onclick = () => this.open(node);
+
+        }
+        this.updateCompleteButton(node);
+
+        this.panel.classList.add("visible");
+
+    },
+
+    updateCompleteButton(node) {
+        let completeBtn = document.getElementById("complete-btn");
+
+        if (!completeBtn) {
+            completeBtn = document.createElement("button");
+            completeBtn.id = "complete-btn";
+            completeBtn.className = "complete-btn";
+            this.panel.appendChild(completeBtn);
         }
 
-        // Загрузка HTML гайда
+        const isCompleted = node.status === 'completed';
+
+        completeBtn.textContent = isCompleted ? "✓ Завершено" : "Завершить";
+        completeBtn.disabled = isCompleted;
+        completeBtn.style.pointerEvents = isCompleted ? "none" : "auto";
+
+        completeBtn.classList.toggle("completed", isCompleted);
+
+        completeBtn.onclick = () => this.completeNode(node);
+    },
+
+    async completeNode(node) {
+        // TODO: отправить на бэкенд
+        node.status = 'completed';
+
+        // Обновляем класс ноды на карте
+        const nodeEl = document.querySelector(`.node[data-id="${node.id}"]`);
+        console.log("nodeEl", nodeEl);
+        if (nodeEl) {
+            const innerDiv = nodeEl.querySelector('.icon-link');
+            console.log("innerDiv", innerDiv);
+            if (innerDiv) {
+                innerDiv.classList.remove('node-current', 'node-available');
+                innerDiv.classList.add('node-completed');
+            }
+        }
+
+        this.updateCompleteButton(node);
+    },
+
+    hide() {
+
+        this.panel.classList.remove("visible");
+
+    },
+
+    async open(node = this.currentNode) {
+
+        if (!node)
+            return;
+
+        document.getElementById(
+            "guide-modal-title"
+        ).textContent = node.title;
+
+        const container =
+            document.getElementById(
+                "guide-modal-content"
+            );
+
+        container.innerHTML = `
+            <div class="guide-loading">
+                Загрузка...
+            </div>
+        `;
+
         try {
-            const res = await fetch(node.full_guide);
-            const html = await res.text();
-            document.getElementById('guide-content').innerHTML = html;
-        } catch (e) {
-            document.getElementById('guide-content').innerHTML = '<p>Ошибка загрузки гайда.</p>';
+
+            let data;
+
+            if (this.cache.has(node.slug)) {
+
+                data = this.cache.get(node.slug);
+
+            } else {
+
+                data = await API.getNode(node.slug);
+
+                this.cache.set(node.slug, data);
+
+            }
+
+            if (data.full_guide) {
+
+                const html =
+                    await fetch(data.full_guide)
+                        .then(r => r.text());
+
+                container.innerHTML = html;
+
+            } else {
+
+                container.innerHTML = `
+                    <p>
+                        Полный гайд пока не добавлен.
+                    </p>
+                `;
+
+            }
+
+        }
+        catch (error) {
+
+            console.error(error);
+
+            container.innerHTML = `
+                <p>
+                    Ошибка загрузки гайда.
+                </p>
+            `;
+
         }
 
-        modal.style.display = 'flex';
+        this.modal.classList.add("open");
 
-        // Закрытие
-        modal.querySelector('.close-btn').onclick = () => modal.style.display = 'none';
+    },
+
+    close() {
+
+        this.modal.classList.remove("open");
+
     }
-};
 
-// Инициализация
-document.addEventListener('DOMContentLoaded', () => GuidePanel.init());
+};
 
 window.GuidePanel = GuidePanel;

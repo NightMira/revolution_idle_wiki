@@ -1,0 +1,51 @@
+.tree-container{
+
+    flex:1;
+
+    overflow:hidden;
+
+    position:relative;
+
+}
+
+#tree-svg{
+
+    width:100%;
+
+    height:100%;
+
+    display:block;
+
+}
+
+line {
+    transition: stroke 0.2s ease;
+}
+
+/* Линии связей */
+line {
+    stroke: #4a4a6a;
+    stroke-width: 2.5;
+    stroke-opacity: 0.65;
+    transition: all 0.3s ease;
+}
+
+line.highlight {
+    stroke: #c084ff;
+    stroke-width: 4;
+    stroke-opacity: 0.9;
+}
+
+/* Градиентные линии (опционально) */
+line {
+    stroke-dasharray: 8 3; /* пунктир для futuristic вида */
+}
+
+/* При hover на ноде */
+.node:hover ~ line,
+line.highlight {
+    stroke: #c084ff;
+    stroke-width: 3.5;
+    stroke-opacity: 0.85;
+}
+

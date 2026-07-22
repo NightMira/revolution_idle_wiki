@@ -1,44 +1,50 @@
-from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework import status
+from django.shortcuts import get_object_or_404
 from wiki.models import GuideNode
+from .serializers import GuideNodeSerializer, TreeSerializer
 
 @api_view(['GET'])
 def tree_view(request):
-    """Возвращает всё дерево"""
-    nodes = GuideNode.objects.filter(is_published=True).select_related('orbit', 'parent')
-    data = [{
-        'id': n.id,
-        'title': n.title,
-        'slug': n.slug,
-        'orbit': n.orbit_id,
-        'parent': n.parent_id,
-        'short_description': n.short_description,
-        'icon': n.icon,
-        'x': None,  # рассчитывается на фронте
-        'y': None,
-    } for n in nodes]
-    return Response(data)
+    """Полное дерево для рендеринга карты"""
+    nodes = GuideNode.objects.filter(is_published=True)\
+        .select_related('orbit', 'parent')\
+        .order_by('orbit__order', 'order')
+    serializer = TreeSerializer(nodes, many=True)
+    return Response(serializer.data)
+
 
 @api_view(['GET'])
 def node_detail_view(request, slug):
+    """Детальная информация по ноде"""
     node = get_object_or_404(GuideNode, slug=slug, is_published=True)
-    return Response({
-        'id': node.id,
-        'title': node.title,
-        'short_description': node.short_description,
-        'full_guide_url': node.full_guide.url if node.full_guide else None,
-    })
+    serializer = GuideNodeSerializer(node)
+    return Response(serializer.data)
+
 
 @api_view(['GET'])
 def search_view(request):
-    q = request.GET.get('q', '')
-    if len(q) < 2:
+    """Поиск по нодам"""
+    query = request.query_params.get('q', '')
+    if len(query) < 2:
         return Response([])
-    nodes = GuideNode.objects.filter(title__icontains=q, is_published=True)[:10]
-    return Response([{'id': n.id, 'title': n.title, 'slug': n.slug} for n in nodes])
+    
+    nodes = GuideNode.objects.filter(
+        title__icontains=query, 
+        is_published=True
+    )[:15]
+    
+    serializer = TreeSerializer(nodes, many=True)
+    return Response(serializer.data)
+
 
 @api_view(['POST'])
 def toggle_favorite(request):
-    # Заглушка — позже добавим логику
-    return Response({'status': 'ok'})
+    """Заглушка для избранного"""
+    node_id = request.data.get('node_id')
+    if not node_id:
+        return Response({"error": "node_id required"}, status=status.HTTP_400_BAD_REQUEST)
+    
+    # TODO: добавить логику пользователя
+    return Response({"status": "added", "node_id": node_id})

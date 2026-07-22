@@ -1,0 +1,258 @@
+/* ---------- Modal ---------- */
+
+#guide-modal{
+
+    position:fixed;
+
+    inset:0;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:rgba(0,0,0,.82);
+
+    backdrop-filter:blur(8px);
+
+    z-index:9999;
+
+    opacity:0;
+
+    visibility:hidden;
+
+    transition:.25s;
+
+}
+
+#guide-modal.open{
+
+    opacity:1;
+
+    visibility:visible;
+
+}
+
+.guide-modal-window{
+
+    width:min(1200px,92vw);
+
+    height:min(90vh,1000px);
+
+    background:#111118;
+
+    border:1px solid #343454;
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    display:flex;
+
+    flex-direction:column;
+
+    box-shadow:
+        0 25px 80px rgba(0,0,0,.7),
+        0 0 60px rgba(138,43,226,.12);
+
+    animation:guideOpen .25s ease;
+
+}
+
+@keyframes guideOpen{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(25px) scale(.96);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:none;
+
+    }
+
+}
+
+/* ---------- Header ---------- */
+
+.guide-modal-header{
+
+    height:64px;
+
+    flex-shrink:0;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 24px;
+
+    border-bottom:1px solid #2d2d45;
+
+}
+
+.guide-modal-header h2{
+
+    margin:0;
+
+    font-size:24px;
+
+    color:#fff;
+
+}
+
+/* ---------- Close ---------- */
+
+.guide-close{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#222235;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-size:18px;
+
+    transition:.2s;
+
+}
+
+.guide-close:hover{
+
+    background:#8a2be2;
+
+}
+
+/* ---------- Content ---------- */
+
+#guide-modal-content{
+
+    flex:1;
+
+    overflow:auto;
+
+    padding:32px;
+
+    color:#ddd;
+
+    line-height:1.8;
+
+    font-size:17px;
+
+}
+
+/* ---------- Typography ---------- */
+
+#guide-modal-content h1{
+
+    margin-top:0;
+
+    color:white;
+
+}
+
+#guide-modal-content h2{
+
+    margin-top:40px;
+
+    color:#fff;
+
+}
+
+#guide-modal-content h3{
+
+    color:#ddd;
+
+}
+
+#guide-modal-content img{
+
+    max-width:100%;
+
+    border-radius:12px;
+
+    display:block;
+
+    margin:24px auto;
+
+}
+
+#guide-modal-content table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    margin:25px 0;
+
+}
+
+#guide-modal-content th,
+#guide-modal-content td{
+
+    border:1px solid #333;
+
+    padding:12px;
+
+}
+
+#guide-modal-content pre{
+
+    overflow:auto;
+
+    padding:20px;
+
+    border-radius:12px;
+
+    background:#0a0a0f;
+
+}
+
+#guide-modal-content code{
+
+    color:#8cc7ff;
+
+}
+
+#guide-modal-content blockquote{
+
+    border-left:4px solid #8a2be2;
+
+    padding-left:18px;
+
+    color:#bbb;
+
+    margin:24px 0;
+
+}
+
+#guide-modal-content::-webkit-scrollbar{
+
+    width:12px;
+
+}
+
+#guide-modal-content::-webkit-scrollbar-thumb{
+
+    background:#444;
+
+    border-radius:20px;
+
+}
