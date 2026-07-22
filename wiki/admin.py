@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html, mark_safe
-from .models import Orbit, GuideNode, Icon, Category
+from .models import Orbit, GuideNode, Icon, Category, Achievement, UserAchievement, UserProgress, UserFavorite
 from django.utils.translation import gettext_lazy as _
 
 @admin.register(Category)
@@ -42,3 +42,28 @@ class GuideNodeAdmin(admin.ModelAdmin):
         (_("Контент"), {'fields': ['icon', 'short_description', 'full_guide']}),
         (_("Публикация"), {'fields': ['is_published']}),
     ]
+
+@admin.register(Achievement)
+class AchievementAdmin(admin.ModelAdmin):
+    list_display = ['name', 'slug']
+    search_fields = ['name', 'description']
+
+@admin.register(UserAchievement)
+class UserAchievementAdmin(admin.ModelAdmin):
+    list_display = ['user', 'achievement', 'unlocked_at']
+    list_filter = ['unlocked_at', 'achievement__type']
+    search_fields = ['user__username', 'achievement__name']
+
+
+@admin.register(UserProgress)
+class UserProgressAdmin(admin.ModelAdmin):
+    list_display = ['user', 'node', 'completed_at']
+    list_filter = ['completed_at']
+    search_fields = ['user__username', 'node__title']
+
+
+@admin.register(UserFavorite)
+class UserFavoriteAdmin(admin.ModelAdmin):
+    list_display = ['user', 'node', 'added_at']
+    list_filter = ['added_at']
+    search_fields = ['user__username', 'node__title']

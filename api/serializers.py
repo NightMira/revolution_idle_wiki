@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from wiki.models import GuideNode, Orbit, Icon, Category
+from wiki.models import Achievement, GuideNode, Orbit, Icon, Category, UserAchievement
 
 class IconSerializer(serializers.ModelSerializer):
     class Meta:
@@ -44,3 +44,28 @@ class TreeSerializer(serializers.ModelSerializer):
             'id', 'title', 'slug', 'short_description', 'icon',
             'category', 'orbit', 'parent', 'order', 'status', 'is_published'
         ]
+
+class AchievementSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Achievement
+        fields = [
+            'id',
+            'name',
+            'slug',
+            'description',
+            'icon',
+            'type',
+            'is_hidden'
+        ]
+
+class UserAchievementSerializer(serializers.ModelSerializer):
+    achievement = AchievementSerializer(read_only=True)
+
+    class Meta:
+        model = UserAchievement
+        fields = [
+            'id',
+            'achievement',
+            'unlocked_at'
+        ]
+        read_only_fields = ['id', 'unlocked_at']
