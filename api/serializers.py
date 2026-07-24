@@ -46,6 +46,7 @@ class TreeSerializer(serializers.ModelSerializer):
         ]
 
 class AchievementSerializer(serializers.ModelSerializer):
+    icon = IconSerializer(read_only=True)
     class Meta:
         model = Achievement
         fields = [

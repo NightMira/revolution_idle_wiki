@@ -1,0 +1,22 @@
+{
+  "name": "revolution_idle_wiki",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NightMira/revolution_idle_wiki.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/NightMira/revolution_idle_wiki/issues"
+  },
+  "homepage": "https://github.com/NightMira/revolution_idle_wiki#readme",
+  "description": "",
+  "dependencies": {
+    "tinymce": "^8.8.1"
+  }
+}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-layout">
+
+    {% if is_own_profile %}
+    <aside class="profile-sidebar">
+
+        <a class="sidebar-item"
+           href="/@{{ profile_user.username }}">
+            {% trans "Профиль" %}
+        </a>
+
+        <a class="sidebar-item active" href="/@{{ profile_user.username }}/settings">
+            {% trans "Настройки" %}
+        </a>
+
+        <a class="sidebar-item" href="/@{{ profile_user.username }}/achievements">
+            {% trans "Достижения" %}
+        </a>
+
+        <a class="sidebar-item" href="#">
+            {% trans "Тикеты" %}
+        </a>
+
+        <a class="sidebar-item logout"
+           href="{% url 'logout' %}">
+            {% trans "Выход" %}
+        </a>
+
+    </aside>
+    {% endif %}
+
+    <div class="profile-main">
+
+        <div class="page-title">
+            <h1>{% trans "Настройки" %}</h1>
+            <p>{% trans "Настройте свой аккаунт." %}</p>
+        </div>
+
+        <form id="settings-form">
+
+            <section class="settings-card">
+
+                <h2>{% trans "Аккаунт" %}</h2>
+
+                <div class="settings-grid">
+
+                    <div class="form-group">
+                        <label>{% trans "Имя пользователя" %}</label>
+                        <input
+                            type="text"
+                            value="{{ user.username }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input
+                            type="email"
+                            value="{{ user.email }}">
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="settings-card">
+
+                <h2>{% trans "Интерфейс" %}</h2>
+
+                <div class="settings-grid">
+
+                    <div class="form-group">
+
+                        <label>{% trans "Тема" %}</label>
+
+                        <select>
+
+                            <option>Заглушка</option>
+
+                        </select>
+
+                    </div>
+                    <div class="form-group">
+
+                        <label>{% trans "Имя" %}</label>
+
+                        <select>
+
+                            <option>Заглушка</option>
+
+                        </select>
+
+                    </div>
+                    <div class="form-group">
+
+                        <label>{% trans "Рамка аватара" %}</label>
+
+                        <select>
+
+                            <option>Заглушка</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="settings-card">
+
+                <h2>{% trans "Безопасность" %}</h2>
+
+                <button
+                    class="secondary-btn"
+                    type="button">
+
+                    {% trans "Изменить пароль" %}
+
+                </button>
+
+            </section>
+
+            <section class="settings-card danger">
+
+                <h2>{% trans "Опасная зона" %}</h2>
+
+                <button
+                    class="danger-btn"
+                    type="button">
+
+                    {% trans "Удалить аккаунт" %}
+
+                </button>
+
+            </section>
+
+            <div class="settings-actions">
+
+                <button
+                    class="primary-btn">
+
+                    {% trans "Сохранить изменения" %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

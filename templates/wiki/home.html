@@ -1,5 +1,19 @@
 {% extends "base.html" %}
 
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tree.css' %}">
+<link rel="stylesheet" href="{% static 'css/guide.css' %}">
+<link rel="stylesheet" href="{% static 'css/guide-modal.css' %}">
+<link rel="stylesheet" href="{% static 'css/icons.css' %}">
+{% endblock %}
+
+{% block body_class %}
+home-page
+{% endblock %}
+
 {% block content %}
 <div class="tree-container">
     <svg id="tree-svg" width="100%" height="800"></svg>
@@ -14,7 +28,7 @@
             <span class="guide-icon">◉</span>
 
             <h2 id="node-title">
-                Выберите ноду
+                {% trans "Выберите ноду" %}
             </h2>
 
         </div>
@@ -33,7 +47,7 @@
         id="node-desc"
         class="guide-description">
 
-        Выберите любую ноду на карте.
+        {% trans "Выберите любую нodу на карте." %}
 
     </div>
 
@@ -49,11 +63,21 @@
 
         <button id="full-guide-btn">
 
-            Полный гайд
+            {% trans "Полный гайд" %}
 
         </button>
 
     </div>
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/layout.js' %}"></script>
+<script src="{% static 'js/renderer.js' %}"></script>
+<script src="{% static 'js/controls.js' %}"></script>
+<script src="{% static 'js/selection.js' %}"></script>
+<script src="{% static 'js/guide.js' %}"></script>
+<script src="{% static 'js/animations.js' %}"></script>
+<script src="{% static 'js/tree.js' %}"></script>
 {% endblock %}

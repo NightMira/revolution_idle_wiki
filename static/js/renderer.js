@@ -128,7 +128,7 @@ const Renderer = {
 
         // SVG-иконка + HTML
         enterGroups.append("xhtml:div")
-            .attr("class", d => `icon-link node-${d.category.name || 'default'} node-${d.status || 'available'}`)
+            .attr("class", d => `node-icon node-${d.category.name || 'default'} node-${d.status || 'available'}`)
             .html(d => `
                 ${d.icon ? d.icon.svg_code : '<svg>⭐</svg>'}
 

@@ -1,4 +1,4 @@
-.icon-link {
+.node-icon {
     width: 70px;
     height: 70px;
     display: flex;
@@ -15,13 +15,13 @@
     overflow: hidden;
 }
 
-.icon-link:hover {
+.node-icon:hover {
     /* background: rgba(0, 0, 0, 0.65); */
     color: var(--text-primary);
     transform: scale(1.12);
 }
 
-.icon-link svg {
+.node-icon svg {
     padding-top: 8px;
     width: 64px;
     height: 64px;
@@ -37,4 +37,29 @@
 
 .node:hover {
     filter: drop-shadow(0 0 25px #c084ff);
+}
+
+.icon-link {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.icon-link:hover {
+    background: rgba(138, 43, 226, 0.10);
+    color: var(--text-primary);
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.icon-link svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
 }

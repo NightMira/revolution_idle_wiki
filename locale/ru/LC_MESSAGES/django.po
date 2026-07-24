@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-21 08:26+0000\n"
+"POT-Creation-Date: 2026-07-24 07:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,26 +20,73 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: templates/base.html:43
-msgid "Revolution Idle Wiki"
-msgstr "Revolution Idle Wiki"
+#: core/models.py:13
+msgid "Пользователь"
+msgstr "Пользователь"
 
-#: templates/base.html:49
-msgid "Поиск по гайдам..."
-msgstr "Поиск по гайдам..."
+#: core/models.py:14
+msgid "Пользователи"
+msgstr "Пользователи"
 
-#: templates/base.html:70
-#, python-format
-msgid "Привет, %(username)s"
-msgstr "Привет, %(username)s"
+#: templates/base.html:46
+msgid "Главная"
+msgstr "Главная"
 
-#: templates/base.html:73
+#: templates/base.html:48
+msgid "Профиль"
+msgstr "Профиль"
+
+#: templates/base.html:49 templates/wiki/profile.html:52 wiki/models.py:86
+msgid "Достижения"
+msgstr "Достижения"
+
+#: templates/base.html:50
+msgid "Магазин"
+msgstr "Магазин"
+
+#: templates/base.html:52
+msgid "Новости"
+msgstr "Новости"
+
+#: templates/base.html:86 wiki/models.py:28 wiki/models.py:29
+msgid "Избранное"
+msgstr "Избранное"
+
+#: templates/base.html:95 templates/wiki/login.html:35
 msgid "Войти"
 msgstr "Войти"
 
-#: templates/base.html:87
+#: templates/base.html:108
 msgid "Все права защищены."
 msgstr "Все права защищены."
+
+#: templates/wiki/home.html:27
+msgid "Выберите ноду"
+msgstr "Выберите ноду"
+
+#: templates/wiki/home.html:46
+msgid "Выберите любую нodу на карте."
+msgstr "Выберите любую нodу на карте."
+
+#: templates/wiki/home.html:62
+msgid "Полный гайд"
+msgstr "Полный гайд"
+
+#: templates/wiki/profile.html:24
+msgid "Уровень"
+msgstr "Уровень"
+
+#: templates/wiki/profile.html:30
+msgid "Привязанные аккаунты"
+msgstr "Привязанные аккаунты"
+
+#: templates/wiki/profile.html:41
+msgid "Прогресс"
+msgstr "Прогресс"
+
+#: templates/wiki/profile.html:47
+msgid "нод завершено"
+msgstr "нод завершено"
 
 #: wiki/admin.py:42
 msgid "Контент"
@@ -49,96 +96,133 @@ msgstr "Контент"
 msgid "Публикация"
 msgstr "Публикация"
 
-#: wiki/models.py:6
-#, fuzzy
-#| msgid "Название орбиты"
+#: wiki/models.py:10
+msgid "Заметки"
+msgstr "Заметки"
+
+#: wiki/models.py:14
+msgid "Прогресс пользователя"
+msgstr "Прогресс пользователя"
+
+#: wiki/models.py:15
+msgid "Прогресс пользователей"
+msgstr "Прогресс пользователей"
+
+#: wiki/models.py:35
 msgid "Название категории"
-msgstr "Название орбиты"
+msgstr "Название категории"
 
-#: wiki/models.py:11 wiki/models.py:56
+#: wiki/models.py:40 wiki/models.py:117
 msgid "Категория"
-msgstr ""
+msgstr "Категория"
 
-#: wiki/models.py:12
+#: wiki/models.py:41
 msgid "Категории"
-msgstr ""
+msgstr "Категории"
 
-#: wiki/models.py:18
+#: wiki/models.py:47
 msgid "Название орбиты"
 msgstr "Название орбиты"
 
-#: wiki/models.py:19
+#: wiki/models.py:48
 msgid "Порядок"
 msgstr "Порядок"
 
-#: wiki/models.py:20
+#: wiki/models.py:49 wiki/models.py:79
 msgid "Описание"
 msgstr "Описание"
 
-#: wiki/models.py:24
+#: wiki/models.py:53
 msgid "Орбита"
 msgstr "Орбита"
 
-#: wiki/models.py:25
+#: wiki/models.py:54
 msgid "Орбиты"
 msgstr "Орбиты"
 
-#: wiki/models.py:31
-#, fuzzy
-#| msgid "Название орбиты"
+#: wiki/models.py:60
 msgid "Название иконки"
-msgstr "Название орбиты"
+msgstr "Название иконки"
 
-#: wiki/models.py:32
+#: wiki/models.py:61
 msgid "SVG код иконки"
-msgstr ""
+msgstr "SVG код иконки"
 
-#: wiki/models.py:35
+#: wiki/models.py:64
 msgid "Иконка"
 msgstr "Иконка"
 
-#: wiki/models.py:36
-#, fuzzy
-#| msgid "Иконка"
+#: wiki/models.py:65
 msgid "Иконки"
-msgstr "Иконка"
+msgstr "Иконки"
 
-#: wiki/models.py:43
-msgid "Заблокировано"
-msgstr "Заблокировано"
+#: wiki/models.py:77
+msgid "Название достижения"
+msgstr "Название достижения"
 
-#: wiki/models.py:44
-msgid "Доступно"
-msgstr "Доступно"
-
-#: wiki/models.py:45
-msgid "Текущее"
-msgstr "Текущее"
-
-#: wiki/models.py:46
-msgid "Завершено"
-msgstr "Завершено"
-
-#: wiki/models.py:49
-msgid "Название"
-msgstr "Название"
-
-#: wiki/models.py:50
+#: wiki/models.py:78 wiki/models.py:111
 msgid "Slug"
 msgstr "Slug"
 
-#: wiki/models.py:63
+#: wiki/models.py:82
+msgid "Скрытое"
+msgstr "Скрытое"
+
+#: wiki/models.py:85
+msgid "Достижение"
+msgstr "Достижение"
+
+#: wiki/models.py:99
+msgid "Достижение пользователя"
+msgstr "Достижение пользователя"
+
+#: wiki/models.py:100
+msgid "Достижения пользователей"
+msgstr "Достижения пользователей"
+
+#: wiki/models.py:104
+msgid "Заблокировано"
+msgstr "Заблокировано"
+
+#: wiki/models.py:105
+msgid "Доступно"
+msgstr "Доступно"
+
+#: wiki/models.py:106
+msgid "Текущее"
+msgstr "Текущее"
+
+#: wiki/models.py:107
+msgid "Завершено"
+msgstr "Завершено"
+
+#: wiki/models.py:110
+msgid "Название"
+msgstr "Название"
+
+#: wiki/models.py:124
 msgid "Краткое описание"
 msgstr "Краткое описание"
 
-#: wiki/models.py:70
+#: wiki/models.py:129
+msgid "Статус"
+msgstr "Статус"
+
+#: wiki/models.py:137
 msgid "Файл полного гайда (HTML)"
 msgstr "Файл полного гайда (HTML)"
 
-#: wiki/models.py:80
+#: wiki/models.py:147
 msgid "Нода"
 msgstr "Нода"
 
-#: wiki/models.py:81
+#: wiki/models.py:148
 msgid "Ноды"
 msgstr "Ноды"
+
+#~ msgid "Revolution Idle Wiki"
+#~ msgstr "Revolution Idle Wiki"
+
+#, python-format
+#~ msgid "Привет, %(username)s"
+#~ msgstr "Привет, %(username)s"

@@ -30,53 +30,62 @@
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/tree.css' %}">
-    <link rel="stylesheet" href="{% static 'css/guide.css' %}">
-    <link rel="stylesheet" href="{% static 'css/guide-modal.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header.css' %}">
     <link rel="stylesheet" href="{% static 'css/icons.css' %}">
     
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     <header class="main-header">
-        <div class="container">
-            <div class="logo">
-                <h1>{% trans "Revolution Idle Wiki" %}</h1>
+    <div class="container">
+        <!-- Логотип -->
+        <a href="{% url 'home' %}" class="logo">Revolution Idle Guide</a>
+
+        <!-- Главное меню -->
+        <nav class="main-nav">
+            <a href="{% url 'home' %}" class="secondary-btn">{% trans "Главная" %}</a>
+            {% if user.is_authenticated %}
+                <a href="/@{{ user.username }}" class="secondary-btn">{% trans "Профиль" %}</a>
+                <a href="#" class="secondary-btn">{% trans "Достижения" %}</a>
+                <a href="#" class="secondary-btn">{% trans "Магазин" %}</a>
+            {% endif %}
+            <a href="#" class="secondary-btn">{% trans "Новости" %}</a>
+            <a href="#" class="secondary-btn">{% trans "Пользователи" %}</a>
+        </nav>
+
+        <!-- Правая часть -->
+        <div class="header-right">
+            <!-- Переключатель языка -->
+            <div class="lang-switch">
+                <form action="{% url 'set_language' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button class="secondary-btn {% if LANGUAGE_CODE == 'ru' %}active{% endif %}" name="language" value="ru">🇷🇺 RU</button>
+                </form>
+                <form action="{% url 'set_language' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button class="secondary-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}" name="language" value="en">🇬🇧 EN</button>
+                </form>
             </div>
+
             
-            <div class="header-controls">
-                <!-- Поиск -->
-                <div class="search-bar">
-                    <input type="text" id="global-search" placeholder="{% trans 'Поиск по гайдам...' %}">
+            {% if user.is_authenticated %}
+            <div class="profile-menu">
+                    <a href="#" onclick="showFavoritesModal()" class="fav-link secondary-btn">{% trans "Избранное" %}</a>
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Аватар" class="mini-avatar">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=8a2be2&color=fff" 
+                        alt="Аватар" class="mini-avatar">
+                {% endif %}
                 </div>
-                
-                <!-- Переключатель языка -->
-                <div class="lang-switch">
-                    <form action="/i18n/setlang/" method="post">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.path }}">
-                        <button name="language" value="ru">
-                            🇷🇺 RU
-                        </button>
-                        <button name="language" value="en">
-                            🇬🇧 EN
-                        </button>
-                    </form>
-                </div>
-                
-                <!-- Авторизация -->
-                <div class="auth">
-                    {% if user.is_authenticated %}
-                        <span>
-                            {% blocktrans with username=user.username %}Привет, {{ username }}{% endblocktrans %}
-                        </span>
-                    {% else %}
-                        <a href="#">{% trans "Войти" %}</a>
-                    {% endif %}
-                </div>
-            </div>
+            {% else %}
+                <a href="{% url 'login' %} " class="secondary-btn">{% trans "Войти" %}</a>
+            {% endif %}
         </div>
-    </header>
+    </div>
+</header>
 
     <main class="main-content">
         {% block content %}
@@ -90,17 +99,12 @@
     </footer>
     
     <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="{% static 'vendor/tinymce/tinymce.min.js' %}"></script>
 
+    <script src="{% static 'js/editors.js' %}"></script>
     <script src="{% static 'js/api.js' %}"></script>
+    <script src="{% static 'js/modals.js' %}"></script>
     <script src="{% static 'js/utils.js' %}"></script>
-    <script src="{% static 'js/layout.js' %}"></script>
-    <script src="{% static 'js/renderer.js' %}"></script>
-    <script src="{% static 'js/controls.js' %}"></script>
-    <script src="{% static 'js/selection.js' %}"></script>
-    <script src="{% static 'js/guide.js' %}"></script>
-    <script src="{% static 'js/search.js' %}"></script>
-    <script src="{% static 'js/animations.js' %}"></script>
-    <script src="{% static 'js/tree.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -125,7 +125,7 @@ const GuidePanel = {
         const nodeEl = document.querySelector(`.node[data-id="${node.id}"]`);
         console.log("nodeEl", nodeEl);
         if (nodeEl) {
-            const innerDiv = nodeEl.querySelector('.icon-link');
+            const innerDiv = nodeEl.querySelector('.node-icon');
             console.log("innerDiv", innerDiv);
             if (innerDiv) {
                 innerDiv.classList.remove('node-current', 'node-available');

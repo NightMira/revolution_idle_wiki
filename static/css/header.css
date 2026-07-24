@@ -1,0 +1,84 @@
+/* .main-header{
+    padding:0 24px;
+    height:64px;
+    flex-shrink:0;
+    border-bottom:1px solid #25253b;
+    background:var(--bg-primary);
+}
+
+.main-header .container{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+} */
+
+.main-header {
+    /* background: rgba(10, 10, 15, 0.95); */
+    background: linear-gradient(180deg, rgba(10, 10, 15, 0.95), rgba(10, 10, 15, 0));
+    /* border-bottom: 1px solid rgba(138, 43, 226, 0.3); */
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #c084ff;
+    text-decoration: none;
+}
+
+.main-nav a {
+    margin: 0 18px;
+    color: #ddd;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.mini-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #8a2be2;
+}
+
+.lang-switch {
+    display: flex;
+    gap: 8px;
+}
+
+.lang-switch form button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 1.1em;
+    transition: all 0.2s;
+}
+
+.lang-switch form button.active,
+.lang-switch form button:hover {
+    background: var(--accent);
+    color: white;
+}
+
+#favorites-modal .modal-content {
+    max-width: 500px;
+}
+.fav-item {
+    padding: 12px;
+    border-bottom: 1px solid #333;
+}

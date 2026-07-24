@@ -49,7 +49,6 @@ INSTALLED_APPS = [
     'wiki',
     'guides',
     'api',
-    'users',
 ]
 
 MIDDLEWARE = [
@@ -158,3 +157,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = 'user_profile'
+LOGOUT_REDIRECT_URL = '/'
