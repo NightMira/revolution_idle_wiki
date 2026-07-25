@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% load static i18n %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-layout">
+    {% include "includes/profile_sidebar.html" %}
+
+    <main class="profile-container">
+        {% block profile_content %}
+        {% endblock %}
+    </main>
+</div>
+{% endblock %}

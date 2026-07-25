@@ -42,7 +42,7 @@ class TreeSerializer(serializers.ModelSerializer):
         model = GuideNode
         fields = [
             'id', 'title', 'slug', 'short_description', 'icon',
-            'category', 'orbit', 'parent', 'order', 'status', 'is_published'
+            'category', 'orbit', 'parent', 'order', 'is_published'
         ]
 
 class AchievementSerializer(serializers.ModelSerializer):

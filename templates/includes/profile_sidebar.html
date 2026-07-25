@@ -1,0 +1,56 @@
+{% load static i18n %}
+
+<aside class="profile-sidebar">
+	<a href="{% url 'user_profile' profile_user.username %}"
+		class="
+		sidebar-item
+		{% if active_page == 'profile' %}
+			active
+		{% endif %}
+	">
+		{% trans "Профиль" %}
+	</a>
+
+	<a href="{% url 'user_achievements' profile_user.username %}"
+		class="
+		sidebar-item
+		{% if active_page == 'achievements' %}
+			active
+		{% endif %}
+	">
+		{% trans "Достижения" %}
+	</a>
+
+	{% if is_own_profile %}
+		<a href="{% url 'user_settings' profile_user.username %}"
+			class="
+			sidebar-item
+			{% if active_page == 'settings' %}
+				active
+			{% endif %}
+		">
+			{% trans "Настройки" %}
+		</a>
+
+		<a href="{% url 'user_tickets' profile_user.username %}"
+			class="
+			sidebar-item
+			{% if active_page == 'tickets' %}
+				active
+			{% endif %}
+		">
+			{% trans "Тикеты" %}
+		</a>
+
+		<a href="{% url 'logout' %}"
+			class="sidebar-item logout">
+			{% trans "Выход" %}
+		</a>
+	{% endif %}
+
+	{% if user.is_staff %}
+		<a href="#">
+			{% trans "Администрирование" %}
+		</a>
+	{% endif %}
+</aside>

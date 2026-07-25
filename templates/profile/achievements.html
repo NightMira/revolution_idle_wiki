@@ -1,0 +1,87 @@
+{% extends "profile/base.html" %}
+{% load static i18n %}
+
+{% block profile_content %}
+
+<section class="profile-main">
+
+    <div class="page-header">
+        <h1>{% trans "Достижения" %}</h1>
+        <p>
+            {{ unlocked_count }} / {{ total_achievements }}
+            {% trans "получено" %}
+        </p>
+    </div>
+
+    <!-- Игровые -->
+
+    <section class="profile-block achievements-section">
+
+        <div class="achievement-category">
+
+            <button class="achievement-category-header">
+                <span>{% trans "Игровые достижения" %}</span>
+                <span class="arrow">▼</span>
+            </button>
+
+            <div class="achievement-category-body">
+
+                {% for achievement in game_achievements %}
+                    {% include "includes/achievement_card.html" %}
+                {% empty %}
+                    <p>{% trans "Нет достижений." %}</p>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="achievement-category">
+
+            <button class="achievement-category-header">
+                <span>{% trans "Секретные достижения" %}</span>
+                <span class="arrow">▼</span>
+            </button>
+
+            <div class="achievement-category-body">
+
+                {% for achievement in secret_achievements %}
+                    {% include "includes/achievement_card.html" %}
+                {% empty %}
+                    <p>{% trans "Нет достижений." %}</p>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="achievement-category">
+
+            <button class="achievement-category-header">
+                <span>{% trans "Достижения сайта" %}</span>
+                <span class="arrow">▼</span>
+            </button>
+
+            <div class="achievement-category-body">
+
+                {% for achievement in site_achievements %}
+                    {% include "includes/achievement_card.html" %}
+                {% empty %}
+                    <p>{% trans "Нет достижений." %}</p>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/achievements.js' %}"></script>
+{% endblock %}

@@ -6,7 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm
 
 from .forms import RegisterForm
 from core.models import CustomUser
-from .models import GuideNode, Orbit, UserProgress, UserAchievement
+from .models import Achievement, GuideNode, Orbit, UserProgress, UserAchievement
 
 def login_view(request):
     if request.method == 'POST':
@@ -62,10 +62,11 @@ def profile_view(request, username):
         request,
         profile_user
     )
+    context["active_page"] = "profile"
 
     return render(
         request,
-        "wiki/profile.html",
+        "profile/profile.html",
         context
     )
 
@@ -83,9 +84,30 @@ def get_profile_context(request, profile_user):
         1
     ) if total else 0
 
-    achievements = UserAchievement.objects.filter(
-        user=profile_user
-    ).select_related("achievement")
+    
+    level = profile_user.get_level()
+
+    group = profile_user.get_group()
+
+    # achievements = Achievement.objects.all()
+
+    unlocked_ids = set(
+        UserAchievement.objects.filter(
+            user=profile_user
+            ).values_list(
+            "achievement_id",
+            flat=True
+            )
+        )
+
+    def prepare(queryset):
+        result = []
+
+        for achievement in queryset:
+            achievement.unlocked = achievement.id in unlocked_ids
+            result.append(achievement)
+
+        return result
 
     return {
         "profile_user": profile_user,
@@ -93,15 +115,32 @@ def get_profile_context(request, profile_user):
         "completed_nodes": completed,
         "total_nodes": total,
         "progress_percent": progress_percent,
-        "user_achievements": achievements,
+        # "user_achievements": unlocked,
         "favorites_count": 0,   # пока заглушка
         "current_stage": 1,      # пока заглушка
+        "user_level": level,
+        "user_group": group,
+        # "all_achievements": achievements,
+        "game_achievements": prepare(Achievement.objects.filter(type="game_normal")),
+        "secret_achievements": prepare(Achievement.objects.filter(type="game_secret")),
+        "site_achievements": prepare(Achievement.objects.filter(type="site")),
+        "unlocked_count": len(unlocked_ids),
+        "total_achievements": Achievement.objects.count(),
     }
+    
 
 @login_required
 def settings_view(request, username):
-
-    if request.user.username != username:
+    profile_user = get_object_or_404(
+            CustomUser,
+            username=username
+        )
+    
+    if (
+        request.user != profile_user
+        and
+        not request.user.is_staff
+    ):
         return redirect(
             "user_profile",
             username=username
@@ -109,18 +148,22 @@ def settings_view(request, username):
 
     context = get_profile_context(
         request,
-        request.user
+        profile_user
     )
+    context["active_page"] = "settings"
 
     return render(
         request,
-        "wiki/settings.html",
+        "profile/settings.html",
         context
     )
 
-@login_required
 def achievements_view(request, username):
-
+    profile_user = get_object_or_404(
+        CustomUser,
+        username=username
+    )
+    
     if request.user.username != username:
         return redirect(
             "user_profile",
@@ -129,12 +172,13 @@ def achievements_view(request, username):
 
     context = get_profile_context(
         request,
-        request.user
+        profile_user
     )
+    context["active_page"] = "achievements"
 
     return render(
         request,
-        "wiki/achievements.html",
+        "profile/achievements.html",
         context
     )
 
@@ -151,9 +195,10 @@ def tickets_view(request, username):
         request,
         request.user
     )
+    context["active_page"] = "tickets"
 
     return render(
         request,
-        "wiki/tickets.html",
+        "profile/tickets.html",
         context
     )

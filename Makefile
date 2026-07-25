@@ -78,3 +78,9 @@ messages:
 
 compile:
 	python manage.py compilemessages
+
+status: ## Сохранить статус git в файл
+	git status > changes.txt
+
+diff: ## Сохранить git diff в файл
+	git diff --staged > staged.diff

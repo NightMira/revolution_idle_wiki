@@ -3,40 +3,76 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 08:01+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-07-25 17:38+0000\n"
+"PO-Revision-Date: 2026-07-25 17:19+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: core/models.py:13
+#: core/models.py:11
+msgid "Название группы"
+msgstr "Group name"
+
+#: core/models.py:15
+msgid "Цвет"
+msgstr "Color"
+
+#: core/models.py:27
+msgid "Группа пользователей"
+msgstr "User group"
+
+#: core/models.py:28
+msgid "Группы пользователей"
+msgstr "User groups"
+
+#: core/models.py:41 core/models.py:52
+msgid "Заблокирован"
+msgstr "Banned"
+
+#: core/models.py:43
+msgid "Дата создания"
+msgstr "Date of creation"
+
+#: core/models.py:44
+msgid "Дата обновления"
+msgstr "Updated at"
+
+#: core/models.py:47 core/models.py:59
 msgid "Пользователь"
 msgstr "User"
 
-#: core/models.py:14
+#: core/models.py:48 templates/base.html:53
 msgid "Пользователи"
 msgstr "Users"
+
+#: core/models.py:56
+msgid "Администратор"
+msgstr "Administrator"
+
+#: core/models.py:58
+msgid "Модератор"
+msgstr "Moderator"
 
 #: templates/base.html:46
 msgid "Главная"
 msgstr "Main"
 
-#: templates/base.html:48
+#: templates/base.html:48 templates/includes/profile_sidebar.html:11
 msgid "Профиль"
 msgstr "Profile"
 
-#: templates/base.html:49 templates/wiki/profile.html:52 wiki/models.py:86
+#: templates/base.html:49 templates/includes/profile_sidebar.html:21
+#: templates/profile/achievements.html:9 wiki/models.py:87
 msgid "Достижения"
-msgstr "Achievemets"
+msgstr "Achievements"
 
 #: templates/base.html:50
 msgid "Магазин"
@@ -46,45 +82,228 @@ msgstr "Store"
 msgid "Новости"
 msgstr "News"
 
-#: templates/base.html:86 wiki/models.py:28 wiki/models.py:29
+#: templates/base.html:75 templates/profile/profile.html:78 wiki/models.py:28
+#: wiki/models.py:29
 msgid "Избранное"
-msgstr "Favorite"
+msgstr "Favorites"
 
-#: templates/base.html:95 templates/wiki/login.html:35
+#: templates/base.html:84 templates/wiki/login.html:53
+#: templates/wiki/register.html:64
 msgid "Войти"
 msgstr "Login"
 
-#: templates/base.html:108
+#: templates/base.html:97
 msgid "Все права защищены."
-msgstr "All right reservered"
+msgstr "All rights reserved."
 
-#: templates/wiki/home.html:27
-msgid "Выберите ноду"
-msgstr "Select a node"
+#: templates/includes/achievement_card.html:19
+msgid "Скрытое достижение"
+msgstr "Hidden achievement"
 
-#: templates/wiki/home.html:46
-msgid "Выберите любую нodу на карте."
-msgstr "Select any node on the map."
+#: templates/includes/profile_sidebar.html:32 templates/profile/settings.html:9
+msgid "Настройки"
+msgstr "Settings"
 
-#: templates/wiki/home.html:62
-msgid "Полный гайд"
-msgstr "Full guide"
+#: templates/includes/profile_sidebar.html:42
+msgid "Тикеты"
+msgstr "Tickets"
 
-#: templates/wiki/profile.html:24
+#: templates/includes/profile_sidebar.html:47
+msgid "Выход"
+msgstr "Logout"
+
+#: templates/includes/profile_sidebar.html:53
+msgid "Администрирование"
+msgstr "Administration"
+
+#: templates/profile/achievements.html:12
+msgid "получено"
+msgstr "obtained"
+
+#: templates/profile/achievements.html:23
+msgid "Игровые достижения"
+msgstr "Game achievements"
+
+#: templates/profile/achievements.html:32
+#: templates/profile/achievements.html:52
+#: templates/profile/achievements.html:72
+msgid "Нет достижений."
+msgstr "No achievements."
+
+#: templates/profile/achievements.html:43
+msgid "Секретные достижения"
+msgstr "Secret achievements"
+
+#: templates/profile/achievements.html:63
+msgid "Достижения сайта"
+msgstr "Site achievements"
+
+#: templates/profile/profile.html:28
+msgid "Участник"
+msgstr "Member"
+
+#: templates/profile/profile.html:32
 msgid "Уровень"
 msgstr "Level"
 
-#: templates/wiki/profile.html:30
-msgid "Привязанные аккаунты"
-msgstr "Linked accounts"
+#: templates/profile/profile.html:58
+msgid "Завершено нод"
+msgstr "Nodes completed"
 
-#: templates/wiki/profile.html:41
-msgid "Прогресс"
-msgstr "Progress"
+#: templates/profile/profile.html:68
+msgid "Этап"
+msgstr "Stage"
 
-#: templates/wiki/profile.html:47
-msgid "нод завершено"
-msgstr "node completed"
+#: templates/profile/profile.html:87
+msgid "Игровая статистика"
+msgstr "Game statistics"
+
+#: templates/profile/profile.html:94
+msgid "Время игры"
+msgstr "Play time"
+
+#: templates/profile/profile.html:101
+msgid "Prestige"
+msgstr "Prestige"
+
+#: templates/profile/profile.html:108
+msgid "Ascension"
+msgstr "Ascension"
+
+#: templates/profile/profile.html:115
+msgid "Infinity"
+msgstr "Infinity"
+
+#: templates/profile/profile.html:125
+msgid "Стена"
+msgstr "Wall"
+
+#: templates/profile/profile.html:130
+msgid "Напишите что-нибудь..."
+msgstr "Write something..."
+
+#: templates/profile/profile.html:138
+msgid "Опубликовать"
+msgstr "Post"
+
+#: templates/profile/settings.html:10
+msgid "Управление аккаунтом и интерфейсом."
+msgstr "Account and interface management."
+
+#: templates/profile/settings.html:23
+msgid "Аватар"
+msgstr "Avatar"
+
+#: templates/profile/settings.html:49
+msgid "PNG, JPG, WEBP до 5 МБ"
+msgstr "PNG, JPG, WEBP up to 5 MB"
+
+#: templates/profile/settings.html:61
+msgid "Аккаунт"
+msgstr "Account"
+
+#: templates/profile/settings.html:68
+msgid "Имя пользователя"
+msgstr "Username"
+
+#: templates/profile/settings.html:96
+msgid "Интерфейс"
+msgstr "Interface"
+
+#: templates/profile/settings.html:103
+msgid "Язык"
+msgstr "Language"
+
+#: templates/profile/settings.html:115
+msgid "Тема"
+msgstr "Theme"
+
+#: templates/profile/settings.html:119
+msgid "В разработке"
+msgstr "Under development"
+
+#: templates/profile/settings.html:127
+msgid "Рамка аватара"
+msgstr "Avatar frame"
+
+#: templates/profile/settings.html:131
+msgid "Нет"
+msgstr "None"
+
+#: templates/profile/settings.html:143
+msgid "Интеграции"
+msgstr "Integrations"
+
+#: templates/profile/settings.html:150 templates/profile/settings.html:157
+#: templates/profile/settings.html:164 templates/profile/settings.html:171
+msgid "Подключить"
+msgstr "Connect"
+
+#: templates/profile/settings.html:182
+msgid "Безопасность"
+msgstr "Security"
+
+#: templates/profile/settings.html:188
+msgid "Изменить пароль"
+msgstr "Change password"
+
+#: templates/profile/settings.html:197
+msgid "Опасная зона"
+msgstr "Danger zone"
+
+#: templates/profile/settings.html:200
+msgid "Удаление аккаунта необратимо."
+msgstr "Account deletion is irreversible."
+
+#: templates/profile/settings.html:207
+msgid "Удалить аккаунт"
+msgstr "Delete account"
+
+#: templates/profile/settings.html:219
+msgid "Сохранить изменения"
+msgstr "Save changes"
+
+#: templates/wiki/home.html:31
+msgid "Выберите ноду"
+msgstr "Select a node"
+
+#: templates/wiki/home.html:50
+#, fuzzy
+#| msgid "Выберите любую нодy на карте."
+msgid "Выберите любую нodу на карте."
+msgstr "Select any node on the map."
+
+#: templates/wiki/home.html:66
+msgid "Полный гайд"
+msgstr "Full guide"
+
+#: templates/wiki/login.html:5
+msgid "Вход"
+msgstr "Login"
+
+#: templates/wiki/login.html:16
+msgid "Вход в систему"
+msgstr "Login"
+
+#: templates/wiki/login.html:61
+msgid "Нет аккаунта?"
+msgstr "No account?"
+
+#: templates/wiki/login.html:64 templates/wiki/register.html:53
+msgid "Зарегистрироваться"
+msgstr "Sign up"
+
+#: templates/wiki/register.html:5
+msgid "Регистрация"
+msgstr "Registration"
+
+#: templates/wiki/register.html:16
+msgid "Создание аккаунта"
+msgstr "Create account"
+
+#: templates/wiki/register.html:61
+msgid "Уже есть аккаунт?"
+msgstr "Already have an account?"
 
 #: wiki/admin.py:42
 msgid "Контент"
@@ -93,10 +312,6 @@ msgstr "Content"
 #: wiki/admin.py:43
 msgid "Публикация"
 msgstr "Post"
-
-#: wiki/models.py:10
-msgid "Заметки"
-msgstr "Notes"
 
 #: wiki/models.py:14
 msgid "Прогресс пользователя"
@@ -110,13 +325,13 @@ msgstr "User progress"
 msgid "Название категории"
 msgstr "Category name"
 
-#: wiki/models.py:40 wiki/models.py:117
+#: wiki/models.py:40 wiki/models.py:111
 msgid "Категория"
 msgstr "Category"
 
 #: wiki/models.py:41
 msgid "Категории"
-msgstr "Category"
+msgstr "Categories"
 
 #: wiki/models.py:47
 msgid "Название орбиты"
@@ -140,7 +355,7 @@ msgstr "Orbits"
 
 #: wiki/models.py:60
 msgid "Название иконки"
-msgstr "Name of orbit"
+msgstr "Icon name"
 
 #: wiki/models.py:61
 msgid "SVG код иконки"
@@ -156,71 +371,52 @@ msgstr "Icons"
 
 #: wiki/models.py:77
 msgid "Название достижения"
-msgstr "Achievemet name"
+msgstr "Achievement name"
 
-#: wiki/models.py:78 wiki/models.py:111
+#: wiki/models.py:78 wiki/models.py:105
 msgid "Slug"
 msgstr "Slug"
 
 #: wiki/models.py:82
+msgid "Очки"
+msgstr "Points"
+
+#: wiki/models.py:83
 msgid "Скрытое"
 msgstr "Hidden"
 
-#: wiki/models.py:85
+#: wiki/models.py:86
 msgid "Достижение"
-msgstr "Achievemet"
-
-#: wiki/models.py:99
-msgid "Достижение пользователя"
-msgstr "User achievemet"
+msgstr "Achievement"
 
 #: wiki/models.py:100
+msgid "Достижение пользователя"
+msgstr "User achievement"
+
+#: wiki/models.py:101
 msgid "Достижения пользователей"
-msgstr "User achievemets"
+msgstr "User achievements"
 
 #: wiki/models.py:104
-msgid "Заблокировано"
-msgstr "Locked"
-
-#: wiki/models.py:105
-msgid "Доступно"
-msgstr "Avaible"
-
-#: wiki/models.py:106
-msgid "Текущее"
-msgstr "Current"
-
-#: wiki/models.py:107
-msgid "Завершено"
-msgstr "Completed"
-
-#: wiki/models.py:110
 msgid "Название"
 msgstr "Title"
 
-#: wiki/models.py:124
+#: wiki/models.py:118
 msgid "Краткое описание"
 msgstr "Short description"
 
-#: wiki/models.py:129
-msgid "Статус"
-msgstr "Status"
-
-#: wiki/models.py:137
+#: wiki/models.py:125
 msgid "Файл полного гайда (HTML)"
-msgstr "Full guide file"
+msgstr "Full guide file (HTML)"
 
-#: wiki/models.py:147
+#: wiki/models.py:135
 msgid "Нода"
 msgstr "Node"
 
-#: wiki/models.py:148
+#: wiki/models.py:136
 msgid "Ноды"
 msgstr "Nodes"
 
-#~ msgid "Revolution Idle Wiki"
-#~ msgstr "Revolution Idle Wiki"
-
-#, python-format
-#~ msgid "Привет, %(username)s"
-#~ msgstr "Hello, %(username)s"
+#: wiki/models.py:148
+msgid "Текст"
+msgstr "Text"

@@ -61,3 +61,5 @@ npm-debug.log*
 
 # Translations
 *.mo
+staged.diff
+changes.txt

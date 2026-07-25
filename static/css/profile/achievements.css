@@ -1,0 +1,159 @@
+.page-header{
+    margin-bottom:30px;
+}
+
+.achievement-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fill,minmax(320px,1fr));
+
+    gap:20px;
+
+}
+
+.achievement-card{
+
+    display:flex;
+
+    gap:18px;
+
+    padding:22px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.03);
+
+    border:1px solid rgba(255,255,255,.05);
+
+    transition:.25s;
+
+}
+
+.achievement-card:hover{
+
+    transform:translateY(-3px);
+
+}
+
+.achievement-card.locked{
+
+    opacity:.45;
+
+    filter:grayscale(100%);
+
+}
+
+.achievement-card.unlocked{
+
+    border-color:rgba(138,43,226,.35);
+
+    box-shadow:
+        0 0 20px rgba(138,43,226,.15);
+
+}
+
+.achievement-icon{
+
+    width:70px;
+
+    height:70px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:18px;
+
+    background:#1b1b27;
+
+}
+
+.achievement-icon svg{
+
+    width:40px;
+
+    height:40px;
+
+}
+
+.achievement-info{
+
+    flex:1;
+
+}
+
+.achievement-info h3{
+
+    margin-bottom:6px;
+
+}
+
+.achievement-info p{
+
+    color:var(--text-secondary);
+
+    margin-bottom:12px;
+
+}
+
+.achievement-points{
+
+    color:var(--accent);
+
+    font-weight:700;
+
+}
+
+.achievement-category{
+    margin-bottom:24px;
+    border-radius:18px;
+    overflow:hidden;
+    background:rgba(18,18,28,.88);;
+    border:1px solid var(--border);
+}
+
+.achievement-category-header{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px 24px;
+
+    cursor:pointer;
+
+    background:transparent;
+    border:none;
+
+    color:var(--text-primary);
+
+    font-size:18px;
+    font-weight:600;
+}
+
+.achievement-category-header:hover{
+    background:rgba(255,255,255,.04);
+}
+
+.arrow{
+    transition:.3s;
+}
+
+.achievement-category.open .arrow{
+    transform:rotate(180deg);
+}
+
+.achievement-category-body{
+    padding:20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:18px;
+}
+
+.achievement-category:not(.open) .achievement-category-body{
+    display:none;
+}

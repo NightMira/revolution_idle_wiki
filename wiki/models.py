@@ -7,7 +7,7 @@ class UserProgress(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='progress')
     node = models.ForeignKey('GuideNode', on_delete=models.CASCADE, related_name='user_progress')
     completed_at = models.DateTimeField(auto_now_add=True)
-    notes = models.TextField(blank=True, verbose_name=_("Заметки"))
+    # notes = models.TextField(blank=True, verbose_name=_("Заметки"))
 
     class Meta:
         unique_together = ('user', 'node')
@@ -20,7 +20,7 @@ class UserProgress(models.Model):
 
 class UserFavorite(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='favorites')
-    node = models.ForeignKey('GuideNode', on_delete=models.CASCADE, related_name='favorites')
+    node = models.ForeignKey('GuideNode', on_delete=models.CASCADE, related_name='favorited_by')
     added_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -79,6 +79,7 @@ class Achievement(models.Model):
     description = models.TextField(verbose_name=_("Описание"))
     icon = models.ForeignKey('Icon', on_delete=models.SET_NULL, null=True, blank=True)
     type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='game_normal')
+    points = models.PositiveIntegerField(default=0, verbose_name=_("Очки"))
     is_hidden = models.BooleanField(default=False, verbose_name=_("Скрытое"))
 
     class Meta:
@@ -100,13 +101,6 @@ class UserAchievement(models.Model):
         verbose_name_plural = _("Достижения пользователей")
 
 class GuideNode(models.Model):
-    STATUS_CHOICES = [
-        ('locked', _('Заблокировано')),
-        ('available', _('Доступно')),
-        ('current', _('Текущее')),
-        ('completed', _('Завершено')),
-    ]
-
     title = models.CharField(max_length=200, verbose_name=_("Название"))
     slug = models.SlugField(unique=True, verbose_name=_("Slug"))
     category = models.ForeignKey(
@@ -122,12 +116,6 @@ class GuideNode(models.Model):
     
     icon = models.ForeignKey(Icon, on_delete=models.SET_NULL, null=True, blank=True)
     short_description = models.TextField(blank=True, verbose_name=_("Краткое описание"))
-    status = models.CharField(
-        max_length=20, 
-        choices=STATUS_CHOICES, 
-        default='locked', 
-        verbose_name=_("Статус")
-    )
     
     # Полный гайд в отдельном HTML-файле
     full_guide = models.FileField(
@@ -154,3 +142,16 @@ class GuideNode(models.Model):
 
     def __str__(self):
         return self.title
+
+class ProfilePost(models.Model):
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="posts")
+    text = models.TextField(verbose_name=_("Текст"))
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [
+            "-created_at"
+        ]
+
+    def __str__(self):
+        return self.author.username

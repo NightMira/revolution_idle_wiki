@@ -1,16 +1,32 @@
+@import url("profile/profile.css");
+@import url("profile/settings.css");
+@import url("profile/achievements.css");
+
 /* ------------------------------------------------ */
 /* Layout */
 /* ------------------------------------------------ */
 
+.profile-container {
+    min-width:0;
+}
+
 .profile-layout{
     max-width:1400px;
+    width:100%;
+    /* margin:auto; */
+    display:grid;
+    grid-template-columns:
+        260px 1fr;
+    gap:30px;
+
+
     margin:40px auto;
     padding:0 20px;
 
-    display:grid;
-    grid-template-columns:260px 1fr;
-    gap:32px;
-    align-items:start;
+
+    /* grid-template-columns:260px 1fr; */
+    /* gap:32px; */
+    /* align-items:start; */
 }
 
 /* ------------------------------------------------ */
@@ -19,8 +35,11 @@
 
 .profile-sidebar{
     position:sticky;
-    top:90px;
+    top:20px;
+    height:max-content;
 
+
+    /* top:90px; */
     display:flex;
     flex-direction:column;
     gap:14px;

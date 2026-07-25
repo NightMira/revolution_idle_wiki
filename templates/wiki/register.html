@@ -1,20 +1,36 @@
 {% extends "base.html" %}
 
 {% load static i18n %}
-{% get_current_language as LANGUAGE_CODE %}
 
-{% block title %}Регистрация{% endblock %}
+{% block title %}{% trans "Регистрация" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="auth-page">
+
     <div class="auth-card">
-        <h1>Создание аккаунта</h1>
+
+        <h1>{% trans "Создание аккаунта" %}</h1>
 
         <form method="post" class="auth-form">
+
             {% csrf_token %}
 
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% for field in form %}
+
                 <div class="form-group">
+
                     {{ field.label_tag }}
                     {{ field }}
 
@@ -25,18 +41,32 @@
                             {% endfor %}
                         </div>
                     {% endif %}
+
                 </div>
+
             {% endfor %}
 
-            <button type="submit" class="primary-btn auth-submit">
-                Зарегистрироваться
+            <button
+                type="submit"
+                class="primary-btn auth-submit">
+
+                {% trans "Зарегистрироваться" %}
+
             </button>
+
         </form>
 
         <p class="auth-footer">
-            Уже есть аккаунт?
-            <a href="{% url 'login' %}">Войти</a>
+
+            {% trans "Уже есть аккаунт?" %}
+
+            <a href="{% url 'login' %}">
+                {% trans "Войти" %}
+            </a>
+
         </p>
+
     </div>
+
 </div>
 {% endblock %}

@@ -1,102 +1,252 @@
 .auth-page {
-    min-height: 100dvh;
+    min-height: calc(100vh - 34px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 40px 20px;
 }
 
+
+/* Карточка авторизации */
+
 .auth-card {
+
     width: 100%;
-    max-width: 520px;
+    max-width: 430px;
+
     padding: 40px;
+
+    background:
+        rgba(30, 30, 45, 0.75);
+
+    backdrop-filter: blur(20px);
+
     border: 1px solid var(--border);
+
     border-radius: var(--radius-lg);
-    background: var(--bg-secondary);
-    backdrop-filter: blur(24px);
+
     box-shadow: var(--shadow);
+
+    animation: auth-show .4s ease;
+
 }
+
+
+@keyframes auth-show {
+
+    from {
+        opacity:0;
+        transform:translateY(20px);
+    }
+
+    to {
+        opacity:1;
+        transform:none;
+    }
+
+}
+
+
+
+/* Заголовок */
 
 .auth-card h1 {
-    margin-bottom: 12px;
-    font-size: 2rem;
-    text-align: center;
+
+    margin-bottom:30px;
+
+    text-align:center;
+
+    font-size:32px;
+
+    font-weight:700;
+
 }
 
-.auth-card p {
-    margin-bottom: 24px;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    text-align: center;
+
+
+/* Форма */
+
+.auth-form {
+
+    display:flex;
+    flex-direction:column;
+
+    gap:20px;
+
 }
 
-.auth-card form p {
-    margin-bottom: 20px;
+
+.form-group {
+
+    display:flex;
+    flex-direction:column;
+
+    gap:8px;
+
 }
 
-.auth-card label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 500;
+
+.form-group label {
+
+    color:var(--text-secondary);
+
+    font-size:14px;
+
 }
 
-.auth-card input,
-.auth-card textarea,
-.auth-card select {
-    width: 100%;
-    padding: 14px 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-primary);
-    font: inherit;
-    outline: none;
-    transition: var(--transition);
+
+
+/* Поля */
+
+.form-group input {
+
+    width:100%;
+
+    padding:14px 16px;
+
+    border-radius:var(--radius-md);
+
+    border:1px solid var(--border);
+
+    background:
+        rgba(255,255,255,0.06);
+
+    color:white;
+
+    font-family:inherit;
+
+    font-size:16px;
+
+    outline:none;
+
+    transition:.25s;
+
 }
 
-.auth-card input:focus,
-.auth-card textarea:focus,
-.auth-card select:focus {
-    border-color: rgba(138, 43, 226, 0.35);
-    box-shadow: 0 0 24px rgba(138, 43, 226, 0.12);
+
+.form-group input:hover {
+
+    background:
+        rgba(255,255,255,0.09);
+
 }
 
-.auth-card ul.errorlist {
-    list-style: none;
-    margin-bottom: 16px;
-    padding: 12px 16px;
-    border-radius: var(--radius-md);
-    background: rgba(255, 0, 0, 0.08);
-    border: 1px solid rgba(255, 0, 0, 0.15);
-    color: #ffb4b4;
+
+.form-group input:focus {
+
+    border-color:var(--accent);
+
+    box-shadow:
+        0 0 20px var(--accent-glow);
+
 }
+
+
+
+/* Ошибки */
+
+.form-errors {
+
+    margin-top:5px;
+
+    padding:10px 14px;
+
+    border-radius:12px;
+
+    background:
+        rgba(255,70,70,.15);
+
+    border:
+        1px solid rgba(255,70,70,.35);
+
+    color:#ff9b9b;
+
+    font-size:14px;
+
+}
+
+
+.form-errors p {
+
+    margin:0;
+
+}
+
+
+
+/* Кнопка */
 
 .auth-submit {
-    width: 100%;
-    margin-top: 8px;
+
+    margin-top:10px;
+
 }
+
+
+
+/* Нижняя ссылка */
 
 .auth-footer {
-    margin-top: 24px;
-    text-align: center;
-    color: var(--text-secondary);
+
+    margin-top:25px;
+
+    text-align:center;
+
+    color:var(--text-secondary);
+
 }
+
 
 .auth-footer a {
-    color: var(--text-primary);
-    font-weight: 600;
+
+    color:white;
+
+    transition:.2s;
+
 }
+
 
 .auth-footer a:hover {
-    color: var(--accent-hover);
+
+    color:var(--accent-hover);
+
 }
 
-@media (max-width: 768px) {
+
+
+/* Django ошибки сверху формы */
+
+.errorlist {
+
+    list-style:none;
+
+    padding:0;
+
+    margin:0;
+
+    color:#ff8a8a;
+
+    font-size:14px;
+
+}
+
+
+
+/* Мобильная версия */
+
+@media(max-width:600px){
+
     .auth-card {
-        padding: 28px 24px;
+
+        padding:30px 20px;
+
     }
 
+
     .auth-card h1 {
-        font-size: 1.75rem;
+
+        font-size:26px;
+
     }
+
 }

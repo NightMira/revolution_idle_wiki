@@ -1,44 +1,72 @@
 {% extends "base.html" %}
 
 {% load static i18n %}
-{% get_current_language as LANGUAGE_CODE %}
 
-{% block title %}Вход{% endblock %}
+{% block title %}{% trans "Вход" %}{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
 {% endblock %}
-
 
 {% block content %}
 <div class="auth-page">
+
     <div class="auth-card">
-        <h1>Вход в систему</h1>
+
+        <h1>{% trans "Вход в систему" %}</h1>
 
         <form method="post" class="auth-form">
+
             {% csrf_token %}
 
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% for field in form %}
+
                 <div class="form-group">
+
                     {{ field.label_tag }}
                     {{ field }}
 
                     {% if field.errors %}
                         <div class="form-errors">
-                            {{ field.errors }}
+                            {% for error in field.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
                         </div>
                     {% endif %}
+
                 </div>
+
             {% endfor %}
 
-            <button type="submit" class="primary-btn auth-submit">
+            <button
+                type="submit"
+                class="primary-btn auth-submit">
+
                 {% trans "Войти" %}
+
             </button>
+
         </form>
+
         <p class="auth-footer">
-            Нет аккаунта?
-            <a href="{% url 'register' %}">Зарегистрироваться</a>
+
+            {% trans "Нет аккаунта?" %}
+
+            <a href="{% url 'register' %}">
+                {% trans "Зарегистрироваться" %}
+            </a>
+
         </p>
+
     </div>
+
 </div>
 {% endblock %}
