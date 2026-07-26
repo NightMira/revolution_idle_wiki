@@ -2,11 +2,25 @@
 
 const Profile = {
     async init() {
+        this.userStyle();
         this.attachConnectButtons();
         this.attachAchievementEvents();
         this.attachWallEvents();
         await this.loadAchievements();
         this.progressBar();
+    },
+
+    userStyle() {
+        document.querySelectorAll(".username").forEach(el => {
+            const value = el.dataset.color;
+
+            if (!value) return;
+
+            el.style.backgroundImage = `linear-gradient(90deg, ${value})`;
+            el.style.webkitBackgroundClip = "text";
+            el.style.backgroundClip = "text";
+            el.style.color = "transparent";
+        });
     },
 
     //----------------------------------------------------
@@ -157,12 +171,13 @@ const Profile = {
     },
 
     progressBar() {
-        document
-            .querySelectorAll(".progress-fill")
-            .forEach(bar => {
-                bar.style.width =
-                    `${bar.dataset.progress}%`;
-            });
+        document.querySelectorAll(".progress-fill").forEach(bar => {
+            const value = bar.dataset.progress;
+            if (value === undefined || value === "") {
+                return;
+            }
+            bar.style.width = `${value}%`;
+        });
     }
 }
 

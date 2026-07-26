@@ -4,10 +4,9 @@
 {% get_current_language as LANGUAGE_CODE %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/tree.css' %}">
-<link rel="stylesheet" href="{% static 'css/guide.css' %}">
-<link rel="stylesheet" href="{% static 'css/guide-modal.css' %}">
-<link rel="stylesheet" href="{% static 'css/icons.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/tree.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/guide.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/guide-modal.css' %}">
 {% endblock %}
 
 {% block body_class %}
@@ -73,11 +72,11 @@ home-page
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/layout.js' %}"></script>
-<script src="{% static 'js/renderer.js' %}"></script>
-<script src="{% static 'js/controls.js' %}"></script>
-<script src="{% static 'js/selection.js' %}"></script>
-<script src="{% static 'js/guide.js' %}"></script>
-<script src="{% static 'js/animations.js' %}"></script>
-<script src="{% static 'js/tree.js' %}"></script>
+<script src="{% static 'js/tree/layout.js' %}"></script>
+<script src="{% static 'js/tree/renderer.js' %}"></script>
+<script src="{% static 'js/tree/controls.js' %}"></script>
+<script src="{% static 'js/tree/selection.js' %}"></script>
+<script src="{% static 'js/tree/guide.js' %}"></script>
+<script src="{% static 'js/tree/animations.js' %}"></script>
+<script src="{% static 'js/tree/tree.js' %}"></script>
 {% endblock %}

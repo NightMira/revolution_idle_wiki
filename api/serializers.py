@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from wiki.models import Achievement, GuideNode, Orbit, Icon, Category, UserAchievement
+from wiki.models import Achievement, GuideNode, Orbit, Icon, Category, ProfilePost, UserAchievement
 
 class IconSerializer(serializers.ModelSerializer):
     class Meta:
@@ -70,3 +70,27 @@ class UserAchievementSerializer(serializers.ModelSerializer):
             'unlocked_at'
         ]
         read_only_fields = ['id', 'unlocked_at']
+
+class ProfilePostSerializer(serializers.ModelSerializer):
+
+    author = serializers.CharField(
+        source="author.username",
+        read_only=True
+    )
+
+    avatar = serializers.ImageField(
+        source="author.avatar",
+        read_only=True
+    )
+
+    class Meta:
+        model = ProfilePost
+
+        fields = [
+            "id",
+            "author",
+            "avatar",
+            "content",
+            "created_at",
+            "updated_at",
+        ]

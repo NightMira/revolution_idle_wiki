@@ -89,8 +89,6 @@ def get_profile_context(request, profile_user):
 
     group = profile_user.get_group()
 
-    # achievements = Achievement.objects.all()
-
     unlocked_ids = set(
         UserAchievement.objects.filter(
             user=profile_user
@@ -115,12 +113,10 @@ def get_profile_context(request, profile_user):
         "completed_nodes": completed,
         "total_nodes": total,
         "progress_percent": progress_percent,
-        # "user_achievements": unlocked,
         "favorites_count": 0,   # пока заглушка
-        "current_stage": 1,      # пока заглушка
+        "current_stage": "Start",      # пока заглушка
         "user_level": level,
         "user_group": group,
-        # "all_achievements": achievements,
         "game_achievements": prepare(Achievement.objects.filter(type="game_normal")),
         "secret_achievements": prepare(Achievement.objects.filter(type="game_secret")),
         "site_achievements": prepare(Achievement.objects.filter(type="site")),
@@ -164,11 +160,11 @@ def achievements_view(request, username):
         username=username
     )
     
-    if request.user.username != username:
-        return redirect(
-            "user_profile",
-            username=username
-        )
+    # if request.user.username != username:
+    #     return redirect(
+    #         "user_profile",
+    #         username=username
+    #     )
 
     context = get_profile_context(
         request,

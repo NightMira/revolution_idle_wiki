@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html, mark_safe
-from .models import Orbit, GuideNode, Icon, Category, Achievement, UserAchievement, UserProgress, UserFavorite
+from .models import Orbit, GuideNode, Icon, Category, Achievement, ProfilePost, UserAchievement, UserProgress, UserFavorite
 from django.utils.translation import gettext_lazy as _
 
 @admin.register(Category)
@@ -67,3 +67,38 @@ class UserFavoriteAdmin(admin.ModelAdmin):
     list_display = ['user', 'node', 'added_at']
     list_filter = ['added_at']
     search_fields = ['user__username', 'node__title']
+
+@admin.register(ProfilePost)
+class ProfilePostAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "author",
+        "target_user",
+        "created_at",
+        "updated_at",
+    )
+
+    list_filter = (
+        "created_at",
+        "updated_at",
+    )
+
+    search_fields = (
+        "author__username",
+        "target_user__username",
+        "content",
+    )
+
+    autocomplete_fields = (
+        "author",
+        "target_user",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+    ordering = (
+        "-created_at",
+    )

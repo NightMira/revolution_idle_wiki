@@ -1,0 +1,187 @@
+.post {
+    overflow: hidden;
+}
+
+.post-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 22px;
+    border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.02);
+}
+
+.post-user{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.post-user-info{
+    display:flex;
+    flex-direction:column;
+}
+
+.post-name{
+    font-size:17px;
+    font-weight:700;
+}
+
+.post-group{
+    font-size:13px;
+    color:var(--text-secondary);
+}
+
+/* =====================================================
+   WALL
+===================================================== */
+
+#create-post-btn {
+    margin-bottom: 20px;
+}
+
+#post-editor {
+    margin-bottom: 30px;
+}
+
+#post-editor.hidden {
+    display: none;
+}
+
+.editor-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+/* =====================================================
+   POSTS
+===================================================== */
+
+#posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.post {
+    overflow: hidden;
+
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    transition: var(--transition);
+}
+
+.post:hover {
+    border-color: rgba(138,43,226,.45);
+    box-shadow: 0 0 20px rgba(138,43,226,.15);
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items:center;
+    padding:18px 22px;
+    border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.02);
+}
+
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.post-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+}
+
+.post-author-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.post-author-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.post-date {
+    color:var(--text-secondary);
+    font-size:13px;
+    opacity:.65;
+    white-space:nowrap;
+}
+
+.post-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.post-actions button {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+.post-content {
+    line-height: 1.7;
+    word-break: break-word;
+}
+
+.post-content p:first-child {
+    margin-top: 0;
+}
+
+.post-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.posts-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .post-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .post-actions {
+        width: 100%;
+    }
+
+    .post-actions button {
+        flex: 1;
+    }
+
+    .editor-actions {
+        flex-direction: column;
+    }
+
+    .editor-actions button {
+        width: 100%;
+    }
+
+}

@@ -1,10 +1,16 @@
 @import url("profile/profile.css");
 @import url("profile/settings.css");
 @import url("profile/achievements.css");
+@import url("profile/wall.css");
 
 /* ------------------------------------------------ */
 /* Layout */
 /* ------------------------------------------------ */
+
+.username {
+    background-size: 400% 400%;
+    animation: rainbow 2s linear infinite;
+}
 
 .profile-container {
     min-width:0;
@@ -241,8 +247,25 @@
 
 .tox{
     border-radius:16px !important;
-    overflow:hidden;
     border:none !important;
+    overflow: visible !important; /* было hidden */
+}
+
+.tox .tox-tinymce {
+    height: 200px;
+}
+
+.tox-editor-header,
+.tox-toolbar,
+.tox-toolbar__primary {
+    overflow: visible !important;
+}
+
+.tox-menu,
+.tox-swatches,
+.tox-collection,
+.tox-selected-menu {
+    z-index: 100000 !important;
 }
 
 /* ------------------------------------------------ */

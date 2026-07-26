@@ -1,9 +1,37 @@
+from django.core.files.storage import default_storage
+from uuid import uuid4
+import os
+from django.http import JsonResponse
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
-from wiki.models import GuideNode, UserAchievement, Achievement
-from .serializers import GuideNodeSerializer, TreeSerializer, UserAchievementSerializer
+from django.contrib.auth.decorators import login_required
+from wiki.models import GuideNode, UserAchievement, Achievement, ProfilePost, UserFavorite
+from core.models import CustomUser
+from .serializers import GuideNodeSerializer, TreeSerializer, UserAchievementSerializer, ProfilePostSerializer
+
+@login_required
+@api_view(['POST'])
+def upload_image(request):
+
+    image = request.FILES.get("image")
+
+    if image is None:
+        return JsonResponse({"error": "No image"}, status=400)
+
+    ext = os.path.splitext(image.name)[1].lower()
+
+    if ext not in [".png", ".jpg", ".jpeg", ".gif", ".webp"]:
+        return JsonResponse({"error": "Invalid format"}, status=400)
+
+    filename = f"posts/{uuid4()}{ext}"
+
+    path = default_storage.save(filename, image)
+
+    return JsonResponse({
+        "location": default_storage.url(path)
+    })
 
 @api_view(['GET'])
 def tree_view(request):
@@ -69,12 +97,122 @@ def search_view(request):
     return Response(serializer.data)
 
 
-@api_view(['POST'])
+@api_view(["POST"])
 def toggle_favorite(request):
-    """Заглушка для избранного"""
-    node_id = request.data.get('node_id')
+
+    node_id = request.data.get("node_id")
+
     if not node_id:
-        return Response({"error": "node_id required"}, status=status.HTTP_400_BAD_REQUEST)
-    
-    # TODO: добавить логику пользователя
-    return Response({"status": "added", "node_id": node_id})
+        return Response(
+            {"detail": "node_id required"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    node = get_object_or_404(
+        GuideNode,
+        pk=node_id
+    )
+
+    favorite, created = UserFavorite.objects.get_or_create(
+        user=request.user,
+        node=node
+    )
+
+    if not created:
+        favorite.delete()
+
+        return Response({
+            "status": "removed"
+        })
+
+    return Response({
+        "status": "added"
+    })
+
+@api_view(["GET"])
+def profile_posts(request, username):
+
+    profile_user = get_object_or_404(
+        CustomUser,
+        username=username
+    )
+
+    posts = (
+        ProfilePost.objects
+        .filter(target_user=profile_user)
+        .select_related("author")
+    )
+
+    serializer = ProfilePostSerializer(
+        posts,
+        many=True
+    )
+
+    return Response(serializer.data)
+
+
+@api_view(["POST"])
+def create_profile_post(request):
+
+    serializer = ProfilePostSerializer(
+        data=request.data
+    )
+
+    if serializer.is_valid():
+
+        serializer.save(
+            author=request.user,
+            target_user=request.user
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+@api_view(["GET", "PATCH", "DELETE"])
+def profile_post_detail(request, id):
+    post = get_object_or_404(ProfilePost, pk=id)
+
+    # Проверяем права доступа для всех методов
+    if not (
+        request.user == post.author
+        or request.user == post.target_user
+        or request.user.is_moder()
+    ):
+        return Response(
+            {"detail": "Forbidden"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    # Обработка GET – возвращаем данные поста для редактора
+    if request.method == "GET":
+        serializer = ProfilePostSerializer(post)
+        return Response(serializer.data)
+
+    # Обработка DELETE
+    if request.method == "DELETE":
+        post.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    # Обработка PATCH – обновление поста
+    serializer = ProfilePostSerializer(
+        post,
+        data=request.data,
+        partial=True
+    )
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )

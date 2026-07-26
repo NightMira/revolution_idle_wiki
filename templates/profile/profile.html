@@ -21,8 +21,9 @@
             </div>
 
             <div class="profile-info">
-                <h1>
-                    @{{ profile_user.username }}
+                <h1 class="username" data-color="{{profile_user.get_group_color}}, #ffffff">
+                    @{{ profile_user.username }} 
+                    {% if profile_user.get_group_icon %} {{ profile_user.get_group_icon }} {% endif %}
                 </h1>
                 <span class="group">
                     {{ user_group|default:_("Участник") }}
@@ -34,11 +35,11 @@
                 </div>
 
                 <!-- Прогресс --> 
-                 <div class="progress-section"> 
+                <div class="progress-section"> 
                     <h2>Прогресс</h2> 
                     <div class="progress-bar-container"> 
                         <div class="progress-bar"> 
-                            <div class="progress-fill" data-progress="{{ progress_percent }}"> 
+                            <div class="progress-fill" data-progress="{{ progress_percent|stringformat:'.1f' }}"> 
                             </div> 
                         </div> 
                     </div> 
@@ -120,24 +121,37 @@
 
 
         <!-- СТЕНА -->
-        <section class="profile-block">
-            <h2>
-                {% trans "Стена" %}
-            </h2>
-
-            <textarea
-                class="profile-editor"
-                placeholder="{% trans 'Напишите что-нибудь...' %}">
-            </textarea>
-
-            <div class="editor-actions">
+       <section class="profile-block">
+            <h2>Стена</h2>
+            {% if is_own_profile %}
                 <button
-                    class="secondary-btn"
-                    id="publish-post">
-
-                    {% trans "Опубликовать" %}
+                    id="create-post-btn"
+                    class="primary-btn">
+                    Создать пост
                 </button>
+            {% endif %}
+
+            <div
+                id="post-editor"
+                class="hidden">
+                <textarea
+                    class="profile-editor">
+                </textarea>
+
+                <div class="editor-actions">
+                    <button
+                        class="primary-btn publish-post">
+                        Опубликовать
+                    </button>
+
+                    <button
+                        class="secondary-btn cancel-post">
+                        Отмена
+                    </button>
+                </div>
             </div>
+
+            <div id="posts-list"></div>
         </section>
     </section>
 </div>
@@ -147,15 +161,26 @@
 {% block extra_js %}
 
 <script src="{% static 'js/profile.js' %}"></script>
+<script src="{% static 'js/profile_post.js' %}"></script>
 
 <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        ProfilePosts.init(
+            "{{ profile_user.username }}"
+        );
+    });
+</script>
 
-document.addEventListener("DOMContentLoaded", () => {
+<script>
+const CURRENT_USER =
+    "{{ request.user.username|default:'' }}";
 
-    Editors.init(".profile-editor", "profile");
-
-});
-
+const CURRENT_USER_IS_MODERATOR =
+    {% if request.user.is_moder %}
+        true
+    {% else %}
+        false
+    {% endif %};
 </script>
 
 {% endblock %}
