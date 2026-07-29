@@ -45,9 +45,11 @@ INSTALLED_APPS = [
 
     'rest_framework',
     
-    'core',
-    'wiki',
-    'guides',
+    'apps.core',
+    'apps.common',
+    'apps.wiki',
+    'apps.social',
+    # 'apps.news',
     'api',
 ]
 
