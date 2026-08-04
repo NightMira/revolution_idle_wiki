@@ -1,119 +1,118 @@
 {% load static i18n %}
 {% get_current_language as LANGUAGE_CODE %}
-
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- Basic SEO -->
-    <title>{% block title %}Revolution Idle Wiki — Интерактивная карта прогресса{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Интерактивная база знаний и карта развития для игры Revolution Idle. Орбиты, гайды, механики и прогресс.{% endblock %}">
-    <meta name="keywords" content="Revolution Idle, wiki, гайды, карта прогресса, idle game, prestige, ascension">
-    <meta name="author" content="Revolution Idle Wiki">
-    <meta name="robots" content="index, follow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Open Graph / Social -->
-    <meta property="og:title" content="{% block og_title %}{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}{% endblock %}">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ request.build_absolute_uri }}">
-    <meta property="og:image" content="{% static 'img/og-image.jpg' %}">
-    <meta property="og:site_name" content="Revolution Idle Wiki">
+  <!-- Basic SEO -->
+  <title>{% block title %}Revolution Idle Wiki — Интерактивная карта прогресса{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Интерактивная база знаний и карта развития для игры Revolution Idle. Орбиты, гайды, механики и прогресс.{% endblock %}">
+  <meta name="keywords" content="Revolution Idle, wiki, гайды, карта прогресса, idle game, prestige, ascension">
+  <meta name="author" content="Revolution Idle Wiki">
+  <meta name="robots" content="index, follow">
 
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}{% endblock %}">
+  <!-- Open Graph -->
+  <meta property="og:title" content="{% block og_title %}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:image" content="{% static 'img/og-image.jpg' %}">
+  <meta property="og:site_name" content="Revolution Idle Wiki">
 
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{% endblock %}">
 
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/header.css' %}">
-    <link rel="stylesheet" href="{% static 'css/icons.css' %}">
-    <link rel="stylesheet" href="{% static 'css/animation.css' %}">
-    
-    {% block extra_css %}{% endblock %}
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+  <!-- Стили -->
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/header.css' %}">
+  <link rel="stylesheet" href="{% static 'css/icons.css' %}">
+  <link rel="stylesheet" href="{% static 'css/animation.css' %}">
+  <link rel="stylesheet" href="{% static 'css/favorites.css' %}">
+  <link rel="stylesheet" href="{% static 'css/toast.css' %}">
+
+  {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
-    <header class="main-header">
+
+  <!-- ========== HEADER ========== -->
+  <header class="main-header">
     <div class="container">
-        <!-- Логотип -->
-        <a href="{% url 'home' %}" class="logo">Revolution Idle Guide</a>
+      <a href="{% url 'home' %}" class="logo">Revolution Idle Guide</a>
 
-        <!-- Главное меню -->
-        <nav class="main-nav">
-            <a href="{% url 'home' %}" class="secondary-btn">{% trans "Главная" %}</a>
-            {% if user.is_authenticated %}
-                <a href="/@{{ user.username }}" class="secondary-btn">{% trans "Профиль" %}</a>
-                <a href="#" class="secondary-btn">{% trans "Достижения" %}</a>
-                <a href="#" class="secondary-btn">{% trans "Магазин" %}</a>
-            {% endif %}
-            <a href="#" class="secondary-btn">{% trans "Новости" %}</a>
-            <a href="#" class="secondary-btn">{% trans "Пользователи" %}</a>
-        </nav>
+      <nav class="main-nav">
+        <a href="{% url 'home' %}" class="secondary-btn">{% trans "Главная" %}</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'user_profile' username=user.username %}" class="secondary-btn">{% trans "Профиль" %}</a>
+          <a href="#" class="secondary-btn">{% trans "Достижения" %}</a>
+          <a href="#" class="secondary-btn">{% trans "Магазин" %}</a>
+        {% endif %}
+        <a href="#" class="secondary-btn">{% trans "Новости" %}</a>
+        <a href="#" class="secondary-btn">{% trans "Пользователи" %}</a>
+      </nav>
 
-        <!-- Правая часть -->
-        <div class="header-right">
-            <!-- Переключатель языка -->
-            <div class="lang-switch">
-                <form action="{% url 'set_language' %}" method="post" style="display: inline;">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.path }}">
-                    <button class="icon-link {% if LANGUAGE_CODE == 'ru' %}active{% endif %}" name="language" value="ru">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path fill="#f9f9f9" d="M31.9 2c-13 0-24.1 8.4-28.2 20h56.6C56.1 10.4 45 2 31.9 2"/><path fill="#ed4c5c" d="M31.9 62c13.1 0 24.2-8.4 28.3-20H3.7c4.1 11.7 15.2 20 28.2 20"/><path fill="#428bc1" d="M3.7 22C2.6 25.1 2 28.5 2 32s.6 6.9 1.7 10h56.6c1.1-3.1 1.7-6.5 1.7-10s-.6-6.9-1.7-10z"/></svg>
-                    </button>
-                </form>
-                <form action="{% url 'set_language' %}" method="post" style="display: inline;">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.path }}">
-                    <button class="icon-link {% if LANGUAGE_CODE == 'en' %}active{% endif %}" name="language" value="en">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path fill="#ed4c5c" d="M48 6.6C43.3 3.7 37.9 2 32 2v4.6z"/><path fill="#fff" d="M32 11.2h21.6C51.9 9.5 50 7.9 48 6.6H32z"/><path fill="#ed4c5c" d="M32 15.8h25.3c-1.1-1.7-2.3-3.2-3.6-4.6H32z"/><path fill="#fff" d="M32 20.4h27.7c-.7-1.6-1.5-3.2-2.4-4.6H32z"/><path fill="#ed4c5c" d="M32 25h29.2c-.4-1.6-.9-3.1-1.5-4.6H32z"/><path fill="#fff" d="M32 29.7h29.9c-.1-1.6-.4-3.1-.7-4.6H32z"/><path fill="#ed4c5c" d="M61.9 29.7H32V32H2c0 .8 0 1.5.1 2.3h59.8c.1-.8.1-1.5.1-2.3s0-1.6-.1-2.3"/><path fill="#fff" d="M2.8 38.9h58.4c.4-1.5.6-3 .7-4.6H2.1c.1 1.5.4 3.1.7 4.6"/><path fill="#ed4c5c" d="M4.3 43.5h55.4c.6-1.5 1.1-3 1.5-4.6H2.8c.4 1.6.9 3.1 1.5 4.6"/><path fill="#fff" d="M6.7 48.1h50.6c.9-1.5 1.7-3 2.4-4.6H4.3c.7 1.6 1.5 3.1 2.4 4.6"/><path fill="#ed4c5c" d="M10.3 52.7h43.4c1.3-1.4 2.6-3 3.6-4.6H6.7c1 1.7 2.3 3.2 3.6 4.6"/><path fill="#fff" d="M15.9 57.3h32.2c2.1-1.3 3.9-2.9 5.6-4.6H10.3c1.7 1.8 3.6 3.3 5.6 4.6"/><path fill="#ed4c5c" d="M32 62c5.9 0 11.4-1.7 16.1-4.7H15.9c4.7 3 10.2 4.7 16.1 4.7"/><path fill="#428bc1" d="M16 6.6c-2.1 1.3-4 2.9-5.7 4.6c-1.4 1.4-2.6 3-3.6 4.6c-.9 1.5-1.8 3-2.4 4.6c-.6 1.5-1.1 3-1.5 4.6c-.4 1.5-.6 3-.7 4.6c-.1.8-.1 1.6-.1 2.4h30V2c-5.9 0-11.3 1.7-16 4.6"/><path fill="#fff" d="m25 3l.5 1.5H27l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm4 6l.5 1.5H31l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H23l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm4 6l.5 1.5H27l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H19l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H11l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm20 6l.5 1.5H31l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H23l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H15l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm12 6l.5 1.5H27l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H19l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H11l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm2.8-14l1.2-.9l1.2.9l-.5-1.5l1.2-1h-1.5L13 9l-.5 1.5h-1.4l1.2.9zm-8 12l1.2-.9l1.2.9l-.5-1.5l1.2-1H5.5L5 21l-.5 1.5h-1c0 .1-.1.2-.1.3l.8.6z"/></svg>
-                    </button>
-                </form>
-            </div>
+      <div class="header-right">
+        <!-- Language switch -->
+        <div class="lang-switch">
+          <form action="{% url 'set_language' %}" method="post" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="icon-link {% if LANGUAGE_CODE == 'ru' %}active{% endif %}" name="language" value="ru">
+              <!-- SVG флага РФ -->
+				<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path fill="#f9f9f9" d="M31.9 2c-13 0-24.1 8.4-28.2 20h56.6C56.1 10.4 45 2 31.9 2"/><path fill="#ed4c5c" d="M31.9 62c13.1 0 24.2-8.4 28.3-20H3.7c4.1 11.7 15.2 20 28.2 20"/><path fill="#428bc1" d="M3.7 22C2.6 25.1 2 28.5 2 32s.6 6.9 1.7 10h56.6c1.1-3.1 1.7-6.5 1.7-10s-.6-6.9-1.7-10z"/></svg>
+            </button>
+          </form>
+          <form action="{% url 'set_language' %}" method="post" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="icon-link {% if LANGUAGE_CODE == 'en' %}active{% endif %}" name="language" value="en">
+              <!-- SVG флага UK -->
+				<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path fill="#ed4c5c" d="M48 6.6C43.3 3.7 37.9 2 32 2v4.6z"/><path fill="#fff" d="M32 11.2h21.6C51.9 9.5 50 7.9 48 6.6H32z"/><path fill="#ed4c5c" d="M32 15.8h25.3c-1.1-1.7-2.3-3.2-3.6-4.6H32z"/><path fill="#fff" d="M32 20.4h27.7c-.7-1.6-1.5-3.2-2.4-4.6H32z"/><path fill="#ed4c5c" d="M32 25h29.2c-.4-1.6-.9-3.1-1.5-4.6H32z"/><path fill="#fff" d="M32 29.7h29.9c-.1-1.6-.4-3.1-.7-4.6H32z"/><path fill="#ed4c5c" d="M61.9 29.7H32V32H2c0 .8 0 1.5.1 2.3h59.8c.1-.8.1-1.5.1-2.3s0-1.6-.1-2.3"/><path fill="#fff" d="M2.8 38.9h58.4c.4-1.5.6-3 .7-4.6H2.1c.1 1.5.4 3.1.7 4.6"/><path fill="#ed4c5c" d="M4.3 43.5h55.4c.6-1.5 1.1-3 1.5-4.6H2.8c.4 1.6.9 3.1 1.5 4.6"/><path fill="#fff" d="M6.7 48.1h50.6c.9-1.5 1.7-3 2.4-4.6H4.3c.7 1.6 1.5 3.1 2.4 4.6"/><path fill="#ed4c5c" d="M10.3 52.7h43.4c1.3-1.4 2.6-3 3.6-4.6H6.7c1 1.7 2.3 3.2 3.6 4.6"/><path fill="#fff" d="M15.9 57.3h32.2c2.1-1.3 3.9-2.9 5.6-4.6H10.3c1.7 1.8 3.6 3.3 5.6 4.6"/><path fill="#ed4c5c" d="M32 62c5.9 0 11.4-1.7 16.1-4.7H15.9c4.7 3 10.2 4.7 16.1 4.7"/><path fill="#428bc1" d="M16 6.6c-2.1 1.3-4 2.9-5.7 4.6c-1.4 1.4-2.6 3-3.6 4.6c-.9 1.5-1.8 3-2.4 4.6c-.6 1.5-1.1 3-1.5 4.6c-.4 1.5-.6 3-.7 4.6c-.1.8-.1 1.6-.1 2.4h30V2c-5.9 0-11.3 1.7-16 4.6"/><path fill="#fff" d="m25 3l.5 1.5H27l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm4 6l.5 1.5H31l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H23l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm4 6l.5 1.5H27l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H19l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H11l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm20 6l.5 1.5H31l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H23l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H15l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm12 6l.5 1.5H27l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H19l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm-8 0l.5 1.5H11l-1.2 1l.4 1.5l-1.2-.9l-1.2.9l.4-1.5l-1.2-1h1.5zm2.8-14l1.2-.9l1.2.9l-.5-1.5l1.2-1h-1.5L13 9l-.5 1.5h-1.4l1.2.9zm-8 12l1.2-.9l1.2.9l-.5-1.5l1.2-1H5.5L5 21l-.5 1.5h-1c0 .1-.1.2-.1.3l.8.6z"/></svg>
+            </button>
+          </form>
+        </div>
 
-            
-            {% if user.is_authenticated %}
-            <div class="profile-menu">
-                <a href="#" onclick="showFavoritesModal()" class="icon-link">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42"><path fill="currentColor" fill-rule="evenodd" d="M21 1c1.081 0 5.141 12.315 6.201 13.126s13.461 1.053 13.791 2.137c.34 1.087-9.561 8.938-9.961 10.252c-.409 1.307 3.202 13.769 2.331 14.442c-.879.673-11.05-6.79-12.361-6.79S9.52 41.63 8.641 40.957c-.871-.674 2.739-13.136 2.329-14.442c-.399-1.313-10.3-9.165-9.96-10.252c.33-1.084 12.731-1.326 13.791-2.137S19.91 1 21 1"/></svg>
-                </a>
-                <a href="/@{{ user.username }}" class="icon-link">
-                    {% if user.avatar %}
-                        <img src="{{ user.avatar.url }}" alt="Аватар" class="mini-avatar">
-                    {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=8a2be2&color=fff" 
-                            alt="Аватар" class="mini-avatar">
-                    {% endif %}
-                </a>
-                </div>
+        {% if user.is_authenticated %}
+        <div class="profile-menu">
+          <a href="#" id="favorites-btn" class="icon-link">
+				<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42"><path fill="currentColor" fill-rule="evenodd" d="M21 1c1.081 0 5.141 12.315 6.201 13.126s13.461 1.053 13.791 2.137c.34 1.087-9.561 8.938-9.961 10.252c-.409 1.307 3.202 13.769 2.331 14.442c-.879.673-11.05-6.79-12.361-6.79S9.52 41.63 8.641 40.957c-.871-.674 2.739-13.136 2.329-14.442c-.399-1.313-10.3-9.165-9.96-10.252c.33-1.084 12.731-1.326 13.791-2.137S19.91 1 21 1"/></svg>
+          <a href="{% url 'user_profile' username=user.username %}" class="icon-link">
+            {% if user.avatar %}
+              <img src="{{ user.avatar.url }}" alt="Аватар" class="mini-avatar">
             {% else %}
-                <a href="{% url 'login' %} " class="secondary-btn">{% trans "Войти" %}</a>
+              <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=8a2be2&color=fff" alt="Аватар" class="mini-avatar">
             {% endif %}
+          </a>
         </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="secondary-btn">{% trans "Войти" %}</a>
+        {% endif %}
+      </div>
     </div>
-</header>
+  </header>
 
-    <main class="main-content">
-        {% block content %}
-        {% endblock %}
-    </main>
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
 
-    <footer class="main-footer">
-        <div class="container">
-            <p>&copy; 2026 Revolution Idle Wiki. {% trans "Все права защищены." %}</p>
-        </div>
-    </footer>
-    
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="{% static 'vendor/tinymce/tinymce.min.js' %}"></script>
+  <footer class="main-footer">
+    <div class="container">
+      <p>&copy; 2026 Revolution Idle Wiki. {% trans "Все права защищены." %}</p>
+    </div>
+  </footer>
 
-    <script src="{% static 'js/editors.js' %}"></script>
-    <script src="{% static 'js/api.js' %}"></script>
-    <script src="{% static 'js/modals.js' %}"></script>
-    <script src="{% static 'js/utils.js' %}"></script>
-    {% block extra_js %}{% endblock %}
+  <!-- Внешние библиотеки -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="{% static 'vendor/tinymce/tinymce.min.js' %}"></script>
+
+  <!-- Общая логика шапки (избранное, язык и т.д.) -->
+  <script type="module" src="{% static 'js/core/header.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

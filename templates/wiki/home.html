@@ -1,82 +1,27 @@
 {% extends "base.html" %}
-
 {% load static i18n %}
-{% get_current_language as LANGUAGE_CODE %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/tree/tree.css' %}">
 <link rel="stylesheet" href="{% static 'css/tree/guide.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/context_menu.css' %}">
 <link rel="stylesheet" href="{% static 'css/tree/guide-modal.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/node_editor.css' %}">
 {% endblock %}
 
-{% block body_class %}
-home-page
-{% endblock %}
+{% block body_class %}home-page{% endblock %}
 
 {% block content %}
 <div class="tree-container">
-    <svg id="tree-svg" width="100%" height="800"></svg>
+  <svg id="tree-svg" width="100%" height="800"></svg>
 </div>
+<div class="guide-panel" id="guide-panel"></div>
 
-<div class="guide-panel">
-
-    <div class="guide-header">
-
-        <div class="guide-title">
-
-            <span class="guide-icon">◉</span>
-
-            <h2 id="node-title">
-                {% trans "Выберите ноду" %}
-            </h2>
-
-        </div>
-
-        <div
-            id="node-orbit"
-            class="guide-orbit">
-
-            —
-
-        </div>
-
-    </div>
-
-    <div
-        id="node-desc"
-        class="guide-description">
-
-        {% trans "Выберите любую нodу на карте." %}
-
-    </div>
-
-    <div class="guide-footer">
-
-        <div class="guide-meta">
-
-            <span id="node-parent"></span>
-
-            <span id="node-status"></span>
-
-        </div>
-
-        <button id="full-guide-btn">
-
-            {% trans "Полный гайд" %}
-
-        </button>
-
-    </div>
-
-</div>
+<div id="tree-config"
+     data-is-admin="{{ user.is_staff|yesno:'true,false' }}"
+     hidden></div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/tree/layout.js' %}"></script>
-<script src="{% static 'js/tree/renderer.js' %}"></script>
-<script src="{% static 'js/tree/controls.js' %}"></script>
-<script src="{% static 'js/tree/selection.js' %}"></script>
-<script src="{% static 'js/tree/guide.js' %}"></script>
-<script src="{% static 'js/tree/animations.js' %}"></script>
-<script src="{% static 'js/tree/tree.js' %}"></script>
+<script type="module" src="{% static 'js/tree/tree_app.js' %}"></script>
 {% endblock %}

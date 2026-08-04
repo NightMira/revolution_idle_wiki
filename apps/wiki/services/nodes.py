@@ -30,3 +30,7 @@ class NodeService:
             setattr(node, attr, value)
         node.save()
         return node
+
+    @staticmethod
+    def delete(node):
+        node.delete()

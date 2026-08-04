@@ -2,185 +2,79 @@
 {% load static i18n %}
 
 {% block profile_content %}
+<section class="profile-main" id="profile-root"
+         data-username="{{ profile_user.username }}"
+         data-current-user="{{ request.user.username|default:'' }}"
+         data-is-owner="{% if is_own_profile %}true{% else %}false{% endif %}"
+         data-is-moderator="{% if request.user.is_moder %}true{% else %}false{% endif %}">
 
-    <section class="profile-main">
-        <!-- HEADER -->
-        <section class="profile-card">
-            <div class="avatar-block">
-                {% if profile_user.avatar %}
-                    <img
-                        src="{{ profile_user.avatar.url }}"
-                        class="avatar"
-                        alt="">
-                {% else %}
-                    <img
-                        src="https://ui-avatars.com/api/?name={{ profile_user.username }}&background=8a2be2&color=fff"
-                        class="avatar"
-                        alt="">
-                {% endif %}
-            </div>
+  <!-- HEADER -->
+  <section class="profile-card">
+    <div class="avatar-block">
+      {% if profile_user.avatar %}
+        <img src="{{ profile_user.avatar.url }}" class="avatar" alt="">
+      {% else %}
+        <img src="https://ui-avatars.com/api/?name={{ profile_user.username }}&background=8a2be2&color=fff" class="avatar" alt="">
+      {% endif %}
+    </div>
 
-            <div class="profile-info">
-                <h1 class="username" data-color="{{profile_user.get_group_color}}, #ffffff">
-                    @{{ profile_user.username }} 
-                    {% if profile_user.get_group_icon %} {{ profile_user.get_group_icon }} {% endif %}
-                </h1>
-                <span class="group">
-                    {{ user_group|default:_("Участник") }}
-                </span>
+    <div class="profile-info">
+      <h1 class="username" data-color="{{ user_group_color }}, #ffffff">
+        @{{ profile_user.username }}
+        {% if user_group_icon %} {{ user_group_icon }} {% endif %}
+      </h1>
+      <span class="group">{{ user_group|default:_("Участник") }}</span>
+      <div class="level">{% trans "Уровень" %} {{ user_level|default:1 }}</div>
 
-                <div class="level">
-                    {% trans "Уровень" %}
-                    {{ user_level|default:1 }}
-                </div>
+      <!-- Прогресс -->
+      <div class="progress-section">
+        <h2>Прогресс</h2>
+        <div class="progress-bar-container">
+          <div class="progress-bar">
+            <div class="progress-fill" data-progress="{{ progress_percent|stringformat:'.1f' }}"></div>
+          </div>
+        </div>
+        <p>{{ completed_nodes }} / {{ total_nodes }} нод завершено</p>
+      </div>
+    </div>
+  </section>
 
-                <!-- Прогресс --> 
-                <div class="progress-section"> 
-                    <h2>Прогресс</h2> 
-                    <div class="progress-bar-container"> 
-                        <div class="progress-bar"> 
-                            <div class="progress-fill" data-progress="{{ progress_percent|stringformat:'.1f' }}"> 
-                            </div> 
-                        </div> 
-                    </div> 
-                    <p>{{ completed_nodes }} / {{ total_nodes }} нод завершено</p> 
-                </div>
-            </div>
-        </section>
+  <!-- СТАТИСТИКА -->
+  <section class="profile-stats">
+    <div class="stat-card"><div class="number">{{ completed_nodes }}</div><div class="label">{% trans "Завершено нод" %}</div></div>
+    <div class="stat-card"><div class="number">{{ current_stage|default:1 }}</div><div class="label">{% trans "Этап" %}</div></div>
+    <div class="stat-card"><div class="number">{{ favorites_count }}</div><div class="label">{% trans "Избранное" %}</div></div>
+  </section>
 
-        <!-- СТАТИСТИКА -->
-        <section class="profile-stats">
-            <div class="stat-card">
-                <div class="number">
-                    {{ completed_nodes }}
-                </div>
+  <!-- ИГРОВАЯ СТАТИСТИКА -->
+  <section class="profile-block">
+    <h2>{% trans "Игровая статистика" %}</h2>
+    <div class="game-stats">
+      <div class="game-card"><div class="value">--</div><span>{% trans "Время игры" %}</span></div>
+      <div class="game-card"><div class="value">--</div><span>{% trans "Prestige" %}</span></div>
+      <div class="game-card"><div class="value">--</div><span>{% trans "Ascension" %}</span></div>
+      <div class="game-card"><div class="value">--</div><span>{% trans "Infinity" %}</span></div>
+    </div>
+  </section>
 
-                <div class="label">
-                    {% trans "Завершено нод" %}
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="number">
-                    {{ current_stage|default:1 }}
-                </div>
-
-                <div class="label">
-                    {% trans "Этап" %}
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="number">
-                    {{ favorites_count }}
-                </div>
-
-                <div class="label">
-                    {% trans "Избранное" %}
-                </div>
-            </div>
-
-        </section>
-
-        <!-- ИГРОВАЯ СТАТИСТИКА -->
-        <section class="profile-block">
-            <h2>
-                {% trans "Игровая статистика" %}
-            </h2>
-
-            <div class="game-stats">
-                <div class="game-card">
-                    <div class="value">--</div>
-                    <span>
-                        {% trans "Время игры" %}
-                    </span>
-                </div>
-
-                <div class="game-card">
-                    <div class="value">--</div>
-                    <span>
-                        {% trans "Prestige" %}
-                    </span>
-                </div>
-
-                <div class="game-card">
-                    <div class="value">--</div>
-                    <span>
-                        {% trans "Ascension" %}
-                    </span>
-                </div>
-
-                <div class="game-card">
-                    <div class="value">--</div>
-                    <span>
-                        {% trans "Infinity" %}
-                    </span>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- СТЕНА -->
-       <section class="profile-block">
-            <h2>Стена</h2>
-            {% if is_own_profile %}
-                <button
-                    id="create-post-btn"
-                    class="primary-btn">
-                    Создать пост
-                </button>
-            {% endif %}
-
-            <div
-                id="post-editor"
-                class="hidden">
-                <textarea
-                    class="profile-editor">
-                </textarea>
-
-                <div class="editor-actions">
-                    <button
-                        class="primary-btn publish-post">
-                        Опубликовать
-                    </button>
-
-                    <button
-                        class="secondary-btn cancel-post">
-                        Отмена
-                    </button>
-                </div>
-            </div>
-
-            <div id="posts-list"></div>
-        </section>
-    </section>
-</div>
-
+  <!-- СТЕНА -->
+  <section id="profile-wall" class="profile-block">
+    <h2>Стена</h2>
+    {% if is_own_profile %}
+      <button id="create-post-btn" class="primary-btn">Создать пост</button>
+    {% endif %}
+    <div id="post-editor" class="hidden">
+      <textarea class="profile-editor"></textarea>
+      <div class="editor-actions">
+        <button class="primary-btn publish-post">Опубликовать</button>
+        <button class="secondary-btn cancel-post">Отмена</button>
+      </div>
+    </div>
+    <div id="posts-list"></div>
+  </section>
+</section>
 {% endblock %}
 
 {% block extra_js %}
-
-<script src="{% static 'js/profile.js' %}"></script>
-<script src="{% static 'js/profile_post.js' %}"></script>
-
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        ProfilePosts.init(
-            "{{ profile_user.username }}"
-        );
-    });
-</script>
-
-<script>
-const CURRENT_USER =
-    "{{ request.user.username|default:'' }}";
-
-const CURRENT_USER_IS_MODERATOR =
-    {% if request.user.is_moder %}
-        true
-    {% else %}
-        false
-    {% endif %};
-</script>
-
+<script type="module" src="{% static 'js/profile/profile_app.js' %}"></script>
 {% endblock %}

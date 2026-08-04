@@ -1,0 +1,39 @@
+/* static/css/toast.css */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: #1a1a2e;
+  color: #ddd;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #2a2a40;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  font-size: 0.9rem;
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.toast-success {
+  border-left: 4px solid #22c55e;
+}
+
+.toast-error {
+  border-left: 4px solid #ff4444;
+}
+
+.toast-warning {
+  border-left: 4px solid #eab308;
+}
+
+.toast-info {
+  border-left: 4px solid #3b82f6;
+}

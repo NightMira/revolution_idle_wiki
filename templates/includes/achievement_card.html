@@ -1,34 +1,20 @@
 {% load static i18n %}
 <div class="achievement-card {% if achievement.unlocked %}unlocked{% else %}locked{% endif %}">
-
-    <div class="achievement-icon">
-
-        {% if achievement.icon %}
-            {{ achievement.icon.svg_code|safe }}
-        {% else %}
-            🏆
-        {% endif %}
-
-    </div>
-
-    <div class="achievement-info">
-
-        {% if achievement.is_hidden and not achievement.unlocked %}
-
-            <h3>?????</h3>
-            <p>{% trans "Скрытое достижение" %}</p>
-
-        {% else %}
-
-            <h3>{{ achievement.name }}</h3>
-            <p>{{ achievement.description }}</p>
-
-        {% endif %}
-
-        <span class="achievement-points">
-            +{{ achievement.points }} XP
-        </span>
-
-    </div>
-
+  <div class="achievement-icon">
+    {% if achievement.icon %}
+      {{ achievement.icon.svg_code|safe }}
+    {% else %}
+      🏆
+    {% endif %}
+  </div>
+  <div class="achievement-info">
+    {% if achievement.is_hidden and not achievement.unlocked %}
+      <h3>?????</h3>
+      <p>{% trans "Скрытое достижение" %}</p>
+    {% else %}
+      <h3>{{ achievement.name }}</h3>
+      <p>{{ achievement.description }}</p>
+    {% endif %}
+    <span class="achievement-points">+{{ achievement.points }} XP</span>
+  </div>
 </div>

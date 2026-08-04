@@ -1,258 +1,68 @@
-/* ---------- Modal ---------- */
-
-#guide-modal{
-
-    position:fixed;
-
-    inset:0;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    background:rgba(0,0,0,.82);
-
-    backdrop-filter:blur(8px);
-
-    z-index:9999;
-
-    opacity:0;
-
-    visibility:hidden;
-
-    transition:.25s;
-
+#full-guide-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
 }
 
-#guide-modal.open{
-
-    opacity:1;
-
-    visibility:visible;
-
+#full-guide-modal.open {
+  display: flex;
 }
 
-.guide-modal-window{
-
-    width:min(1200px,92vw);
-
-    height:min(90vh,1000px);
-
-    background:#111118;
-
-    border:1px solid #343454;
-
-    border-radius:18px;
-
-    overflow:hidden;
-
-    display:flex;
-
-    flex-direction:column;
-
-    box-shadow:
-        0 25px 80px rgba(0,0,0,.7),
-        0 0 60px rgba(138,43,226,.12);
-
-    animation:guideOpen .25s ease;
-
+.full-guide-window {
+  background: #12122a;
+  border-radius: 16px;
+  width: 700px;
+  max-width: 95vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #2a2a40;
 }
 
-@keyframes guideOpen{
-
-    from{
-
-        opacity:0;
-
-        transform:translateY(25px) scale(.96);
-
-    }
-
-    to{
-
-        opacity:1;
-
-        transform:none;
-
-    }
-
+.full-guide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem;
+  border-bottom: 1px solid #2a2a40;
 }
 
-/* ---------- Header ---------- */
-
-.guide-modal-header{
-
-    height:64px;
-
-    flex-shrink:0;
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    padding:0 24px;
-
-    border-bottom:1px solid #2d2d45;
-
+.full-guide-header h2 {
+  margin: 0;
+  color: #fff;
 }
 
-.guide-modal-header h2{
-
-    margin:0;
-
-    font-size:24px;
-
-    color:#fff;
-
+.full-guide-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+  color: #bbb;
 }
 
-/* ---------- Close ---------- */
-
-.guide-close{
-
-    width:42px;
-
-    height:42px;
-
-    border:none;
-
-    border-radius:10px;
-
-    background:#222235;
-
-    color:white;
-
-    cursor:pointer;
-
-    font-size:18px;
-
-    transition:.2s;
-
+.full-guide-footer {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-top: 1px solid #2a2a40;
 }
 
-.guide-close:hover{
-
-    background:#8a2be2;
-
+.full-guide-footer button {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: rgba(255,255,255,0.05);
+  color: #ccc;
+  cursor: pointer;
 }
 
-/* ---------- Content ---------- */
-
-#guide-modal-content{
-
-    flex:1;
-
-    overflow:auto;
-
-    padding:32px;
-
-    color:#ddd;
-
-    line-height:1.8;
-
-    font-size:17px;
-
-}
-
-/* ---------- Typography ---------- */
-
-#guide-modal-content h1{
-
-    margin-top:0;
-
-    color:white;
-
-}
-
-#guide-modal-content h2{
-
-    margin-top:40px;
-
-    color:#fff;
-
-}
-
-#guide-modal-content h3{
-
-    color:#ddd;
-
-}
-
-#guide-modal-content img{
-
-    max-width:100%;
-
-    border-radius:12px;
-
-    display:block;
-
-    margin:24px auto;
-
-}
-
-#guide-modal-content table{
-
-    width:100%;
-
-    border-collapse:collapse;
-
-    margin:25px 0;
-
-}
-
-#guide-modal-content th,
-#guide-modal-content td{
-
-    border:1px solid #333;
-
-    padding:12px;
-
-}
-
-#guide-modal-content pre{
-
-    overflow:auto;
-
-    padding:20px;
-
-    border-radius:12px;
-
-    background:#0a0a0f;
-
-}
-
-#guide-modal-content code{
-
-    color:#8cc7ff;
-
-}
-
-#guide-modal-content blockquote{
-
-    border-left:4px solid #8a2be2;
-
-    padding-left:18px;
-
-    color:#bbb;
-
-    margin:24px 0;
-
-}
-
-#guide-modal-content::-webkit-scrollbar{
-
-    width:12px;
-
-}
-
-#guide-modal-content::-webkit-scrollbar-thumb{
-
-    background:#444;
-
-    border-radius:20px;
-
+.full-guide-footer .primary-btn {
+  background: #8a2be2;
+  border-color: #8a2be2;
+  color: #fff;
 }

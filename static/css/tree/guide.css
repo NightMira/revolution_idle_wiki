@@ -1,127 +1,162 @@
-.guide-panel{
-
-    height:165px;
-
-    background:#111118;
-
-    border-top:1px solid #2b2b42;
-
-    padding:18px 28px;
-
-    display:flex;
-
-    flex-direction:column;
-
-    justify-content:space-between;
-
+/* ====== Панель гайда (нижняя, сворачиваемая) ====== */
+.guide-panel-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  background: rgba(10, 10, 25, 0.95);
+  backdrop-filter: blur(12px);
+  border-top: 2px solid #2a2a40;
+  border-radius: 20px 20px 0 0;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  /* transform: translateY(100% - 40px); */
+  color: #ddd;
 }
 
-.guide-header{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
+/* Видна только ручка (свёрнуто) */
+.guide-panel-bottom.visible {
+  transform: translateY(calc(100% - 40px));
 }
 
-.guide-title{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:12px;
-
+/* Развёрнута на всю высоту */
+.guide-panel-bottom.expanded {
+  transform: translateY(0);
 }
 
-.guide-title h2{
-
-    margin:0;
-
-    font-size:24px;
-
-    color:#fff;
-
+.guide-panel-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 40px;
 }
 
-.guide-icon{
-
-    color:#8a2be2;
-
-    font-size:22px;
-
+/* Ручка с кнопкой-стрелкой */
+.guide-panel-handle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 40px;
+  cursor: pointer;
 }
 
-.guide-description{
-
-    color:#b9b9d6;
-
-    line-height:1.6;
-
-    max-width:900px;
-
+.toggle-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 1.2rem;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.guide-footer{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
+.toggle-btn:hover {
+  color: #fff;
 }
 
-.guide-meta{
-
-    display:flex;
-
-    gap:30px;
-
-    color:#8d8da8;
-
-    font-size:14px;
-
+/* Тело панели (скрыто, пока панель не развёрнута) */
+.guide-panel-body {
+  padding: 0 1.5rem 1.5rem;
+  display: none;
 }
 
-#full-guide-btn{
-
-    padding:12px 28px;
-
-    border:none;
-
-    border-radius:10px;
-
-    background:#7d4cff;
-
-    color:white;
-
-    cursor:pointer;
-
-    transition:.25s;
-
+.guide-panel-bottom.expanded .guide-panel-body {
+  display: block;
 }
 
-#full-guide-btn:hover{
-
-    background:#9566ff;
-
+/* Заголовок, описание, кнопки */
+.guide-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
 }
 
-.complete-btn {
-    margin-top: 12px;
-    padding: 10px 24px;
-    background: var(--btn-accept, #22c55e);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
+#gp-title {
+  font-size: 1.3rem;
+  color: #fff;
+  margin: 0;
 }
 
-.complete-btn.completed {
-    background: var(--btn-disable, #64748b);
-    pointer-events: none;
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  background: #222;
+}
+
+.status-badge.completed {
+  background: #22c55e20;
+  color: #22c55e;
+}
+
+#gp-desc {
+  margin-bottom: 1.5rem;
+  color: #aaa;
+}
+
+.guide-panel-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.guide-panel-actions button {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: rgba(255,255,255,0.05);
+  color: #ccc;
+  cursor: pointer;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.guide-panel-actions .primary-btn {
+  background: #8a2be2;
+  border-color: #8a2be2;
+  color: #fff;
+}
+
+.guide-panel-actions button.active {
+  background: #8a2be2;
+  border-color: #8a2be2;
+  color: #fff;
+}
+
+/* ====== Выпадающее меню «Управление» ====== */
+.manage-menu {
+  position: fixed;
+  background: #1a1a2e;
+  border: 1px solid #2a2a40;
+  border-radius: 8px;
+  padding: 0.4rem 0;
+  display: none;
+  z-index: 1000;
+  min-width: 200px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.manage-menu.visible {
+  display: block;
+}
+
+.manage-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 1.2rem;
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.manage-menu button:hover {
+  background: #8a2be2;
+  color: #fff;
 }

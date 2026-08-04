@@ -84,3 +84,6 @@ status: ## Сохранить статус git в файл
 
 diff: ## Сохранить git diff в файл
 	git diff --staged > staged.diff
+
+check: 
+	python manage.py check
