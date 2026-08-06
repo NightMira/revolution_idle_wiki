@@ -3,48 +3,65 @@ import { api } from '../../core/api.js';
 
 export class FullGuideModal {
   constructor({ onEditGuide }) {
-    this.modal = this._createModal();
+    this.overlay = null;
     this.currentNode = null;
     this.onEditGuide = onEditGuide;
+    this._createOverlay();
   }
 
-  _createModal() {
-    const modal = document.createElement('div');
-    modal.id = 'full-guide-modal';
-    modal.innerHTML = `
-      <div class="full-guide-window">
-        <div class="full-guide-header">
+  _createOverlay() {
+    this.overlay = document.createElement('div');
+    this.overlay.className = 'full-guide-overlay';
+    this.overlay.innerHTML = `
+      <div class="glass-panel">
+        <div class="glass-panel-header">
           <h2 id="fg-title"></h2>
-          <button class="close-btn">✕</button>
+          <button id="fg-close">✕</button>
         </div>
-        <div class="full-guide-body" id="fg-body"></div>
-        <div class="full-guide-footer">
-          <button id="fg-complete" class="primary-btn">✅ Завершить</button>
+        <div class="glass-panel-body" id="fg-body"></div>
+        <div class="glass-panel-footer">
+          <div>
+            <button id="fg-complete" class="primary-btn">✅ Завершить</button>
+            <button id="fg-favorite" class="secondary-btn">⭐ В избранное</button>
+          </div>
           <button id="fg-edit" class="secondary-btn">✏️ Редактировать гайд</button>
-          <button id="fg-favorite" class="secondary-btn">⭐ В избранное</button>
         </div>
       </div>
     `;
-    document.body.appendChild(modal);
-    modal.querySelector('.close-btn').onclick = () => this.close();
-    modal.addEventListener('click', e => { if (e.target === modal) this.close(); });
-    return modal;
+    document.body.appendChild(this.overlay);
+
+    this.overlay.querySelector('#fg-close').onclick = () => this.close();
+    this.overlay.addEventListener('click', e => {
+      if (e.target === this.overlay) this.close();
+    });
+    this.overlay.querySelector('#fg-edit').onclick = () => {
+      this.onEditGuide?.(this.currentNode?.slug);
+      this.close();
+    };
   }
 
   async open(node) {
+    console.log('full_guide_modal open start', node);
+     if (!node || !node.slug) {
+        console.warn('FullGuideModal.open: node or slug is missing', node);
+        return;
+    }
     this.currentNode = node;
+
     document.getElementById('fg-title').textContent = node.title;
     const body = document.getElementById('fg-body');
     body.innerHTML = '<div class="loader"></div>';
 
+    // Загружаем полный гайд
     try {
       const data = await api.get(`/wiki/nodes/${node.slug}/`);
-      body.innerHTML = data.full_guide || '<p>Полный гайд отсутствует.</p>';
+    console.log('full_guide_modal open data', data);
+      body.innerHTML = data.full_guide || '<p style="color: #888;">Полный гайд отсутствует.</p>';
     } catch (err) {
       body.innerHTML = `<p class="error">Ошибка загрузки: ${err.message}</p>`;
     }
 
-    // Проверить статус завершения и состояние избранного параллельно
+    // Проверяем статус завершения и избранного
     const [progressRes, favsRes] = await Promise.allSettled([
       api.get(`/wiki/progress/${node.slug}/complete/`),
       api.get('/wiki/favorites/')
@@ -73,32 +90,25 @@ export class FullGuideModal {
     const favBtn = document.getElementById('fg-favorite');
     favBtn.textContent = isFav ? '⭐ В избранном' : '⭐ В избранное';
     favBtn.onclick = async () => {
+      const newIsFav = favBtn.textContent.includes('В избранном');
       try {
-        if (isFav) {
+        if (newIsFav) {
           await api.delete(`/wiki/favorites/${node.slug}/`);
           favBtn.textContent = '⭐ В избранное';
         } else {
           await api.post(`/wiki/favorites/${node.slug}/`);
           favBtn.textContent = '⭐ В избранном';
         }
-        // Обновить локальное состояние
-        isFav = !isFav;
       } catch (err) {
         alert(err.message);
       }
     };
 
-    // Кнопка редактирования
-    document.getElementById('fg-edit').onclick = () => {
-      this.onEditGuide?.(node.slug);
-      this.close();
-    };
-
-    this.modal.classList.add('open');
+    this.overlay.classList.add('open');
   }
 
   close() {
-    this.modal.classList.remove('open');
+    this.overlay.classList.remove('open');
     this.currentNode = null;
   }
 }

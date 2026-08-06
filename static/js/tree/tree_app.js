@@ -3,16 +3,17 @@ import { loadTree, clearCache } from './data/tree_loader.js';
 import { Renderer } from './renderer.js';
 import { Controls } from './controls.js';
 import { Selection } from './selection.js';
+import { Animations } from './animations.js';
 import { GuidePanel } from './guide/guide_panel.js';
 import { FullGuideModal } from './guide/full_guide_modal.js';
 import { NodeEditor } from './guide/node_editor.js';
 import { GuideContentEditor } from './guide/guide_content_editor.js';
-import { api } from '../core/api.js';
-import { showToast } from '../core/ui.js';
-import { debounce } from '../core/utils.js';
 import { ContextMenu } from './context_menu.js';
+import { api } from '../core/api.js';
+import { withLoading, showToast } from '../core/ui.js';
+import { debounce } from '../core/utils.js';
 
-
+let treeData = null;
 let renderer, controls, selection, guidePanel, fullGuideModal, nodeEditor, guideContentEditor;
 let contextMenu;
 
@@ -27,7 +28,7 @@ async function init() {
   controls = new Controls(svgEl, renderer.viewport);
   contextMenu = new ContextMenu();
 
-  // Инициализация компонентов
+  // Инициализация редакторов
   guideContentEditor = new GuideContentEditor({
     onSave: async () => { clearCache(); await initTree(); }
   });
@@ -37,71 +38,89 @@ async function init() {
   });
 
   guidePanel = new GuidePanel(document.getElementById('guide-panel'), {
-	isAdmin,
-	onOpenFullGuide: (node) => fullGuideModal.open(node),
-	onEdit: (node) => nodeEditor.open(node),
-	onCreate: () => nodeEditor.open(),                          // создание без привязки
-	onDelete: async (slug) => {
-		if (confirm('Удалить ноду?')) {
-		await api.delete(`/wiki/nodes/${slug}/`);
-		clearCache();
-		await initTree();
-		}
-	},
-	onTogglePublish: async (slug, newState) => {
-		await api.patch(`/wiki/nodes/${slug}/`, { is_published: newState });
-		clearCache();
-		await initTree();
-	},
-	});
+    isAdmin,
+    onOpenFullGuide: (node) => fullGuideModal.open(node),
+    onEdit: (node) => nodeEditor.open(node),
+    onCreate: (presets) => nodeEditor.open(null, presets),
+    onDelete: async (nodeId) => {
+      if (confirm('Удалить ноду?')) {
+        await api.delete(`/wiki/nodes/${nodeId}/delete/`);
+        clearCache();
+        await initTree();
+        guidePanel.reset();
+      }
+    },
+    onTogglePublish: async (nodeId, newState) => {
+      try {
+        await api.patch(`/wiki/nodes/${nodeId}/update/`, { is_published: newState });
+        const updatedNode = treeData.nodes.find(n => n.id === nodeId);
+        if (updatedNode) {
+            updatedNode.is_published = newState;
+            selection.updateNodes(treeData.nodes);
+            renderer.drawNodes(treeData.nodes);
+            guidePanel.updatePublishButton(newState);
+        }
+        showToast(newState ? 'Нода опубликована' : 'Нода скрыта', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    },
+  });
 
   nodeEditor = new NodeEditor({
-    onSave: async () => {
-      clearCache();
-      await initTree();
+    onSave: async (savedNode) => {
+        clearCache();
+        await initTree();
+        if (savedNode && selection) {
+            // Находим ноду в обновлённом дереве и выбираем
+            const node = treeData.nodes.find(n => n.id === savedNode.id);
+            if (node) selection.selectNode(node);
+        }
     },
   });
 
   await initTree();
 
   renderer.onNodeClick = (node) => selection.selectNode(node);
-  	// когда клик правой кнопкой на ноде
-	renderer.onNodeContextMenu = (node, x, y) => {
-	const items = [];
-	if (isAdmin) {
-		items.push({ label: '✏️ Редактировать ноду', action: () => nodeEditor.open(node) });
-		items.push({ label: '➕ Создать дочернюю', action: () => {
-		// открыть NodeEditor с предустановленным родителем
-		nodeEditor.open({ parent: node.id });
-		}});
-		items.push({ label: '🗑️ Удалить ноду', action: async () => {
-		if (confirm('Удалить ноду?')) {
-			await api.delete(`/wiki/nodes/${node.slug}/`);
-			clearCache();
-			await initTree();
-		}
-		}});
-		items.push({
-		label: node.is_published ? '👁️ Скрыть' : '👁️ Опубликовать',
-		action: async () => {
-			await api.patch(`/wiki/nodes/${node.slug}/`, { is_published: !node.is_published });
-			clearCache();
-			await initTree();
-		}
-		});
-	}
-	contextMenu.show(items, x, y);
-	};
 
-	// на пустом месте карты
-	renderer.onBackgroundContextMenu = (x, y) => {
-	if (isAdmin) {
-		contextMenu.show([{
-		label: '🌳 Создать корневую ноду',
-		action: () => nodeEditor.open()
-		}], x, y);
-	}
-	};
+  // Контекстное меню на ноде
+  renderer.onNodeContextMenu = (node, x, y) => {
+    const items = [];
+    if (isAdmin) {
+      items.push({ label: '✏️ Редактировать ноду', action: () => nodeEditor.open(node) });
+      items.push({ label: '➕ Создать дочернюю', action: () => nodeEditor.open({ parent: node.id }) });
+      items.push({
+        label: '🗑️ Удалить ноду',
+        action: async () => {
+          if (confirm('Удалить ноду?')) {
+            await api.delete(`/wiki/nodes/${node.id}/delete/`);
+            clearCache();
+            await initTree();
+          }
+        }
+      });
+
+      items.push({
+        label: node.is_published ? '👁️ Скрыть' : '👁️ Опубликовать',
+        action: async () => {
+          await api.patch(`/wiki/nodes/${node.id}/update/`, { is_published: !node.is_published });
+          clearCache();
+          await initTree();
+        }
+      });
+    }
+    contextMenu.show(items, x, y);
+  };
+
+  // Контекстное меню на пустом месте
+  renderer.onBackgroundContextMenu = (x, y) => {
+    if (isAdmin) {
+      contextMenu.show([{
+        label: '🌳 Создать корневую ноду',
+        action: () => nodeEditor.open()
+      }], x, y);
+    }
+  };
 
   svgEl.addEventListener('click', (e) => {
     if (!e.target.closest('.node')) selection.clear();
@@ -119,6 +138,7 @@ async function init() {
     }
   });
 
+  // Поиск
   const searchInput = document.getElementById('global-search');
   if (searchInput) {
     searchInput.addEventListener('input', debounce(async (e) => {
@@ -129,18 +149,32 @@ async function init() {
       if (results.length) controls.centerOn(results[0]);
     }, 300));
   }
+
+  // Переход из избранного: ?node=slug
+  const urlParams = new URLSearchParams(window.location.search);
+  const nodeSlug = urlParams.get('node');
+  if (nodeSlug && selection && treeData) {
+    const node = treeData.nodes.find(n => n.slug === nodeSlug);
+    if (node) {
+      selection.selectNode(node);
+      history.replaceState(null, '', window.location.pathname);
+    }
+  }
 }
 
 async function initTree() {
   const container = document.getElementById('tree-svg');
-  const tree = await loadTree();
-  renderer.render(tree);
+  treeData = await withLoading(container, loadTree(), { errorMessage: 'Ошибка загрузки дерева' });
+  renderer.render(treeData);
+  console.log('initTree data', treeData);
   if (!selection) {
-    selection = new Selection(renderer, controls, guidePanel, tree.nodes);
+    selection = new Selection(renderer, controls, guidePanel, treeData.nodes);
+    console.log('selection initialized', selection);
   } else {
-    selection.updateNodes(tree.nodes);
+    selection.updateNodes(treeData.nodes);
+    console.log('update selection');
   }
-  controls.fit(tree.nodes);
+  controls.fit(treeData.nodes);
 }
 
 document.addEventListener('DOMContentLoaded', init);

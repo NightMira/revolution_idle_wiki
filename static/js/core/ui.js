@@ -5,6 +5,8 @@
  * Не зависят от фреймворков, используют нативные DOM-методы.
  */
 
+import { showToast } from './toast.js';
+
 /**
  * Показать индикатор загрузки внутри контейнера.
  * @param {Element|string} container - DOM-элемент или CSS-селектор.
@@ -79,20 +81,20 @@ export async function withLoading(container, promise, { errorMessage } = {}) {
  * @param {string} [type='info'] - 'info', 'success', 'error', 'warning'
  * @param {number} [duration=3000] - время показа в мс.
  */
-export function showToast(message, type = 'info', duration = 3000) {
-  const toast = document.createElement('div');
-  toast.className = `toast toast-${type}`;
-  toast.textContent = message;
-  document.body.appendChild(toast);
+// export function showToast(message, type = 'info', duration = 3000) {
+//   const toast = document.createElement('div');
+//   toast.className = `toast toast-${type}`;
+//   toast.textContent = message;
+//   document.body.appendChild(toast);
 
-  // Анимация появления
-  requestAnimationFrame(() => toast.classList.add('show'));
+//   // Анимация появления
+//   requestAnimationFrame(() => toast.classList.add('show'));
 
-  setTimeout(() => {
-    toast.classList.remove('show');
-    toast.addEventListener('transitionend', () => toast.remove());
-  }, duration);
-}
+//   setTimeout(() => {
+//     toast.classList.remove('show');
+//     toast.addEventListener('transitionend', () => toast.remove());
+//   }, duration);
+// }
 
 // Вспомогательная функция для приведения строки к элементу
 function resolveElement(selector) {
@@ -101,3 +103,5 @@ function resolveElement(selector) {
   }
   return selector instanceof Element ? selector : null;
 }
+
+export { showToast };

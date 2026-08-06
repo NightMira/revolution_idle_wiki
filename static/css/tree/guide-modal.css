@@ -1,68 +1,136 @@
-#full-guide-modal {
+/* Оверлей */
+.full-guide-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  display: none;
+  background: rgba(10, 10, 20, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 200;
+  z-index: 350;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 
-#full-guide-modal.open {
-  display: flex;
+.full-guide-overlay.open {
+  opacity: 1;
+  visibility: visible;
 }
 
-.full-guide-window {
-  background: #12122a;
-  border-radius: 16px;
-  width: 700px;
+/* Стеклянное окно */
+.full-guide-overlay .glass-panel {
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.15),
+      rgba(255, 255, 255, 0.04)
+  );
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  border-radius: 32px;
+  width: 780px;
   max-width: 95vw;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  border: 1px solid #2a2a40;
+  color: #ddd;
+  overflow: hidden;
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
-.full-guide-header {
+.full-guide-overlay.open .glass-panel {
+  transform: scale(1) translateY(0);
+}
+
+/* Заголовок */
+.full-guide-overlay .glass-panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem;
-  border-bottom: 1px solid #2a2a40;
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.full-guide-header h2 {
+.full-guide-overlay .glass-panel-header h2 {
   margin: 0;
+  font-size: 1.3rem;
+  color: #fff;
+  font-weight: 500;
+}
+
+.full-guide-overlay .glass-panel-header button {
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.full-guide-overlay .glass-panel-header button:hover {
   color: #fff;
 }
 
-.full-guide-body {
-  padding: 1.5rem;
+/* Тело с прокруткой */
+.full-guide-overlay .glass-panel-body {
+  padding: 1.5rem 1.75rem;
   overflow-y: auto;
   flex: 1;
-  color: #bbb;
+  line-height: 1.6;
 }
 
-.full-guide-footer {
+/* Футер с кнопками */
+.full-guide-overlay .glass-panel-footer {
   display: flex;
+  justify-content: space-between;
   gap: 0.75rem;
-  padding: 1rem;
-  border-top: 1px solid #2a2a40;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.full-guide-footer button {
-  flex: 1;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid #333;
-  background: rgba(255,255,255,0.05);
+.full-guide-overlay .glass-panel-footer button {
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
   color: #ccc;
   cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.full-guide-footer .primary-btn {
+.full-guide-overlay .glass-panel-footer .primary-btn {
   background: #8a2be2;
   border-color: #8a2be2;
   color: #fff;
+}
+
+.full-guide-overlay .glass-panel-footer .primary-btn:hover {
+  background: #9d4cf0;
+}
+
+.full-guide-overlay .glass-panel-footer .secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Адаптив для мобильных */
+@media (max-width: 500px) {
+  .full-guide-overlay .glass-panel {
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    max-height: 80vh;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transform: translateY(100%);
+  }
+
+  .full-guide-overlay.open .glass-panel {
+    transform: translateY(0);
+  }
 }

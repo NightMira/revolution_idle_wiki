@@ -1,115 +1,94 @@
-#guide-content-editor-modal {
+/* Оверлей редактора гайда */
+.guide-content-editor-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.65);
-  backdrop-filter: blur(4px);
-  display: none;
+  background: rgba(10, 10, 20, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 310;
+  z-index: 360;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 
-#guide-content-editor-modal.open {
-  display: flex;
+.guide-content-editor-overlay.open {
+  opacity: 1;
+  visibility: visible;
 }
 
-.guide-content-editor-window {
-  background: #12122a;
-  border-radius: 16px;
-  width: 760px;
-  max-width: 95vw;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #2a2a40;
+/* Тело редактора */
+.guide-content-editor-overlay .glass-panel-body {
+  min-height: 400px;
 }
 
-.guide-content-editor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.25rem;
-  border-bottom: 1px solid #2a2a40;
-}
-
-.guide-content-editor-header h2 {
-  color: #fff;
-  margin: 0;
-}
-
-.guide-content-editor-body {
-  padding: 1.5rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.guide-content-editor-footer {
-  display: flex;
-  gap: 0.75rem;
-  padding: 1rem;
-  border-top: 1px solid #2a2a40;
-}
-
-.guide-content-editor-footer button {
-  flex: 1;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid #333;
-  background: rgba(255,255,255,0.05);
-  color: #ccc;
-  cursor: pointer;
-}
-
-.guide-content-editor-footer .primary-btn {
-  background: #8a2be2;
-  border-color: #8a2be2;
-  color: #fff;
-}
-
-/* Модальное окно редактора нод */
-#node-editor-modal {
+/* Оверлей модального окна */
+.node-editor-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-  display: none;
+  background: rgba(10, 10, 20, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
   justify-content: center;
   align-items: center;
   z-index: 300;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 
-#node-editor-modal.open {
-  display: flex;
+.node-editor-overlay.open {
+  opacity: 1;
+  visibility: visible;
 }
 
-.node-editor-window {
-  background: #12122a;
-  border-radius: 16px;
+/* Стеклянное окно */
+.glass-panel {
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.15),
+      rgba(255, 255, 255, 0.04)
+  );
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  border-radius: 32px;
   width: 680px;
   max-width: 95vw;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  border: 1px solid #2a2a40;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
   color: #ddd;
+  overflow: hidden;
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
-.node-editor-header {
+.node-editor-overlay.open .glass-panel {
+  transform: scale(1) translateY(0);
+}
+
+/* Заголовок */
+.glass-panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #2a2a40;
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.node-editor-header h2 {
+.glass-panel-header h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   color: #fff;
+  font-weight: 500;
 }
 
-.node-editor-header button {
+.glass-panel-header button {
   background: none;
   border: none;
   color: #aaa;
@@ -118,12 +97,13 @@
   transition: color 0.2s;
 }
 
-.node-editor-header button:hover {
+.glass-panel-header button:hover {
   color: #fff;
 }
 
-.node-editor-body {
-  padding: 1.5rem;
+/* Тело с прокруткой */
+.glass-panel-body {
+  padding: 1.5rem 1.75rem;
   overflow-y: auto;
   flex: 1;
   display: flex;
@@ -131,139 +111,132 @@
   gap: 1rem;
 }
 
-.node-editor-body label {
+/* Элементы формы */
+.glass-panel-body label {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
   font-size: 0.9rem;
   color: #aaa;
 }
 
-.node-editor-body input,
-.node-editor-body select,
-.node-editor-body textarea {
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  border: 1px solid #333;
-  background: rgba(255, 255, 255, 0.05);
+.glass-panel-body input,
+.glass-panel-body select,
+.glass-panel-body textarea {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
   color: #fff;
   font-size: 0.95rem;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.node-editor-body input:focus,
-.node-editor-body select:focus,
-.node-editor-body textarea:focus {
+.glass-panel-body input:focus,
+.glass-panel-body select:focus,
+.glass-panel-body textarea:focus {
   border-color: #8a2be2;
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.node-editor-body textarea {
-  min-height: 80px;
+.glass-panel-body textarea {
+  min-height: 70px;
   resize: vertical;
 }
 
-/* TinyMCE-контейнер внутри редактора */
-.node-editor-body .tox-tinymce {
-  border-radius: 8px;
-  border: 1px solid #333;
+/* Чекбокс */
+.checkbox-label {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ccc;
 }
 
-.node-editor-footer {
+.checkbox-label input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #8a2be2;
+}
+
+/* Футер с кнопками */
+.glass-panel-footer {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #2a2a40;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.node-editor-footer button {
-  padding: 0.6rem 1.25rem;
-  border-radius: 8px;
-  border: 1px solid #333;
+.glass-panel-footer button {
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ccc;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: background 0.2s, border-color 0.2s;
+  font-size: 0.95rem;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.node-editor-footer .primary-btn {
+.glass-panel-footer .primary-btn {
   background: #8a2be2;
   border-color: #8a2be2;
   color: #fff;
 }
 
-.node-editor-footer .primary-btn:hover {
+.glass-panel-footer .primary-btn:hover {
   background: #9d4cf0;
 }
 
-.node-editor-footer .secondary-btn {
-  background: transparent;
-  color: #ccc;
+.glass-panel-footer .danger-btn {
+  background: rgba(255, 91, 107, 0.15);
+  border-color: #ff5b6b;
+  color: #ff5b6b;
 }
 
-.node-editor-footer .secondary-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: #555;
-}
-/* 
-.node-editor {
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 18px;
+.glass-panel-footer .danger-btn:hover {
+  background: rgba(255, 91, 107, 0.3);
 }
 
-.node-editor-grid {
-
-    display: grid;
-
-    grid-template-columns: 220px 1fr;
-
-    gap: 16px;
+/* Стилизация селектов и их опций под стеклянный дизайн */
+.glass-panel-body select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23aaa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 2.5rem;
+  cursor: pointer;
 }
 
-.node-editor label {
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 6px;
-
-    font-weight: 600;
+/* Стилизация выпадающего списка (опции) – работает в большинстве браузеров */
+.glass-panel-body select option {
+  background: #1a1a2e;
+  color: #ddd;
+  padding: 0.6rem 1rem;
 }
 
-.node-editor input,
-.node-editor select,
-.node-editor textarea {
+/* Для Firefox */
+.glass-panel-body select:-moz-focusring {
+  color: transparent;
+  text-shadow: 0 0 0 #fff;
+}
 
+/* Адаптив для мобильных */
+@media (max-width: 500px) {
+  .glass-panel {
     width: 100%;
+    border-radius: 24px 24px 0 0;
+    max-height: 80vh;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transform: translateY(100%);
+  }
 
-    padding: 10px 12px;
-
-    background: #1a1a25;
-
-    border: 1px solid #333;
-
-    border-radius: 10px;
-
-    color: white;
+  .node-editor-overlay.open .glass-panel {
+    transform: translateY(0);
+  }
 }
-
-.node-editor textarea {
-
-    min-height: 150px;
-
-    resize: vertical;
-}
-
-.node-editor-footer {
-
-    display: flex;
-
-    justify-content: flex-end;
-
-    gap: 12px;
-
-    margin-top: 15px;
-} */

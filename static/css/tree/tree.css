@@ -48,3 +48,13 @@ line.highlight {
     stroke-opacity: 0.85;
 }
 
+/* Неопубликованные ноды */
+.node-unpublished .node-icon {
+  box-shadow: 0 0 12px rgba(255, 80, 80, 0.7);
+  border: 2px dashed #ff5050;
+  background: rgba(255, 80, 80, 0.15);
+}
+.node-unpublished:hover .node-icon {
+  border-color: #ff8080;
+  box-shadow: 0 0 18px rgba(255, 80, 80, 0.9);
+}

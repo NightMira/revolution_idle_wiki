@@ -1,5 +1,184 @@
 /* static/css/toast.css */
+/* Контейнер тостов — правый верхний угол */
+.toast-container {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Базовый стиль тоста */
 .toast {
+  position: relative;
+  width: 380px;
+  max-width: calc(100vw - 3rem);
+  background: rgba(24, 24, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: #ddd;
+  pointer-events: auto;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(40px);
+  animation: toast-enter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Цветная вертикальная полоса слева (через псевдоэлемент или border) */
+.toast::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 4px 0 0 4px;
+}
+
+/* Полоса по типу */
+.toast-success::before { background: #35d07f; box-shadow: 0 0 18px rgba(53, 208, 127, 0.35); }
+.toast-error::before { background: #ff5b6b; box-shadow: 0 0 18px rgba(255, 91, 107, 0.35); }
+.toast-info::before { background: #8a2be2; box-shadow: 0 0 18px rgba(138, 43, 226, 0.35); }
+.toast-warning::before { background: #f5b642; box-shadow: 0 0 18px rgba(245, 182, 66, 0.35); }
+.toast-loading::before { background: #8a2be2; box-shadow: 0 0 18px rgba(138, 43, 226, 0.35); }
+
+/* Иконка */
+.toast-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Анимация вращения для loading */
+.toast-spinner {
+  animation: spin 1s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* Тело сообщения */
+.toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-message {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* Прогресс-бар (внизу) */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.toast-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: currentColor;
+}
+
+.toast-success .toast-progress-bar { background: #35d07f; }
+.toast-error .toast-progress-bar { background: #ff5b6b; }
+.toast-info .toast-progress-bar { background: #8a2be2; }
+.toast-warning .toast-progress-bar { background: #f5b642; }
+/* loading не имеет прогресс-бара (анимация на иконке) */
+.toast-loading .toast-progress-bar { display: none; }
+
+/* Анимация схлопывания прогресс-бара */
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* Анимация появления */
+@keyframes toast-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Анимация исчезновения */
+.toast-exit {
+  animation: toast-exit 0.4s ease forwards;
+}
+
+@keyframes toast-exit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+    filter: blur(3px);
+  }
+}
+
+/* Микроанимации иконок */
+.toast-success .toast-icon svg {
+  animation: pop 0.35s ease;
+}
+
+.toast-error .toast-icon svg {
+  animation: shake 0.4s ease;
+}
+
+.toast-info .toast-icon svg {
+  animation: glow-pulse 1.5s ease infinite;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(138, 43, 226, 0.5)); }
+  50% { filter: drop-shadow(0 0 8px rgba(138, 43, 226, 0.8)); }
+}
+/* .toast {
   position: fixed;
   bottom: 20px;
   left: 50%;
@@ -36,4 +215,4 @@
 
 .toast-info {
   border-left: 4px solid #3b82f6;
-}
+} */

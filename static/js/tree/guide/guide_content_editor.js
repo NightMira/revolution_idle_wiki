@@ -5,60 +5,65 @@ import { api } from '../../core/api.js';
 
 export class GuideContentEditor {
   constructor({ onSave } = {}) {
-    this.callbacks = { onSave };
+    this.overlay = null;
     this.editor = null;
     this.currentSlug = null;
-    this.modal = this._createModal();
+    this.callbacks = { onSave };
+    this._createOverlay();
   }
 
-  _createModal() {
-    const modal = document.createElement('div');
-    modal.id = 'guide-content-editor-modal';
-    modal.innerHTML = `
-      <div class="guide-content-editor-window">
-        <div class="guide-content-editor-header">
+  _createOverlay() {
+    this.overlay = document.createElement('div');
+    this.overlay.className = 'guide-content-editor-overlay';
+    this.overlay.innerHTML = `
+      <div class="glass-panel" style="width: 820px;">
+        <div class="glass-panel-header">
           <h2>Редактирование гайда</h2>
-          <button id="close-guide-editor">✕</button>
+          <button id="gce-close">✕</button>
         </div>
-        <div class="guide-content-editor-body">
+        <div class="glass-panel-body">
           <textarea id="guide-content-textarea"></textarea>
         </div>
-        <div class="guide-content-editor-footer">
-          <button class="primary-btn" id="save-guide-content">Сохранить</button>
-          <button class="secondary-btn" id="cancel-guide-content">Отмена</button>
+        <div class="glass-panel-footer">
+          <button id="gce-save" class="primary-btn">Сохранить</button>
+          <button id="gce-cancel" class="secondary-btn">Отмена</button>
         </div>
       </div>
     `;
-    document.body.appendChild(modal);
-    modal.querySelector('#close-guide-editor').onclick = () => this.close();
-    modal.querySelector('#cancel-guide-content').onclick = () => this.close();
-    modal.querySelector('#save-guide-content').onclick = () => this.save();
-    modal.addEventListener('click', e => { if (e.target === modal) this.close(); });
-    return modal;
+    document.body.appendChild(this.overlay);
+
+    this.overlay.querySelector('#gce-close').onclick = () => this.close();
+    this.overlay.querySelector('#gce-cancel').onclick = () => this.close();
+    this.overlay.querySelector('#gce-save').onclick = () => this.save();
+    this.overlay.addEventListener('click', e => {
+      if (e.target === this.overlay) this.close();
+    });
   }
 
   async open(slug) {
+    console.log('guide_content_editor open start', slug);
     this.currentSlug = slug;
-    // Загружаем текущий full_guide
+
+    // Загружаем текущее содержимое
     let content = '';
     try {
       const node = await api.get(`/wiki/nodes/${slug}/`);
+      console.log('guide_content_editor open node', node);
       content = node.full_guide || '';
-    } catch (e) {
-      // игнорируем
-    }
+    } catch (e) { /* игнорируем */ }
+
     if (!this.editor) {
       this.editor = await createEditor('#guide-content-textarea', guideEditorConfig);
     }
     this.editor.setContent(content);
-    this.modal.classList.add('open');
+    this.overlay.classList.add('open');
   }
 
   async save() {
     if (!this.currentSlug) return;
     const fullGuide = this.editor.getContent();
     try {
-      await api.patch(`/wiki/nodes/${this.currentSlug}/`, { full_guide: fullGuide });
+      await api.patch(`/wiki/nodes/${this.currentSlug}/update/`, { full_guide: fullGuide });
       this.callbacks.onSave?.();
       this.close();
     } catch (err) {
@@ -67,7 +72,7 @@ export class GuideContentEditor {
   }
 
   close() {
-    this.modal.classList.remove('open');
+    this.overlay.classList.remove('open');
     if (this.editor) this.editor.setContent('');
   }
 }

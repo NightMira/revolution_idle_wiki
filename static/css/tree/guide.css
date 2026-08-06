@@ -1,72 +1,117 @@
-/* ====== Панель гайда (нижняя, сворачиваемая) ====== */
-.guide-panel-bottom {
+/* ====== Стеклянная панель (баббл) ====== */
+.guide-panel {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 150;
-  background: rgba(10, 10, 25, 0.95);
-  backdrop-filter: blur(12px);
-  border-top: 2px solid #2a2a40;
-  border-radius: 20px 20px 0 0;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  /* transform: translateY(100% - 40px); */
+  bottom: 50px;
+  left: 60%;
+  transform: translateX(-50%);
+  width: 420px;
+  max-width: calc(100vw - 48px);
+  z-index: 100;
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              border-radius 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              background 0.45s ease,
+              backdrop-filter 0.45s ease;
+}
+
+/* Развёрнутое состояние */
+.guide-panel.expanded {
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.05)
+  );
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Свёрнутое состояние */
+.guide-panel.collapsed {
+  width: auto;
+  height: auto;
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+}
+
+/* Кнопка-баббл */
+.guide-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.05)
+  );
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  animation: float 4s ease-in-out infinite;
+}
+
+.guide-bubble:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Иконка в баббле */
+.bubble-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, #9b5cff, #4b1fa8);
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.bubble-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.bubble-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+/* Контент внутри развёрнутой панели */
+.guide-content {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  padding: 0 1.5rem;
+  transition: max-height 0.5s ease, opacity 0.3s ease, padding 0.3s ease;
   color: #ddd;
 }
 
-/* Видна только ручка (свёрнуто) */
-.guide-panel-bottom.visible {
-  transform: translateY(calc(100% - 40px));
+.guide-panel.expanded .guide-content {
+  max-height: 500px;
+  opacity: 1;
+  padding: 1.25rem 1.5rem 1.5rem;
 }
 
-/* Развёрнута на всю высоту */
-.guide-panel-bottom.expanded {
-  transform: translateY(0);
-}
-
-.guide-panel-content {
-  display: flex;
-  flex-direction: column;
-  min-height: 40px;
-}
-
-/* Ручка с кнопкой-стрелкой */
-.guide-panel-handle {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 40px;
-  cursor: pointer;
-}
-
-.toggle-btn {
-  background: none;
-  border: none;
-  color: #ccc;
-  font-size: 1.2rem;
-  padding: 0;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.toggle-btn:hover {
-  color: #fff;
-}
-
-/* Тело панели (скрыто, пока панель не развёрнута) */
-.guide-panel-body {
-  padding: 0 1.5rem 1.5rem;
-  display: none;
-}
-
-.guide-panel-bottom.expanded .guide-panel-body {
-  display: block;
-}
-
-/* Заголовок, описание, кнопки */
+/* Внутренние элементы */
 .guide-panel-header {
   display: flex;
   justify-content: space-between;
@@ -84,17 +129,18 @@
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
   font-size: 0.85rem;
-  background: #222;
+  background: rgba(255,255,255,0.1);
 }
 
 .status-badge.completed {
-  background: #22c55e20;
+  background: rgba(34,197,94,0.2);
   color: #22c55e;
 }
 
 #gp-desc {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   color: #aaa;
+  line-height: 1.5;
 }
 
 .guide-panel-actions {
@@ -105,14 +151,20 @@
 
 .guide-panel-actions button {
   flex: 1;
-  padding: 0.75rem;
+  padding: 0.75rem 0.5rem;
   border-radius: 10px;
-  border: 1px solid #333;
-  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.08);
   color: #ccc;
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.guide-panel-actions button:hover {
+  background: rgba(138,43,226,0.2);
+  border-color: rgba(138,43,226,0.4);
 }
 
 .guide-panel-actions .primary-btn {
@@ -121,42 +173,45 @@
   color: #fff;
 }
 
+.guide-panel-actions .primary-btn:hover {
+  background: #9d4cf0;
+}
+
 .guide-panel-actions button.active {
-  background: #8a2be2;
+  background: rgba(138,43,226,0.3);
   border-color: #8a2be2;
-  color: #fff;
 }
 
-/* ====== Выпадающее меню «Управление» ====== */
-.manage-menu {
-  position: fixed;
-  background: #1a1a2e;
-  border: 1px solid #2a2a40;
-  border-radius: 8px;
-  padding: 0.4rem 0;
-  display: none;
-  z-index: 1000;
-  min-width: 200px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-}
-
-.manage-menu.visible {
-  display: block;
-}
-
-.manage-menu button {
-  display: block;
+.action-divider {
   width: 100%;
-  padding: 0.6rem 1.2rem;
-  background: none;
   border: none;
-  color: #ccc;
-  font-size: 0.9rem;
-  text-align: left;
-  cursor: pointer;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  margin: 0.25rem 0;
 }
 
-.manage-menu button:hover {
-  background: #8a2be2;
-  color: #fff;
+button.danger {
+  color: #ff6666;
+}
+button.danger:hover {
+  background: rgba(255,68,68,0.2);
+}
+
+/* Анимации */
+@keyframes glassAppear {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.guide-panel {
+  animation: glassAppear 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes float {
+  50% { transform: translateY(-8px); }
 }

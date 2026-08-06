@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from unidecode import unidecode
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from apps.common.models import Icon
@@ -33,7 +34,7 @@ class GuideNode(models.Model):
 
 	def save(self, *args, **kwargs):
 		if not self.slug:
-			self.slug = slugify(self.title)
+			self.slug = slugify(unidecode(self.title))
 		super().save(*args, **kwargs)
 
 	def __str__(self):

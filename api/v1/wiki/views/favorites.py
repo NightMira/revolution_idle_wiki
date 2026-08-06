@@ -4,7 +4,7 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from apps.wiki.models import GuideNode
 from apps.wiki.services.favorites import FavoriteService
-from api.v1.wiki.serializers.node import GuideNodeSerializer
+from api.v1.wiki.serializers.nodes import NodeSerializer
 
 class FavoriteAPIView(APIView):
     def post(self, request, slug):
@@ -20,5 +20,5 @@ class FavoriteAPIView(APIView):
     def get(self, request):
         favorites = FavoriteService.list(request.user)
         nodes = [fav.node for fav in favorites]
-        serializer = GuideNodeSerializer(nodes, many=True)
+        serializer = NodeSerializer(nodes, many=True)
         return Response(serializer.data)

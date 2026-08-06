@@ -1,6 +1,6 @@
 // static/js/tree/guide/guide_panel.js
 import { api } from '../../core/api.js';
-import { showToast } from '../../core/ui.js';
+import { showToast } from '../../core/toast.js';
 
 export class GuidePanel {
   constructor(containerEl, { isAdmin, onOpenFullGuide, onEdit, onCreate, onDelete, onTogglePublish } = {}) {
@@ -10,149 +10,104 @@ export class GuidePanel {
     this.isCollapsed = true;
     this.isAdmin = isAdmin;
     this.callbacks = { onOpenFullGuide, onEdit, onCreate, onDelete, onTogglePublish };
-    this.manageMenu = null; // DOM-элемент выпадающего меню
-    this._renderBase();
-    this._setCollapsed(true);
+
+    this.bubble = this.container.querySelector('.guide-bubble');
+    this.bubbleIcon = this.container.querySelector('.bubble-icon');
+    this.bubbleTitle = this.container.querySelector('.bubble-title');
+    this.content = this.container.querySelector('.guide-content');
+
+    this.bubble.addEventListener('click', () => this.toggle());
+    console.log('GuideP_anel constructor', this.container, this.bubble, this.bubbleIcon, this.bubbleTitle, this.content);
   }
 
-  _renderBase() {
-    this.container.innerHTML = `
-      <div class="guide-panel-content">
-        <div class="guide-panel-handle" id="gp-handle">
-          <button class="toggle-btn" id="gp-toggle">▲</button>
-        </div>
-        <div class="guide-panel-body">
-          <div class="guide-panel-header">
-            <h2 id="gp-title">Выберите ноду</h2>
-            <span id="gp-status"></span>
-          </div>
-          <p id="gp-desc"></p>
-          <div class="guide-panel-actions">
-            <button id="gp-full-guide" class="primary-btn">📖 Полный гайд</button>
-            <button id="gp-favorite" class="secondary-btn">⭐ В избранное</button>
-            ${this.isAdmin ? '<button id="gp-manage" class="secondary-btn">⚙️ Управление</button>' : ''}
-          </div>
-        </div>
-      </div>
-    `;
-    this.container.classList.add('guide-panel-bottom');
-
-    // Сворачивание/разворачивание
-    this.container.querySelector('#gp-toggle').onclick = () => {
-      this.isCollapsed = !this.isCollapsed;
-      this._setCollapsed(this.isCollapsed);
-    };
-
-    // Кнопки действий
-    this.container.querySelector('#gp-full-guide').onclick = () => {
-      if (this.currentNode) this.callbacks.onOpenFullGuide?.(this.currentNode);
-    };
-    this.container.querySelector('#gp-favorite').onclick = () => this._toggleFavorite();
-
-    // Кнопка "Управление" (только для админа)
-    const manageBtn = this.container.querySelector('#gp-manage');
-    if (manageBtn) {
-      manageBtn.onclick = (e) => {
-        e.stopPropagation();
-        this._toggleManageMenu();
-      };
-    }
-  }
-
-  _setCollapsed(collapsed) {
-    this.isCollapsed = collapsed;
-    const body = this.container.querySelector('.guide-panel-body');
-    const toggleBtn = document.getElementById('gp-toggle');
-    if (collapsed) {
+  toggle() {
+    this.isCollapsed = !this.isCollapsed;
+    if (this.isCollapsed) {
       this.container.classList.remove('expanded');
-      body.style.display = 'none';
-      toggleBtn.textContent = '▲';
+      this.container.classList.add('collapsed');
     } else {
       this.container.classList.add('expanded');
-      body.style.display = '';
-      toggleBtn.textContent = '▼';
+      this.container.classList.remove('collapsed');
     }
-    // Закрываем меню управления при сворачивании
-    if (collapsed) this._hideManageMenu();
   }
 
-  // ---------- Меню управления ----------
-  _createManageMenu() {
-    if (this.manageMenu) return;
-    const menu = document.createElement('div');
-    menu.className = 'manage-menu';
-    menu.innerHTML = `
-      <button data-action="create">➕ Создать ноду</button>
-      <button data-action="edit">✏️ Редактировать ноду</button>
-      <button data-action="delete">🗑️ Удалить ноду</button>
-      <button data-action="toggle-publish">👁️ Опубликовать / Скрыть</button>
-    `;
-    document.body.appendChild(menu);
-
-    menu.querySelector('[data-action="create"]').onclick = () => {
-      this.callbacks.onCreate?.();
-      this._hideManageMenu();
-    };
-    menu.querySelector('[data-action="edit"]').onclick = () => {
-      if (this.currentNode) this.callbacks.onEdit?.(this.currentNode);
-      this._hideManageMenu();
-    };
-    menu.querySelector('[data-action="delete"]').onclick = () => {
-      if (this.currentNode) this.callbacks.onDelete?.(this.currentNode.slug);
-      this._hideManageMenu();
-    };
-    menu.querySelector('[data-action="toggle-publish"]').onclick = () => {
-      if (this.currentNode) this.callbacks.onTogglePublish?.(this.currentNode.slug, !this.currentNode.is_published);
-      this._hideManageMenu();
-    };
-
-    this.manageMenu = menu;
-  }
-
-  _toggleManageMenu() {
-    this._createManageMenu();
-    if (!this.manageMenu) return;
-    const btn = document.getElementById('gp-manage');
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    // Позиционируем меню над кнопкой
-    this.manageMenu.style.left = rect.left + 'px';
-    this.manageMenu.style.bottom = (window.innerHeight - rect.top + 8) + 'px'; // 8px отступ
-    this.manageMenu.classList.toggle('visible');
-  }
-
-  _hideManageMenu() {
-    this.manageMenu?.classList.remove('visible');
-  }
-
-  // ---------- Остальные методы ----------
   async show(node) {
     this.currentNode = node;
+
+    // Обновляем баббл
+    this.bubbleTitle.textContent = node.title || 'Без названия';
+    if (node.icon && node.icon.svg_code) {
+      this.bubbleIcon.innerHTML = node.icon.svg_code;
+    } else {
+      this.bubbleIcon.innerHTML = '<span>◉</span>';
+    }
+
+    // Заполняем контент
     document.getElementById('gp-title').textContent = node.title || 'Без названия';
     document.getElementById('gp-desc').textContent = node.short_description || '';
     const statusEl = document.getElementById('gp-status');
     statusEl.textContent = node.status === 'completed' ? '✓ Завершено' : '⚡ Доступно';
     statusEl.className = `status-badge ${node.status}`;
 
-    if (this.isCollapsed) this._setCollapsed(false);
-
     try {
       const favs = await api.get('/wiki/favorites/');
       this.isFavorite = favs.some(f => f.id === node.id);
     } catch { this.isFavorite = false; }
-    this._updateFavoriteButton();
-    this.container.classList.add('visible');
+
+    this._renderNodeButtons(node);
+
+    if (this.isCollapsed) this.toggle();
   }
 
-  _updateFavoriteButton() {
-    const btn = document.getElementById('gp-favorite');
-    if (!btn) return;
-    btn.textContent = this.isFavorite ? '⭐ В избранном' : '⭐ В избранное';
-    btn.classList.toggle('active', this.isFavorite);
+  _renderNodeButtons(node) {
+    const actionsEl = document.getElementById('guide-actions');
+    actionsEl.innerHTML = `
+      <button id="gp-favorite" class="secondary-btn">${this.isFavorite ? '⭐ В избранном' : '⭐ В избранное'}</button>
+      <button id="gp-complete" class="primary-btn">${node.status === 'completed' ? '✓ Завершено' : '✅ Завершить'}</button>
+      <button id="gp-full-guide" class="secondary-btn">📖 Полный гайд</button>
+      ${this.isAdmin ? '<hr class="action-divider">' : ''}
+      ${this.isAdmin ? '<button id="gp-edit" class="secondary-btn">✏️ Редактировать</button>' : ''}
+      ${this.isAdmin ? '<button id="gp-delete" class="secondary-btn danger">🗑️ Удалить</button>' : ''}
+      ${this.isAdmin ? '<button id="gp-create-child" class="secondary-btn">➕ Дочерняя</button>' : ''}
+      ${this.isAdmin ? `<button id="gp-toggle-publish" class="secondary-btn">${node.is_published ? '👁️ Скрыть' : '👁️ Опубликовать'}</button>` : ''}
+    `;
+
+    document.getElementById('gp-favorite')?.addEventListener('click', () => this._toggleFavorite());
+    document.getElementById('gp-complete')?.addEventListener('click', () => this._completeNode(node));
+    document.getElementById('gp-full-guide')?.addEventListener('click', () => {
+      console.log('Opening full guide for node:', node);
+      this.callbacks.onOpenFullGuide?.(node);
+    });
+    document.getElementById('gp-edit')?.addEventListener('click', () => this.callbacks.onEdit?.(node));
+    document.getElementById('gp-delete')?.addEventListener('click', () => {
+      if (confirm('Удалить ноду?')) {
+        this.callbacks.onDelete?.(this.currentNode.id);
+      }
+    });
+    document.getElementById('gp-create-child')?.addEventListener('click', () => {
+      console.log('Creating child node for:', this.currentNode);
+      this.callbacks.onCreate?.({
+        parent: this.currentNode.id,
+        category: this.currentNode.category?.id,
+        orbit: this.currentNode.orbit?.id,
+        order: (this.currentNode.order || 0) + 1,
+      });
+    });
+    document.getElementById('gp-toggle-publish')?.addEventListener('click', () => {
+      this.callbacks.onTogglePublish?.(this.currentNode.id, !this.currentNode.is_published);
+    });
+  }
+
+  updatePublishButton(isPublished) {
+    const btn = document.getElementById('gp-toggle-publish');
+    if (btn) {
+        btn.textContent = isPublished ? '👁️ Скрыть' : '👁️ Опубликовать';
+        if (this.currentNode) this.currentNode.is_published = isPublished;
+    }
   }
 
   async _toggleFavorite() {
-    if (!this.currentNode) return;
+    if (!this.currentNode || !this.currentNode.slug) return;
     try {
       if (this.isFavorite) {
         await api.delete(`/wiki/favorites/${this.currentNode.slug}/`);
@@ -161,8 +116,20 @@ export class GuidePanel {
         await api.post(`/wiki/favorites/${this.currentNode.slug}/`);
         this.isFavorite = true;
       }
-      this._updateFavoriteButton();
+      this._renderNodeButtons(this.currentNode);
       showToast(this.isFavorite ? 'Добавлено в избранное' : 'Удалено из избранного', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async _completeNode(node) {
+    if (!node || !node.slug) return;
+    try {
+      await api.post(`/wiki/progress/${node.slug}/complete/`);
+      node.status = 'completed';
+      this._renderNodeButtons(node);
+      showToast('Прогресс сохранён', 'success');
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -171,17 +138,25 @@ export class GuidePanel {
   reset() {
     this.currentNode = null;
     this.isFavorite = false;
+    this.bubbleTitle.textContent = 'Карта развития';
+    this.bubbleIcon.innerHTML = '<span>◉</span>';
     document.getElementById('gp-title').textContent = 'Выберите ноду';
-    document.getElementById('gp-desc').textContent = '';
+    document.getElementById('gp-desc').textContent = 'Нажмите на ноду на карте, чтобы увидеть её описание.';
     document.getElementById('gp-status').textContent = '';
-    this._updateFavoriteButton();
-    this.container.classList.remove('visible');
-    if (!this.isCollapsed) this._setCollapsed(true);
-    this._hideManageMenu();
+    document.getElementById('gp-status').className = 'status-badge';
+    this._renderDefaultButtons();
+    if (!this.isCollapsed) this.toggle();
+  }
+
+  _renderDefaultButtons() {
+    const actionsEl = document.getElementById('guide-actions');
+    actionsEl.innerHTML = this.isAdmin
+      ? '<button id="gp-create" class="primary-btn">➕ Добавить ноду</button>'
+      : '';
+    document.getElementById('gp-create')?.addEventListener('click', () => this.callbacks.onCreate?.());
   }
 
   hide() {
-    this.container.classList.remove('visible');
-    this._hideManageMenu();
+    if (!this.isCollapsed) this.toggle();
   }
 }

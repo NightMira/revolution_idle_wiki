@@ -73,9 +73,12 @@ export class Renderer {
       .data(nodes, d => d.id);
     nodeGroups.exit().remove();
 
+    nodeGroups
+        .attr("class", d => `node ${d.is_published ? '' : 'node-unpublished'}`);
+
     const enterGroups = nodeGroups.enter()
       .append("foreignObject")
-      .attr("class", "node")
+      .attr("class", d => `node ${d.is_published ? '' : 'node-unpublished'}`)
       .attr("data-id", d => d.id)
       .attr("x", d => d.x - 64)
       .attr("y", d => d.y - 64)

@@ -3,10 +3,12 @@ from apps.wiki.models import GuideNode
 class TreeService:
     @staticmethod
     def get_tree(user=None):
-        nodes = GuideNode.objects.filter(is_published=True)\
-            .select_related("orbit", "category", "icon", "parent")\
-            .prefetch_related("children")\
-            .order_by("orbit__order", "order")
+        nodes = GuideNode.objects.select_related(
+            "orbit", "category", "icon", "parent"
+        ).prefetch_related("children").order_by("orbit__order", "order")
+
+        if not (user and user.is_authenticated and user.is_staff):
+            nodes = nodes.filter(is_published=True)
         return {
             "nodes": TreeService.serialize_nodes(nodes, user),
             "links": TreeService.serialize_links(nodes),
@@ -46,6 +48,7 @@ class TreeService:
                 } if node.icon else None,
                 "status": status,
                 "favorite": node.id in favorites,
+                "is_published": node.is_published,
                 "x": 0,
                 "y": 0,
             })
