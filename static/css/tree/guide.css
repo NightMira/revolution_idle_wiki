@@ -1,3 +1,58 @@
+.bubble-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  z-index: 200;
+}
+
+.guide-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.05)
+  );
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  animation: float 4s ease-in-out infinite;
+}
+
+.guide-bubble:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Убираем индивидуальное позиционирование, теперь бабблы управляются общим баром */
+#guide-bubble-container,
+#control-bubble-container {
+  position: static;
+}
+
+/* Панель гайда теперь раскрывается над бабблом */
+.guide-panel {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: 12px;
+}
+
 /* ====== Стеклянная панель (баббл) ====== */
 .guide-panel {
   position: fixed;
@@ -41,7 +96,7 @@
 }
 
 /* Кнопка-баббл */
-.guide-bubble {
+/* .guide-bubble {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +123,7 @@
 .guide-bubble:hover {
   transform: translateY(-6px) scale(1.04);
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
-}
+} */
 
 /* Иконка в баббле */
 .bubble-icon {

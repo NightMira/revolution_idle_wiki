@@ -21,6 +21,6 @@ export function getCookie(name) {
  * Получить CSRF-токен из куки.
  * @returns {string|null}
  */
-export function getCsrfToken() {
-  return getCookie('csrftoken');
+export function getCsrfToken(name = 'csrftoken') {
+  return getCookie(name);
 }

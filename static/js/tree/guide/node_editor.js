@@ -1,6 +1,7 @@
 // static/js/tree/guide/node_editor.js
 import { api } from '../../core/api.js';
 import { showToast, showLoadingToast } from '../../core/toast.js';
+import { confirmAction } from '../../core/confirm.js';
 
 export class NodeEditor {
   constructor({ onSave } = {}) {
@@ -22,7 +23,6 @@ export class NodeEditor {
         </div>
         <div class="glass-panel-body">
           <label>Название <input id="node-title" type="text" required></label>
-          <label>Slug <input id="node-slug" type="text"></label>
           <label>Категория
             <select id="node-category">
               <option value="">--</option>
@@ -48,6 +48,9 @@ export class NodeEditor {
           <label class="checkbox-label">
             <input type="checkbox" id="node-is_published" checked> Опубликовано
           </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="node-is_main"> Главная линия
+          </label>
         </div>
         <div class="glass-panel-footer">
           <button id="node-delete" class="danger-btn" style="display:none">Удалить</button>
@@ -68,12 +71,11 @@ export class NodeEditor {
   async _fetchSelectData() {
     try {
       const [orbits, categories, icons, nodes] = await Promise.all([
-        api.get('/wiki/orbits/'),
-        api.get('/wiki/categories/'),
-        api.get('/common/icons/'),
-        api.get('/wiki/nodes/')  // список всех нод для выбора родителя
+        api.getOrbits(),
+        api.getCategories(),
+        api.getIcons(),
+        api.getNodes()
       ]);
-      console.log('Fetched select data:', { orbits, categories, icons, nodes });
       this._fillSelect('node-orbit', orbits);
       this._fillSelect('node-category', categories);
       this._fillSelect('node-icon', icons, 'svg_code');
@@ -90,7 +92,6 @@ export class NodeEditor {
       const option = document.createElement('option');
       option.value = item.id;
       option.textContent = item.name || item.label || item.title || item.svg_code;
-      console.log(`Adding option to ${elementId}:`, option.value, option.textContent);
       select.appendChild(option);
     });
   }
@@ -115,20 +116,16 @@ export class NodeEditor {
     this.currentNode = node;
     const title = document.getElementById('node-editor-title');
     const deleteBtn = document.getElementById('node-delete');
-    console.log('Opening NodeEditor', { node, presets, title, deleteBtn });
 
     if (node) {
-      // Режим редактирования
       title.textContent = 'Редактирование ноды';
       deleteBtn.style.display = 'inline-block';
       this._populateFields(node);
     } else {
-      // Режим создания
       title.textContent = 'Создание ноды';
       deleteBtn.style.display = 'none';
       this._clearFields();
 
-      // Применяем предустановки, если они переданы
       if (presets) {
         if (presets.parent)   document.getElementById('node-parent').value = presets.parent;
         if (presets.category) document.getElementById('node-category').value = presets.category;
@@ -148,10 +145,9 @@ export class NodeEditor {
     document.getElementById('node-order').value = node.order || 0;
     document.getElementById('node-icon').value = node.icon?.id || '';
     document.getElementById('node-short_description').value = node.short_description || '';
-    // document.getElementById('node-full_guide').value = node.full_guide || '';
     document.getElementById('node-is_published').checked = node.is_published;
-    console.log('populateFields data', node.title, node.slug, node.category?.id, node.orbit?.id, node.parent, node.order, node.icon?.id, node.short_description, node.is_published);
-  }
+    document.getElementById('node-is_main').checked = node?.is_main || false;
+    }
 
   _clearFields() {
     document.getElementById('node-title').value = '';
@@ -162,9 +158,8 @@ export class NodeEditor {
     document.getElementById('node-order').value = 0;
     document.getElementById('node-icon').selectedIndex = 0;
     document.getElementById('node-short_description').value = '';
-    // document.getElementById('node-full_guide').value = '';
     document.getElementById('node-is_published').checked = false;
-    console.log('_clearFields data', document.getElementById('node-title').value, document.getElementById('node-slug').value);
+    document.getElementById('node-is_main').checked = false;
   }
 
   _collectData() {
@@ -177,23 +172,22 @@ export class NodeEditor {
       order: document.getElementById('node-order').value,
       icon: document.getElementById('node-icon').value || null,
       short_description: document.getElementById('node-short_description').value,
-      is_published: document.getElementById('node-is_published').checked
+      is_published: document.getElementById('node-is_published').checked,
+      is_main: document.getElementById('node-is_main').checked,
     };
-    // Добавляем slug только если он не пустой
     if (slug) data.slug = slug;
     return data;
   }
 
   async save() {
     const data = this._collectData();
-    console.log('Saving node data:', data);
     const loadingToast = showLoadingToast(this.currentNode ? 'Сохранение...' : 'Создание...');
     try {
       let response;
       if (this.currentNode) {
-        response = await api.patch(`/wiki/nodes/${this.currentNode.id}/update/`, data);
+        response = await api.updateNode(this.currentNode.id, data);
       } else {
-        response = await api.post('/wiki/nodes/create/', data);
+        response = await api.createNode(data);
       }
       loadingToast.update({ type: 'success', message: 'Нода сохранена' });
       this.onSave?.(response);
@@ -205,10 +199,11 @@ export class NodeEditor {
 
   async delete() {
     if (!this.currentNode) return;
-    if (!confirm('Удалить ноду навсегда?')) return;
+    const ok = await confirmAction('Удалить ноду навсегда?')
+    if (!ok) return;
     const loadingToast = showLoadingToast('Удаление...');
     try {
-      await api.delete(`/wiki/nodes/${this.currentNode.id}/delete/`);
+      await api.deleteNode(this.currentNode.id);
       loadingToast.update({ type: 'success', message: 'Нода удалена' });
       this.onSave?.();
       this.close();

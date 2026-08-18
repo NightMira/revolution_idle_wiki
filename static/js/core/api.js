@@ -6,27 +6,13 @@
  * В будущем легко заменить на axios при переходе на SPA.
  */
 
-/**
- * Получить CSRF-токен из куки.
- * @returns {string|null}
- */
-function getCsrfToken() {
-  if (!document.cookie) return null;
-  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/);
-  return match ? match[1] : null;
-}
+import { getCsrfToken } from './cookies.js';
 
 class ApiClient {
   constructor(baseURL = '/api/v1') {
     this.baseURL = baseURL;
   }
 
-  /**
-   * Выполнить HTTP-запрос.
-   * @param {string} endpoint - путь относительно baseURL (например, '/wiki/tree/')
-   * @param {object} options - параметры fetch (method, body, headers...)
-   * @returns {Promise<any>} распарсенный JSON
-   */
   async request(endpoint, options = {}) {
     const csrfToken = getCsrfToken();
     const headers = {
@@ -38,7 +24,6 @@ class ApiClient {
     const url = `${this.baseURL}${endpoint}`;
     const response = await fetch(url, { ...options, headers });
 
-    // 204 No Content — тело отсутствует, возвращаем null
     if (response.status === 204) {
       return null;
     }
@@ -56,90 +41,111 @@ class ApiClient {
     return data;
   }
 
-  /**
-   * GET-запрос.
-   * @param {string} endpoint
-   * @returns {Promise<any>}
-   */
-  get(endpoint) {
-    return this.request(endpoint, { method: 'GET' });
-  }
+  get(endpoint) { return this.request(endpoint, { method: 'GET' }); }
+  post(endpoint, body = {}) { return this.request(endpoint, { method: 'POST', body: JSON.stringify(body) }); }
+  put(endpoint, body = {}) { return this.request(endpoint, { method: 'PUT', body: JSON.stringify(body) }); }
+  patch(endpoint, body = {}) { return this.request(endpoint, { method: 'PATCH', body: JSON.stringify(body) }); }
+  delete(endpoint) { return this.request(endpoint, { method: 'DELETE' }); }
 
-  /**
-   * POST-запрос.
-   * @param {string} endpoint
-   * @param {object} [body={}]
-   * @returns {Promise<any>}
-   */
-  post(endpoint, body = {}) {
-    return this.request(endpoint, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
-
-  /**
-   * PUT-запрос (обычно для полного обновления).
-   * @param {string} endpoint
-   * @param {object} [body={}]
-   * @returns {Promise<any>}
-   */
-  put(endpoint, body = {}) {
-    return this.request(endpoint, {
-      method: 'PUT',
-      body: JSON.stringify(body),
-    });
-  }
-
-  /**
-   * PATCH-запрос (частичное обновление).
-   * @param {string} endpoint
-   * @param {object} [body={}]
-   * @returns {Promise<any>}
-   */
-  patch(endpoint, body = {}) {
-    return this.request(endpoint, {
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    });
-  }
-
-  /**
-   * DELETE-запрос.
-   * @param {string} endpoint
-   * @returns {Promise<null>}
-   */
-  delete(endpoint) {
-    return this.request(endpoint, { method: 'DELETE' });
-  }
-
-  /**
-   * Загрузка файла (изображения) с FormData.
-   * @param {string} endpoint
-   * @param {FormData} formData
-   * @returns {Promise<any>} ответ с location загруженного файла
-   */
-  async upload(endpoint, formData) {
+  async upload(endpoint, formData, method = 'POST') {
     const csrfToken = getCsrfToken();
-    const headers = {};
-    if (csrfToken) headers['X-CSRFToken'] = csrfToken;
-
+    const headers = csrfToken ? { 'X-CSRFToken': csrfToken } : {};
     const url = `${this.baseURL}${endpoint}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
+    const response = await fetch(url, { method, headers, body: formData });
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data?.error || `Upload failed: ${response.status}`);
-    }
-
+    if (!response.ok) throw new Error(data?.error || `Upload failed: ${response.status}`);
     return data;
   }
+
+  // ---------- Wiki: дерево и ноды ----------
+  getTree()       { return this.get('/wiki/tree/'); }
+  getNode(slug)   { return this.get(`/wiki/nodes/${slug}/`); }
+  getNodes()      { return this.get('/wiki/nodes/'); }
+  createNode(data){ return this.post('/wiki/nodes/create/', data); }
+  updateNode(id, data) { return this.patch(`/wiki/nodes/${id}/`, data); }
+  deleteNode(id)  { return this.delete(`/wiki/nodes/${id}/`); }
+
+  // ---------- Wiki: орбиты ----------
+  getOrbits()     { return this.get('/wiki/orbits/'); }
+  createOrbit(data){ return this.post('/wiki/orbits/', data); }
+  updateOrbit(id, data) { return this.patch(`/wiki/orbits/${id}/`, data); }
+  deleteOrbit(id) { return this.delete(`/wiki/orbits/${id}/`); }
+
+  // ---------- Wiki: категории ----------
+  getCategories() { return this.get('/wiki/categories/'); }
+  createCategory(data) { return this.post('/wiki/categories/', data); }
+  updateCategory(id, data) { return this.patch(`/wiki/categories/${id}/`, data); }
+  deleteCategory(id) { return this.delete(`/wiki/categories/${id}/`); }
+
+  // ---------- Wiki: прогресс ----------
+  isCompleteNode(slug) { return this.get(`/wiki/progress/${slug}/complete/`).then(data => data.completed || false); }
+  completeNode(slug)   { return this.post(`/wiki/progress/${slug}/complete/`); }
+  undoCompleteNode(slug) { return this.delete(`/wiki/progress/${slug}/complete/`); }
+
+  // ---------- Wiki: избранное ----------
+  getFavorites() { return this.get('/wiki/favorites/'); }
+  addFavorite(slug) { return this.post(`/wiki/favorites/${slug}/`); }
+  removeFavorite(slug) { return this.delete(`/wiki/favorites/${slug}/`); }
+
+  // ---------- Wiki: достижения ----------
+  getAchievements()   { return this.get('/wiki/achievements/list/'); }
+  createAchievement(data) { return this.post('/wiki/achievements/list/', data); }
+  updateAchievement(id, data) { return this.patch(`/wiki/achievements/${id}/`, data); }
+  deleteAchievement(id) { return this.delete(`/wiki/achievements/${id}/`); }
+
+  // ---------- Wiki: темы ----------
+  getThemes()     { return this.get('/wiki/themes/'); }
+  createTheme(data) { return this.post('/wiki/themes/', data); }
+  updateTheme(id, data) { return this.patch(`/wiki/themes/${id}/`, data); }
+  deleteTheme(id) { return this.delete(`/wiki/themes/${id}/`); }
+
+  // ---------- Wiki: статистика ----------
+  getWikiStatistics() { return this.get('/wiki/statistics/'); }
+
+  // ---------- Core: пользователи ----------
+  getCurrentUser()      { return this.get('/core/auth/me/'); }
+  updateCurrentUser(data) { return this.patch('/core/users/me/', data); }
+  getUser(username)     { return this.get(`/core/users/${username}/`); }
+  getUserGroups()       { return this.get('/core/me/groups/'); } // доступные группы
+
+  // ---------- Core: группы ----------
+  getGroups()     { return this.get('/core/groups/'); }
+  createGroup(data) { return this.post('/core/groups/', data); }
+  updateGroup(id, data) { return this.patch(`/core/groups/${id}/`, data); }
+  deleteGroup(id) { return this.delete(`/core/groups/${id}/`); }
+
+  // ---------- Core: инвентарь ----------
+  getMyInventory() { return this.get('/core/me/inventory/'); }
+  addMyInventoryItem(itemType, itemId) { return this.post('/core/me/inventory/', { item_type: itemType, item_id: itemId }); }
+  removeMyInventoryItem(itemType, itemId) { return this.delete(`/core/me/inventory/${itemType}/${itemId}/`); }
+
+  // Админские методы для управления инвентарём пользователей
+  getUserInventory(username) { return this.get(`/core/users/${username}/inventory/`); }
+  addUserInventoryItem(username, itemType, itemId) { return this.post(`/core/users/${username}/inventory/`, { item_type: itemType, item_id: itemId }); }
+  removeUserInventoryItem(username, itemType, itemId) { return this.delete(`/core/users/${username}/inventory/${itemType}/${itemId}/`); }
+
+  // ---------- Core: права ----------
+  getPermissions()       { return this.get('/core/permissions/'); }         // для админов
+  getMyPermissions()     { return this.get('/core/me/permissions/'); }      // для текущего пользователя
+  checkPermissions(perms) { return this.post('/core/me/check-permissions/', { permissions: perms }); }
+
+  // ---------- Common: иконки и изображения ----------
+  getIcons()      { return this.get('/common/icons/'); }
+  createIcon(formData) { return this.upload('/common/icons/', formData); }
+  updateIcon(id, formData) { return this.upload(`/common/icons/${id}/`, formData, 'PATCH'); }
+  deleteIcon(id)  { return this.delete(`/common/icons/${id}/`); }
+
+  createImage(formData) { return this.upload('/common/image/', formData); }
+
+  // ---------- Social: посты ----------
+  getProfilePosts(username) { return this.get(`/social/profile/${username}/posts/`); }
+  getPost(id) { return this.get(`/social/profile/posts/${id}/`); }
+  createPost(data) { return this.post('/social/profile/posts/', data); }
+  updatePost(id, data) { return this.put(`/social/profile/posts/${id}/`, data); }
+  deletePost(id) { return this.delete(`/social/profile/posts/${id}/`); }
+
+  // ---------- Debug: маршруты API ----------
+  getApiRoutes() { return this.get('/debug/routes/'); }
 }
 
-// Экспортируем готовый экземпляр для использования во всех модулях
 export const api = new ApiClient('/api/v1');

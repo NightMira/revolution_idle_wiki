@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import CustomUser, UserGroup
+from .models import CustomUser, UserGroup, InventoryItem
 
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
@@ -24,3 +24,9 @@ class CustomUserAdmin(UserAdmin):
 class UserGroupAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "color")
     search_fields = ("name",)
+
+@admin.register(InventoryItem)
+class InventoryItemAdmin(admin.ModelAdmin):
+    list_display = ['id', 'user', 'item_type', 'item_id', 'acquired_at']
+    list_filter = ['item_type', 'acquired_at']
+    search_fields = ['user__username']

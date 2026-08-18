@@ -5,6 +5,8 @@ from .achievement import Achievement
 from .user_progress import UserProgress
 from .user_favorite import UserFavorite
 from .user_achievement import UserAchievement
+from .theme import Theme
+from .reward import NodeReward
 
 
 __all__ = [
@@ -18,5 +20,8 @@ __all__ = [
     "UserProgress",
     "UserFavorite",
     "UserAchievement",
+	
+    "Theme",
 
+    "NodeReward",
 ]

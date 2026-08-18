@@ -8,7 +8,7 @@ class NodeSerializer(serializers.ModelSerializer):
         fields = [
             "id", "title", "slug", "category", "orbit", "parent",
             "order", "icon", "short_description", "full_guide",
-            "is_published", "created_at", "updated_at"
+            "is_published", "is_main", "created_at", "updated_at"
         ]
 
 class NodeCreateSerializer(serializers.ModelSerializer):
@@ -19,7 +19,7 @@ class NodeCreateSerializer(serializers.ModelSerializer):
         fields = [
             "title", "slug", "category", "orbit", "parent",
             "order", "icon", "short_description", "full_guide",
-            "is_published"
+            "is_published", "is_main"
         ]
 
     def validate_slug(self, value):

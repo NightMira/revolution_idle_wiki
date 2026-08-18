@@ -19,9 +19,15 @@
     </div>
 
     <div class="profile-info">
-      <h1 class="username" data-color="{{ user_group_color }}, #ffffff">
-        @{{ profile_user.username }}
-        {% if user_group_icon %} {{ user_group_icon }} {% endif %}
+      <h1 class="username {% if user_group_style.gradient %}username-gradient{% endif %}"
+          style="{% if user_group_style.gradient %}background-image: {{ user_group_style.gradient }}; animation: {{ user_group_style.animation }};{% else %}color: {{ user_group_style.color }};{% endif %}">
+          @{{ profile_user.username }}
+          {% if user_group_style.icon_svg %}
+            <div class="icon-link">
+              <svg width="124" height="124" viewBox="0 0 124 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {{ user_group_style.icon_svg|safe }}</svg>
+            </div>
+          {% endif %}
       </h1>
       <span class="group">{{ user_group|default:_("Участник") }}</span>
       <div class="level">{% trans "Уровень" %} {{ user_level|default:1 }}</div>

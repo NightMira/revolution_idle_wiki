@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{% static 'css/tree/context_menu.css' %}">
 <link rel="stylesheet" href="{% static 'css/tree/guide-modal.css' %}">
 <link rel="stylesheet" href="{% static 'css/tree/node_editor.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/control_panel.css' %}">
 {% endblock %}
 
 {% block body_class %}home-page{% endblock %}
@@ -15,19 +16,15 @@
 <div class="tree-container">
   <svg id="tree-svg" width="100%" height="800"></svg>
 </div>
-<div class="guide-panel collapsed" id="guide-panel">
-  <button class="guide-bubble">
-    <span class="bubble-icon">◉</span>
-    <span class="bubble-title">Карта развития</span>
-  </button>
-  <div class="guide-content">
-    <div class="guide-panel-header">
-      <h2 id="gp-title">Выберите ноду</h2>
-      <span id="gp-status"></span>
-    </div>
-    <p id="gp-desc">Нажмите на ноду на карте, чтобы увидеть её описание.</p>
-    <div class="guide-panel-actions" id="guide-actions"></div>
-  </div>
+<!-- Контейнеры для панелей -->
+<div id="guide-panel"></div>
+
+<!-- Бар с бабблами -->
+<div class="bubble-bar">
+  <div id="guide-bubble-container"></div>
+  {% if request.user.is_staff %}
+    <div id="control-bubble-container"></div>
+  {% endif %}
 </div>
 
 <div id="tree-config"

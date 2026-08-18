@@ -14,6 +14,9 @@ export class Selection {
   selectNode(node) {
     if (!node || this.current?.id === node.id) return;
     this.current = node;
+
+    d3.selectAll("#links path").interrupt().attr("opacity", 1);
+
     this.clearSelection();
     this.activateNode(node);
     const path = this.collectPath(node);

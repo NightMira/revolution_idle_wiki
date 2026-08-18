@@ -19,7 +19,7 @@ export async function loadTree(forceRefresh = false) {
   if (!forceRefresh && cachedTreeData) {
     return cachedTreeData;
   }
-  const rawNodes = await api.get('/wiki/tree/');
+  const rawNodes = await api.getTree();
   const tree = Layout.calculate(rawNodes.nodes || rawNodes); // поддержка обоих форматов
   cachedTreeData = tree;
   return tree;

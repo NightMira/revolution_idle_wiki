@@ -24,6 +24,7 @@ class GuideNode(models.Model):
 		on_delete=models.SET_NULL, related_name="created_nodes"
 	)
 	is_published = models.BooleanField(default=True)
+	is_main = models.BooleanField(default=False, verbose_name="Главная линия")
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 

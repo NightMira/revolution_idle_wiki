@@ -2,12 +2,14 @@ from django.db.models import Sum
 from apps.core.models import CustomUser
 from apps.wiki.models import UserAchievement, UserProgress, UserFavorite, GuideNode
 from .permissions import PermissionsService
+from apps.wiki.services.stage import StageService
 
 class ProfileService:
 	@staticmethod
 	def get_profile(user: CustomUser, profile_user: CustomUser):
 		"""Возвращает полный контекст для страницы профиля."""
 		stats = ProfileService.get_user_statistics(profile_user)
+		group_style = ProfileService.get_user_group_style(profile_user)
 		return {
 			"profile_user": profile_user,
 			"is_own_profile": user == profile_user,
@@ -18,8 +20,9 @@ class ProfileService:
 			"current_stage": stats["current_stage"],
 			"user_level": stats["level"],
 			"user_group": stats["group_name"],
-			"user_group_color": stats["group_color"],
-			"user_group_icon": stats["group_icon"], 
+			"user_group_style": group_style,
+			"user_group_color": group_style['color'],	
+			"user_group_icon_svg": group_style.get('icon_svg'),
 			"game_achievements": stats["game_achievements"],
 			"secret_achievements": stats["secret_achievements"],
 			"site_achievements": stats["site_achievements"],
@@ -65,7 +68,7 @@ class ProfileService:
 
 		# Группа, цвет, иконка
 		group_name = ProfileService.get_user_group(user)
-		group_color = ProfileService.get_user_group_color(user)
+		group_color = ProfileService.get_user_group_style(user)
 		group_icon = ProfileService.get_user_group_icon(user)
 
 		return {
@@ -73,7 +76,7 @@ class ProfileService:
 			"total_nodes": total_nodes,
 			"progress_percent": progress_percent,
 			"favorites_count": favorites_count,
-			"current_stage": "Start",  # заглушка
+			"current_stage": StageService.get_current_stage(user),
 			"points": points,
 			"level": level,
 			"group_name": group_name,
@@ -84,6 +87,49 @@ class ProfileService:
 			"site_achievements": site,
 			"unlocked_count": len(unlocked_ids),
 			"total_achievements": all_achievements.count(),
+		}
+
+	@staticmethod
+	def get_user_group_style(user):
+		if user.is_banned:
+			return {
+				"color": "#ff0000",
+				"gradient": None,
+				"animation": None,
+				"icon_svg": None,
+				"name": "Заблокирован"
+			}
+		if user.group:
+			group = user.group
+			return {
+				"color": group.color,
+				"gradient": group.css_gradient if group.has_gradient else None,
+				"animation": f"gradient-shift {group.animation_duration}s ease infinite" if group.has_gradient else None,
+				"icon_svg": group.icon.svg_code if group.icon else None,
+				"name": group.name
+			}
+		if user.is_superuser:
+			return {
+				"color": "#ffd700",
+				"gradient": "linear-gradient(90deg, #ffd700, #ff8c00, #ffd700)",
+				"animation": "gradient-shift 3s ease infinite",
+				"icon_svg": "⭐",
+				"name": "Администратор"
+			}
+		if user.is_staff:
+			return {
+				"color": "#1e90ff",
+				"gradient": None,
+				"animation": None,
+				"icon_svg": None,
+				"name": "Модератор"
+			}
+		return {
+			"color": "#808080",
+			"gradient": None,
+			"animation": None,
+			"icon_svg": None,
+			"name": "Пользователь"
 		}
 
 	@staticmethod
@@ -117,19 +163,6 @@ class ProfileService:
 		return "Пользователь"
 
 	@staticmethod
-	def get_user_group_color(user: CustomUser) -> str:
-		"""Цвет группы в hex-формате."""
-		if user.is_banned:
-			return "#ff0000"
-		if user.group:
-			return user.group.color
-		if user.is_superuser:
-			return "#ffd700"
-		if user.is_staff:
-			return "#1e90ff"
-		return "#808080"
-
-	@staticmethod
 	def get_user_group_icon(user: CustomUser):
 		"""Иконка группы (если есть)."""
 		if user.is_banned:
@@ -143,6 +176,6 @@ class ProfileService:
 		"""Словарь с правами пользователя для frontend."""
 		return {
 			"can_edit_nodes": PermissionsService.can_edit_node(user),
-			"can_delete_posts": PermissionsService.can_delete_post(user),
+			# "can_delete_posts": PermissionsService.can_delete_post(user),
 			"can_manage_users": PermissionsService.can_manage_users(user),
 		}

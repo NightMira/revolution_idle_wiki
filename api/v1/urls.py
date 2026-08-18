@@ -5,4 +5,5 @@ urlpatterns = [
     path('social/', include('api.v1.social.urls')),
     path('wiki/', include('api.v1.wiki.urls')),
     path('core/', include('api.v1.core.urls')),
+	path('debug/', include('api.v1.debug.urls')),
 ]

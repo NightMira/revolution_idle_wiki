@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const username = root.dataset.username;
   const currentUser = root.dataset.currentUser || '';
   const isOwner = root.dataset.isOwner === 'true';
-  const isModerator = root.dataset.isModerator === 'true';
 
   // Прогресс-бар (если есть)
   initProgressBar();
@@ -26,7 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const posts = new ProfilePosts(wallContainer, username, isOwner);
     // Прокидываем дополнительные данные
     posts.currentUser = currentUser;
-    posts.isModerator = isModerator;
     posts.init();
   }
 });

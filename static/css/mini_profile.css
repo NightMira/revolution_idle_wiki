@@ -1,0 +1,57 @@
+/* Эффекты ника */
+.username-gradient {
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-shift 3s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Мини-профиль */
+.mini-profile-popup {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  display: none;
+}
+
+.mini-profile-card {
+  background: rgba(24, 24, 34, 0.95);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  width: 220px;
+  color: #ddd;
+}
+
+.mini-profile-avatar img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.mini-profile-username {
+  font-weight: 600;
+  color: #fff;
+}
+
+.mini-profile-group {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.mini-profile-stats {
+  font-size: 0.8rem;
+  opacity: 0.6;
+  margin-top: 4px;
+}

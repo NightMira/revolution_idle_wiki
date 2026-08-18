@@ -1,11 +1,15 @@
 // static/js/tree/guide/full_guide_modal.js
 import { api } from '../../core/api.js';
+import { userPermissions } from '../../core/user_permissions.js';
+import { showToast } from '../../core/toast.js';
 
 export class FullGuideModal {
-  constructor({ onEditGuide }) {
+  constructor({ onEditGuide, onProgressChanged  }) {
     this.overlay = null;
     this.currentNode = null;
+    this.canEditGuide = userPermissions.canEditNode();
     this.onEditGuide = onEditGuide;
+    this.onProgressChanged = onProgressChanged
     this._createOverlay();
   }
 
@@ -20,11 +24,9 @@ export class FullGuideModal {
         </div>
         <div class="glass-panel-body" id="fg-body"></div>
         <div class="glass-panel-footer">
-          <div>
-            <button id="fg-complete" class="primary-btn">✅ Завершить</button>
-            <button id="fg-favorite" class="secondary-btn">⭐ В избранное</button>
-          </div>
-          <button id="fg-edit" class="secondary-btn">✏️ Редактировать гайд</button>
+          <button id="fg-complete" class="primary-btn">✅ Завершить</button>
+          <button id="fg-favorite" class="secondary-btn">⭐ В избранное</button>
+          ${this.canEditGuide ? `<button id="fg-edit" class="secondary-btn">✏️ Редактировать гайд</button>` : ''}
         </div>
       </div>
     `;
@@ -54,8 +56,7 @@ export class FullGuideModal {
 
     // Загружаем полный гайд
     try {
-      const data = await api.get(`/wiki/nodes/${node.slug}/`);
-    console.log('full_guide_modal open data', data);
+      const data = await api.getNode(node.slug);
       body.innerHTML = data.full_guide || '<p style="color: #888;">Полный гайд отсутствует.</p>';
     } catch (err) {
       body.innerHTML = `<p class="error">Ошибка загрузки: ${err.message}</p>`;
@@ -63,11 +64,11 @@ export class FullGuideModal {
 
     // Проверяем статус завершения и избранного
     const [progressRes, favsRes] = await Promise.allSettled([
-      api.get(`/wiki/progress/${node.slug}/complete/`),
-      api.get('/wiki/favorites/')
+      api.isCompleteNode(node.slug),
+      api.getFavorites()
     ]);
 
-    const isCompleted = progressRes.status === 'fulfilled';
+    const isCompleted = progressRes.status === 'fulfilled' ? progressRes.value : false;
     const isFav = favsRes.status === 'fulfilled'
       ? favsRes.value.some(f => f.id === node.id)
       : false;
@@ -78,11 +79,13 @@ export class FullGuideModal {
     completeBtn.disabled = isCompleted;
     completeBtn.onclick = async () => {
       try {
-        await api.post(`/wiki/progress/${node.slug}/complete/`);
+        await api.completeNode(node.slug);
         completeBtn.textContent = '✓ Завершено';
         completeBtn.disabled = true;
+        showToast('Нода завершена', 'success');
+        this.onProgressChanged?.();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     };
 
@@ -93,14 +96,14 @@ export class FullGuideModal {
       const newIsFav = favBtn.textContent.includes('В избранном');
       try {
         if (newIsFav) {
-          await api.delete(`/wiki/favorites/${node.slug}/`);
+          await api.deleteFavorite(node.slug);
           favBtn.textContent = '⭐ В избранное';
         } else {
-          await api.post(`/wiki/favorites/${node.slug}/`);
+          await api.addFavorite(node.slug);
           favBtn.textContent = '⭐ В избранном';
         }
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     };
 

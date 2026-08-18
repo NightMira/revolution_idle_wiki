@@ -4,12 +4,15 @@ import { createEditor, removeEditor } from '../core/editor.js';
 import { profileEditorConfig } from '../editors/profile.js';
 import { showToast } from '../core/ui.js';
 import { formatPostDate } from '../core/utils.js';
+import { confirmAction } from '../core/confirm.js';
+import { userPermissions } from '../core/user_permissions.js'
 
 export class ProfilePosts {
   constructor(containerEl, username, isOwner = false) {
     this.container = containerEl;
     this.username = username;
     this.isOwner = isOwner;
+    this.isModerator = userPermissions.canModeratePosts();
     this.editor = null;
     this.editingId = null;
     this._bindGlobalEvents();
@@ -28,13 +31,14 @@ export class ProfilePosts {
 
     listEl.innerHTML = '<div class="loader"></div>';
     try {
-      const posts = await api.get(`/social/profile/${this.username}/posts/`);
+      const posts = await api.getProfilePosts(this.username);
       listEl.innerHTML = '';
       posts.forEach(post => {
         listEl.insertAdjacentHTML('beforeend', this._renderPost(post));
       });
     } catch (err) {
       listEl.innerHTML = `<p class="error">Ошибка загрузки: ${err.message}</p>`;
+      showToast("Ошибка загрузки постов: ${err.message}", "error");
     }
   }
 
@@ -43,6 +47,8 @@ export class ProfilePosts {
   // ------------------------------------------------------
   _renderPost(post) {
     const canEdit =
+      post.author === this.currentUser;
+    const canDelete = 
       post.author === this.currentUser ||
       this.isOwner ||
       this.isModerator;
@@ -55,7 +61,7 @@ export class ProfilePosts {
     return `
       <article class="post">
         <header class="post-header">
-          <div class="post-user">
+          <div class="post-user" data-user-mention="${post.author}">
             <img class="post-avatar" src="${avatarUrl}" alt="">
             <div class="post-user-info">
               <div class="post-name">${post.author}</div>
@@ -65,12 +71,10 @@ export class ProfilePosts {
           <div class="post-date">${formatPostDate(post.created_at)}</div>
         </header>
         <div class="post-content">${post.content}</div>
-        ${canEdit ? `
-          <footer class="post-footer">
-            <button class="secondary-btn edit-post" data-id="${post.id}">Редактировать</button>
-            <button class="secondary-btn delete-post" data-id="${post.id}">Удалить</button>
-          </footer>
-        ` : ''}
+        <footer class="post-footer">
+          ${canEdit ? `<button class="secondary-btn edit-post" data-id="${post.id}">Редактировать</button>` : ``}
+          ${canDelete ? `<button class="secondary-btn delete-post" data-id="${post.id}">Удалить</button>` : ``}
+        </footer>
       </article>
     `;
   }
@@ -134,9 +138,9 @@ export class ProfilePosts {
 
     try {
       if (this.editingId) {
-        await api.put(`/social/profile/posts/${this.editingId}/`, { content });
+        await api.updatePost(this.editingId, {content});
       } else {
-        await api.post('/social/profile/posts/', { content });
+        await api.createPost({content});
       }
       this.closeEditor();
       await this.loadPosts();
@@ -150,7 +154,7 @@ export class ProfilePosts {
   // ------------------------------------------------------
   async edit(id) {
     try {
-      const post = await api.get(`/social/profile/posts/${id}/`);
+      const post = await api.getPost(id);
       this.editingId = id;
       await this.openEditor(post.content);
     } catch (err) {
@@ -162,9 +166,10 @@ export class ProfilePosts {
   // Удаление поста
   // ------------------------------------------------------
   async remove(id) {
-    if (!confirm('Удалить пост?')) return;
+    const ok = await confirmAction('Удалить пост?');
+    if (!ok) return;
     try {
-      await api.delete(`/social/profile/posts/${id}/`);
+      await api.deletePost(id);
       await this.loadPosts();
     } catch (err) {
       showToast(err.message, 'error');

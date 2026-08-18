@@ -1,0 +1,422 @@
+/* Общий оверлей (аналогичен модальным окнам) */
+.control-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.7);
+  backdrop-filter: blur(12px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 350;
+}
+
+.control-overlay.open {
+  display: flex;
+}
+
+/* Стеклянное окно панели управления */
+.control-panel-window {
+  width: 820px;
+  max-width: 95vw;
+  height: 650px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.control-panel-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Левая навигация */
+.control-nav {
+  width: 180px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  background: rgba(255,255,255,0.03);
+}
+
+.control-nav button {
+  background: none;
+  border: none;
+  color: #aaa;
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.control-nav button.active {
+  background: rgba(138, 43, 226, 0.2);
+  color: #fff;
+}
+
+.control-nav button:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+/* Правая область контента */
+.control-content {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+/* Карточки статистики */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #8a2be2;
+}
+
+/* Списки карточек */
+.orbit-list, .node-list, .category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.orbit-card, .node-card, .category-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+}
+
+/* Галерея иконок */
+.icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 0.75rem;
+}
+
+.icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem;
+}
+
+.icon-preview {
+  width: 40px;
+  height: 40px;
+}
+
+.icon-preview svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Позиционирование второго баббла (справа) */
+.control-bubble {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+.mini-progress {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  margin-top: 0.5rem;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: #8a2be2;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.stats-section {
+  margin-top: 2rem;
+}
+
+.stats-section h3 {
+  font-size: 1rem;
+  color: #aaa;
+  margin-bottom: 1rem;
+}
+
+.progress-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.progress-row span:first-child {
+  width: 80px;
+  color: #ccc;
+}
+
+.progress-row .progress-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+}
+
+.progress-row .progress-fill {
+  height: 100%;
+  background: #8a2be2;
+  border-radius: 4px;
+}
+
+.top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.top-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+}
+
+.badge {
+  background: rgba(138,43,226,0.2);
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.stats-footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.stats-footer strong {
+  color: #ccc;
+}
+
+/* Стили для карточек сущностей */
+.entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.entity-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.card-actions button {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #aaa;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.card-actions button:hover {
+  background: rgba(138,43,226,0.2);
+  color: #fff;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.create-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+/* Адаптация иконок в галерее */
+.icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.75rem;
+}
+
+.icon-card {
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem;
+}
+
+.icon-card .card-actions {
+  margin-top: 0.5rem;
+}
+
+/* Entity Editor Overlay */
+.entity-editor-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.7);
+  backdrop-filter: blur(12px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 400;
+}
+
+.entity-editor-overlay.open {
+  display: flex;
+}
+
+.entity-editor-window {
+  width: 500px;
+  max-width: 90vw;
+  max-height: 80vh;
+}
+
+.api-route {
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 0.8rem;
+  margin-bottom: 0.5rem;
+  background: rgba(255,255,255,0.02);
+}
+
+.api-route-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.api-method {
+  font-weight: bold;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.1);
+  color: #aaa;
+}
+
+.api-method.get { background: #22c55e30; color: #22c55e; }
+.api-method.post { background: #3b82f630; color: #3b82f6; }
+.api-method.put { background: #eab30830; color: #eab308; }
+.api-method.delete { background: #ff5b6b30; color: #ff5b6b; }
+
+.api-path {
+  flex: 1;
+  font-family: monospace;
+  color: #ccc;
+}
+
+.api-test-btn {
+  background: rgba(138,43,226,0.2);
+  border: 1px solid #8a2be2;
+  color: #fff;
+  padding: 0.3rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.api-params {
+  margin-top: 0.8rem;
+}
+
+.api-params textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  color: #fff;
+  padding: 0.5rem;
+  font-family: monospace;
+}
+
+.api-send {
+  margin-top: 0.5rem;
+  background: #8a2be2;
+  border: none;
+  color: #fff;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.api-result {
+  margin-top: 0.5rem;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.api-result pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.api-result .success {
+  color: #22c55e;
+}
+
+.api-result .error {
+  color: #ff5b6b;
+}
+
+.hidden {
+  display: none;
+}
+
+.color-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.color-input-group input[type="color"] {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.color-input-group input[type="text"] {
+  flex: 1;
+}

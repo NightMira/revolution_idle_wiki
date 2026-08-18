@@ -22,8 +22,8 @@ class ProfileSerializer(UserSerializer):
     def get_group(self, obj):
         return {
             "name": ProfileService.get_user_group(obj),
-            "color": ProfileService.get_user_group_color(obj),
-            "icon": ProfileService.get_user_group_icon(obj),
+            "color": ProfileService.get_user_group_style(obj)['color'],
+            "icon": ProfileService.get_user_group_style(obj)['icon_svg'],
         }
 
     def get_progress(self, obj):

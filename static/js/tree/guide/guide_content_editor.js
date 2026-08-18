@@ -2,6 +2,7 @@
 import { createEditor } from '../../core/editor.js';
 import { guideEditorConfig } from '../../editors/guide.js';
 import { api } from '../../core/api.js';
+import { showToast } from '../../core/toast.js';
 
 export class GuideContentEditor {
   constructor({ onSave } = {}) {
@@ -41,14 +42,12 @@ export class GuideContentEditor {
   }
 
   async open(slug) {
-    console.log('guide_content_editor open start', slug);
     this.currentSlug = slug;
 
     // Загружаем текущее содержимое
     let content = '';
     try {
-      const node = await api.get(`/wiki/nodes/${slug}/`);
-      console.log('guide_content_editor open node', node);
+      const node = await api.getNode(slug);
       content = node.full_guide || '';
     } catch (e) { /* игнорируем */ }
 
@@ -63,11 +62,11 @@ export class GuideContentEditor {
     if (!this.currentSlug) return;
     const fullGuide = this.editor.getContent();
     try {
-      await api.patch(`/wiki/nodes/${this.currentSlug}/update/`, { full_guide: fullGuide });
+      await api.updateNode(this.currentSlug, { full_guide: fullGuide });
       this.callbacks.onSave?.();
       this.close();
     } catch (err) {
-      alert('Ошибка при сохранении: ' + err.message);
+      showToast('Ошибка при сохранении: ' + err.message, 'error');
     }
   }
 

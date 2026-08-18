@@ -61,6 +61,20 @@
 				</div>
 			</div>
 		</section>
+		<section class="profile-block">
+			<h2>{% trans "Отображаемая группа" %}</h2>
+			{% if available_groups %}
+				<select name="display_group" form="settings-form">
+					{% for group in available_groups %}
+						<option value="{{ group.id }}" {% if group.id == profile_user.group.id %}selected{% endif %}>
+							{{ group.name }}
+						</option>
+					{% endfor %}
+				</select>
+			{% else %}
+				<p>{% trans "Нет доступных групп." %}</p>
+			{% endif %}
+		</section>
 		<!-- Интерфейс -->
 		<section class="profile-block">
 			<h2>{% trans "Интерфейс" %}</h2>

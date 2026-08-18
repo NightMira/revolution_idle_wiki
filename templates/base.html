@@ -35,6 +35,8 @@
   <link rel="stylesheet" href="{% static 'css/animation.css' %}">
   <link rel="stylesheet" href="{% static 'css/favorites.css' %}">
   <link rel="stylesheet" href="{% static 'css/toast.css' %}">
+  <link rel="stylesheet" href="{% static 'css/confirm.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mini_profile.css' %}">
 
   {% block extra_css %}{% endblock %}
 </head>
@@ -112,6 +114,7 @@
 
   <!-- Общая логика шапки (избранное, язык и т.д.) -->
   <script type="module" src="{% static 'js/core/header.js' %}"></script>
+  <script type="module" src="{% static 'js/core/mini_profile.js' %}"></script>
 
   {% block extra_js %}{% endblock %}
 </body>

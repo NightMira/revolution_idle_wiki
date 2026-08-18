@@ -9,13 +9,17 @@ from apps.wiki.models import GuideNode, UserProgress
 
 class CompleteNodeAPIView(APIView):
     def get(self, request, slug):
-        """Проверить, завершена ли нода текущим пользователем."""
+        """Проверить, завершена ли нода текущим пользователем.
+        Всегда возвращает 200 и {"completed": true/false}. 
+        Если завершена, дополнительно включает данные прогресса."""
         node = get_object_or_404(GuideNode, slug=slug, is_published=True)
         progress = UserProgress.objects.filter(user=request.user, node=node).first()
         if progress:
             serializer = UserProgressSerializer(progress)
-            return Response(serializer.data)
-        return Response({"detail": "Not completed"}, status=status.HTTP_404_NOT_FOUND)
+            data = serializer.data
+            data['completed'] = True
+            return Response(data)
+        return Response({"completed": False}, status=status.HTTP_200_OK)
 
     def post(self, request, slug):
         """Отметить ноду как завершённую."""

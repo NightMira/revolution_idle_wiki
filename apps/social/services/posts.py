@@ -2,6 +2,7 @@
 from django.shortcuts import get_object_or_404
 from apps.social.models import ProfilePost
 from apps.core.models import CustomUser
+from apps.core.services.permissions import PermissionsService
 
 class ProfilePostService:
     @staticmethod
@@ -38,4 +39,4 @@ class ProfilePostService:
     @staticmethod
     def can_modify(user, post):
         """Проверка прав: автор, владелец стены или модератор."""
-        return user == post.author or user == post.target_user or user.is_moder
+        return user == post.author or user == post.target_user or user.is_superuser or PermissionsService.has_perm(user, "social.manage_posts")

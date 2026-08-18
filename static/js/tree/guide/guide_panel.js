@@ -1,34 +1,68 @@
 // static/js/tree/guide/guide_panel.js
 import { api } from '../../core/api.js';
 import { showToast } from '../../core/toast.js';
+import { confirmAction } from '../../core/confirm.js';
+import { userPermissions } from '../../core/user_permissions.js';
 
 export class GuidePanel {
-  constructor(containerEl, { isAdmin, onOpenFullGuide, onEdit, onCreate, onDelete, onTogglePublish } = {}) {
+  constructor(containerEl, { onOpenFullGuide, onEdit, onCreate, onDelete, onTogglePublish, onProgressChanged } = {}) {
     this.container = containerEl;
     this.currentNode = null;
     this.isFavorite = false;
     this.isCollapsed = true;
-    this.isAdmin = isAdmin;
-    this.callbacks = { onOpenFullGuide, onEdit, onCreate, onDelete, onTogglePublish };
+    this.canEditNode = userPermissions.canEditNode();
+    this.canPublishNode = userPermissions.canPublishNode();
+    this.callbacks = { onOpenFullGuide, onEdit, onCreate, onDelete, onTogglePublish, onProgressChanged };
 
-    this.bubble = this.container.querySelector('.guide-bubble');
-    this.bubbleIcon = this.container.querySelector('.bubble-icon');
-    this.bubbleTitle = this.container.querySelector('.bubble-title');
-    this.content = this.container.querySelector('.guide-content');
+    this._renderBase();
+    this._setCollapsed(true);
+  }
+
+  _renderBase() {
+    const container = document.getElementById('guide-bubble-container');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="guide-panel collapsed" id="guide-panel">
+        <button class="guide-bubble">
+          <span class="bubble-icon">◉</span>
+          <span class="bubble-title">Карта развития</span>
+        </button>
+        <div class="guide-content">
+          <div class="guide-panel-header">
+            <h2 id="gp-title">Выберите ноду</h2>
+            <span id="gp-status"></span>
+          </div>
+          <p id="gp-desc">Нажмите на ноду на карте, чтобы увидеть её описание.</p>
+          <div class="guide-panel-actions" id="guide-actions"></div>
+        </div>
+      </div>
+    `;
+    this.panel = container.querySelector('#guide-panel');
+    this.bubble = container.querySelector('.guide-bubble');
+    this.bubbleIcon = container.querySelector('.bubble-icon');
+    this.bubbleTitle = container.querySelector('.bubble-title');
+    this.content = container.querySelector('.guide-content');
 
     this.bubble.addEventListener('click', () => this.toggle());
-    console.log('GuideP_anel constructor', this.container, this.bubble, this.bubbleIcon, this.bubbleTitle, this.content);
+    this._renderDefaultButtons();
+  }
+
+  _setCollapsed(collapsed) {
+    this.isCollapsed = collapsed;
+    if (collapsed) {
+      this.panel?.classList.remove('expanded');
+      this.panel?.classList.add('collapsed');
+      if (this.content) this.content.style.display = 'none';
+    } else {
+      this.panel?.classList.add('expanded');
+      this.panel?.classList.remove('collapsed');
+      if (this.content) this.content.style.display = '';
+    }
   }
 
   toggle() {
     this.isCollapsed = !this.isCollapsed;
-    if (this.isCollapsed) {
-      this.container.classList.remove('expanded');
-      this.container.classList.add('collapsed');
-    } else {
-      this.container.classList.add('expanded');
-      this.container.classList.remove('collapsed');
-    }
+    this._setCollapsed(this.isCollapsed);
   }
 
   async show(node) {
@@ -46,11 +80,18 @@ export class GuidePanel {
     document.getElementById('gp-title').textContent = node.title || 'Без названия';
     document.getElementById('gp-desc').textContent = node.short_description || '';
     const statusEl = document.getElementById('gp-status');
-    statusEl.textContent = node.status === 'completed' ? '✓ Завершено' : '⚡ Доступно';
-    statusEl.className = `status-badge ${node.status}`;
+    const statusText = {
+      'completed': '✓ Завершено',
+      'current': '⚡ Текущая',
+      'available': '🔓 Доступно',
+      'locked': '🔒 Заблокировано',
+    }[node.status] || '';
+
+    statusEl.textContent = statusText;
+    statusEl.className = `status-badge status-${node.status}`;
 
     try {
-      const favs = await api.get('/wiki/favorites/');
+      const favs = await api.getFavorites();
       this.isFavorite = favs.some(f => f.id === node.id);
     } catch { this.isFavorite = false; }
 
@@ -60,27 +101,33 @@ export class GuidePanel {
   }
 
   _renderNodeButtons(node) {
+    const canComplete = node.status === 'available' || node.status === 'current';
+    const isLocked = node.status === 'locked';
     const actionsEl = document.getElementById('guide-actions');
     actionsEl.innerHTML = `
-      <button id="gp-favorite" class="secondary-btn">${this.isFavorite ? '⭐ В избранном' : '⭐ В избранное'}</button>
-      <button id="gp-complete" class="primary-btn">${node.status === 'completed' ? '✓ Завершено' : '✅ Завершить'}</button>
-      <button id="gp-full-guide" class="secondary-btn">📖 Полный гайд</button>
-      ${this.isAdmin ? '<hr class="action-divider">' : ''}
-      ${this.isAdmin ? '<button id="gp-edit" class="secondary-btn">✏️ Редактировать</button>' : ''}
-      ${this.isAdmin ? '<button id="gp-delete" class="secondary-btn danger">🗑️ Удалить</button>' : ''}
-      ${this.isAdmin ? '<button id="gp-create-child" class="secondary-btn">➕ Дочерняя</button>' : ''}
-      ${this.isAdmin ? `<button id="gp-toggle-publish" class="secondary-btn">${node.is_published ? '👁️ Скрыть' : '👁️ Опубликовать'}</button>` : ''}
+      <button id="gp-favorite" class="secondary-btn" ${isLocked ? 'disabled' : ''}>
+        ${this.isFavorite ? '⭐ В избранном' : '⭐ В избранное'}
+      </button>
+      <button id="gp-complete" class="primary-btn" ${canComplete ? '' : 'disabled'}>
+        ${node.status === 'completed' ? '✓ Завершено' : '✅ Завершить'}
+      </button>
+      <button id="gp-full-guide" class="secondary-btn" ${isLocked ? 'disabled' : ''}>📖 Полный гайд</button>
+      ${this.canEditNode || this.canPublishNode ? '<hr class="action-divider">' : ''}
+      ${this.canEditNode ? '<button id="gp-edit" class="secondary-btn">✏️ Редактировать</button>' : ''}
+      ${this.canEditNode ? '<button id="gp-delete" class="secondary-btn danger">🗑️ Удалить</button>' : ''}
+      ${this.canEditNode ? '<button id="gp-create-child" class="secondary-btn">➕ Дочерняя</button>' : ''}
+      ${this.canPublishNode ? `<button id="gp-toggle-publish" class="secondary-btn">${node.is_published ? '👁️ Скрыть' : '👁️ Опубликовать'}</button>` : ''}
     `;
 
     document.getElementById('gp-favorite')?.addEventListener('click', () => this._toggleFavorite());
     document.getElementById('gp-complete')?.addEventListener('click', () => this._completeNode(node));
     document.getElementById('gp-full-guide')?.addEventListener('click', () => {
-      console.log('Opening full guide for node:', node);
       this.callbacks.onOpenFullGuide?.(node);
     });
     document.getElementById('gp-edit')?.addEventListener('click', () => this.callbacks.onEdit?.(node));
-    document.getElementById('gp-delete')?.addEventListener('click', () => {
-      if (confirm('Удалить ноду?')) {
+    document.getElementById('gp-delete')?.addEventListener('click', async () => {
+      const ok = await confirmAction('Удалить?');
+      if (ok) {
         this.callbacks.onDelete?.(this.currentNode.id);
       }
     });
@@ -110,10 +157,10 @@ export class GuidePanel {
     if (!this.currentNode || !this.currentNode.slug) return;
     try {
       if (this.isFavorite) {
-        await api.delete(`/wiki/favorites/${this.currentNode.slug}/`);
+        await api.removeFavorite(this.currentNode,slug);
         this.isFavorite = false;
       } else {
-        await api.post(`/wiki/favorites/${this.currentNode.slug}/`);
+        await api.addFavorite(this.currentNode.slug);
         this.isFavorite = true;
       }
       this._renderNodeButtons(this.currentNode);
@@ -124,14 +171,14 @@ export class GuidePanel {
   }
 
   async _completeNode(node) {
-    if (!node || !node.slug) return;
     try {
-      await api.post(`/wiki/progress/${node.slug}/complete/`);
-      node.status = 'completed';
-      this._renderNodeButtons(node);
-      showToast('Прогресс сохранён', 'success');
+        await api.completeNode(node.slug);
+        node.status = 'completed';
+        this._renderNodeButtons(node);
+        showToast('Прогресс сохранён', 'success');
+        this.callbacks.onProgressChanged?.();
     } catch (err) {
-      showToast(err.message, 'error');
+        showToast(err.message, 'error');
     }
   }
 
@@ -150,7 +197,7 @@ export class GuidePanel {
 
   _renderDefaultButtons() {
     const actionsEl = document.getElementById('guide-actions');
-    actionsEl.innerHTML = this.isAdmin
+    actionsEl.innerHTML = this.canEditNode
       ? '<button id="gp-create" class="primary-btn">➕ Добавить ноду</button>'
       : '';
     document.getElementById('gp-create')?.addEventListener('click', () => this.callbacks.onCreate?.());

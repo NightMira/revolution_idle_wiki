@@ -39,6 +39,8 @@
     margin:0;
     font-size:38px;
     font-weight:700;
+    display:flex;
+    gap:12px;
 }
 
 .group{

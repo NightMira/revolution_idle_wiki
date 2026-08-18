@@ -3,27 +3,20 @@
 /**
  * Конфигурация редактора для стены профиля (облегчённая).
  */
-
-import { getCsrfToken } from '../core/cookies.js';
+import { api } from '../core/api.js';
+import { showToast } from '../core/toast.js';
 
 function createImageUploadHandler() {
   return async (blobInfo) => {
     const formData = new FormData();
     formData.append('image', blobInfo.blob(), blobInfo.filename());
 
-    const headers = {};
-    const csrfToken = getCsrfToken();
-    if (csrfToken) headers['X-CSRFToken'] = csrfToken;
-
-    const response = await fetch('/api/v1/common/upload/image/', {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
+    const response = await api.createImage(formData);
 
     if (!response.ok) {
-      throw new Error(`Image upload failed: ${response.status}`);
+      showToast('Failed to upload image', 'error');
     }
+    else showToast('Image uploaded successfully', 'success');
 
     const json = await response.json();
     return json.location;
