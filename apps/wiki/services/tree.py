@@ -58,6 +58,8 @@ class TreeService:
                 "category": {
                     "id": node.category_id,
                     "name": node.category.name if node.category else None,
+                    "category_color": node.category.color if node.category else "#888888",
+                    "category_icon": node.category.icon if node.category else None
                 },
                 "orbit": {
                     "id": node.orbit_id,

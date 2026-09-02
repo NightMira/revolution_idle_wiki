@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Новости" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/news.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="news-page">
+  <div class="news-header">
+    <h1>{% trans "Новости" %}</h1>
+    {% if request.user.is_staff %}
+      <button id="create-news-btn" class="primary-btn">+ {% trans "Создать новость" %}</button>
+    {% endif %}
+  </div>
+  <div class="news-controls">
+    <div id="news-categories" class="news-categories"></div>
+    <input type="text" id="news-search" placeholder="{% trans 'Поиск...' %}">
+  </div>
+  <div id="news-list" class="news-list"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/news/news_page.js' %}"></script>
+{% endblock %}

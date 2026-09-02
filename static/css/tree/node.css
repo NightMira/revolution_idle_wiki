@@ -1,0 +1,405 @@
+/* Формы и статусы */
+.node-shape {
+    transition: all 0.3s ease;
+}
+
+.status-locked {
+    fill: #2a2a3a;
+    stroke: #555;
+    stroke-width: 1.5;
+}
+
+.status-available {
+    fill: #1a1a2e;
+    stroke: var(--cat-color, #888);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cat-color) 60%, transparent));
+}
+
+.status-current {
+    fill: #1a1a2e;
+    stroke: var(--cat-color, #888);
+    stroke-width: 3;
+    animation: borderGlow 2s ease-in-out infinite;
+}
+
+.status-completed {
+    fill: #1a1a2e;
+    stroke: var(--cat-color, #888);
+    stroke-width: 2;
+}
+
+/* Выбранная нода */
+.node.selected .node-shape {
+    fill: #ffffff;
+    stroke: var(--cat-color, #888);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 12px var(--cat-color));
+}
+
+.node.selected .node-icon {
+    color: var(--cat-color, #333);
+    animation: breathe 1.5s ease-in-out infinite;
+}
+
+/* Анимация для current */
+@keyframes borderGlow {
+    0%, 100% { stroke-opacity: 1; filter: drop-shadow(0 0 8px var(--cat-color)); }
+    50% { stroke-opacity: 0.6; filter: drop-shadow(0 0 20px var(--cat-color)); }
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Линии */
+.link {
+    stroke-width: 2;
+    transition: stroke 0.3s;
+}
+
+.link.locked {
+    stroke: #555;
+    opacity: 0.4;
+}
+
+/* =========================================================
+   NODE STATUS
+   ========================================================= */
+
+.node-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    border-radius: 50%;
+
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease,
+        filter 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+
+    cursor: pointer;
+}
+
+
+/* ---------------------------------------------------------
+   AVAILABLE
+   Нода доступна для прохождения
+   --------------------------------------------------------- */
+
+.node-icon.node-status-available {
+    opacity: 1;
+    filter: none;
+
+    border: 2px solid currentColor;
+
+    box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.12),
+        inset 0 0 12px rgba(255, 255, 255, 0.04);
+}
+
+
+/* ---------------------------------------------------------
+   COMPLETED
+   Нода уже пройдена пользователем
+   --------------------------------------------------------- */
+
+.node-icon.node-status-completed {
+    opacity: 1;
+    filter: none;
+
+    border: 2px solid currentColor;
+
+    box-shadow:
+        0 0 10px rgba(80, 220, 130, 0.35),
+        inset 0 0 14px rgba(80, 220, 130, 0.08);
+}
+
+
+/* ---------------------------------------------------------
+   LOCKED
+   Нода заблокирована
+   --------------------------------------------------------- */
+
+.node-icon.node-status-locked {
+    opacity: 0.45;
+    filter: grayscale(0.8);
+
+    border: 2px solid rgba(255, 255, 255, 0.18);
+
+    box-shadow: none;
+
+    cursor: not-allowed;
+}
+
+
+/* ---------------------------------------------------------
+   HIDDEN
+   Скрытая/недоступная нода
+   --------------------------------------------------------- */
+
+.node-icon.node-hidden {
+    opacity: 0.25;
+    filter: grayscale(1);
+
+    border: 2px dashed rgba(255, 255, 255, 0.12);
+
+    box-shadow: none;
+
+    cursor: default;
+}
+
+
+/* ---------------------------------------------------------
+   HOVER
+   --------------------------------------------------------- */
+
+.node-icon.hover {
+    transform: scale(1.08);
+}
+
+
+/* Доступная */
+
+.node-icon.node-status-available.hover {
+    box-shadow:
+        0 0 14px rgba(255, 255, 255, 0.28),
+        inset 0 0 16px rgba(255, 255, 255, 0.08);
+}
+
+
+/* Завершённая */
+
+.node-icon.node-status-completed.hover {
+    box-shadow:
+        0 0 18px rgba(80, 220, 130, 0.55),
+        inset 0 0 18px rgba(80, 220, 130, 0.12);
+}
+
+
+/* Заблокированная */
+
+.node-icon.node-status-locked.hover {
+    transform: none;
+    box-shadow: none;
+}
+
+
+/* ---------------------------------------------------------
+   PUBLISHED / UNPUBLISHED
+   --------------------------------------------------------- */
+
+/*
+ * is_published относится к самой ноде, поэтому здесь
+ * не смешиваем его со статусом прохождения.
+ */
+
+.node.node-unpublished .node-icon {
+    opacity: 0.35;
+    filter: grayscale(0.7);
+
+    border-style: dashed;
+}
+
+
+/* ---------------------------------------------------------
+   STATUS INDICATOR
+   Маленький индикатор в правом нижнем углу
+   --------------------------------------------------------- */
+
+.node-icon::after {
+    content: "";
+
+    position: absolute;
+
+    right: 5px;
+    bottom: 5px;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+
+    box-sizing: border-box;
+
+    border: 2px solid #161622;
+
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+}
+
+
+/* Available */
+
+.node-icon.node-status-available::after {
+    background: #f0c75e;
+
+    box-shadow:
+        0 0 6px rgba(240, 199, 94, 0.65);
+}
+
+
+/* Completed */
+
+.node-icon.node-status-completed::after {
+    background: #55d98a;
+
+    box-shadow:
+        0 0 7px rgba(85, 217, 138, 0.75);
+}
+
+
+/* Locked */
+
+.node-icon.node-status-locked::after {
+    background: #777;
+
+    box-shadow: none;
+}
+
+
+/* Hidden */
+
+.node-icon.node-hidden::after {
+    background: #444;
+
+    box-shadow: none;
+}
+
+
+/* ---------------------------------------------------------
+   OPTIONAL: LOCK ICON
+   --------------------------------------------------------- */
+
+.node-icon.node-status-locked::before {
+    content: "🔒";
+
+    position: absolute;
+
+    right: -2px;
+    bottom: -2px;
+
+    width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 11px;
+
+    background: #20202d;
+
+    border: 2px solid #11111a;
+    border-radius: 50%;
+
+    z-index: 5;
+}
+
+
+/* ---------------------------------------------------------
+   COMPLETED CHECK
+   --------------------------------------------------------- */
+
+.node-icon.node-status-completed::before {
+    content: "✓";
+
+    position: absolute;
+
+    right: -2px;
+    bottom: -2px;
+
+    width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #fff;
+
+    background: #42c878;
+
+    border: 2px solid #11111a;
+    border-radius: 50%;
+
+    z-index: 5;
+}
+
+
+/* ---------------------------------------------------------
+   SELECTED NODE
+   --------------------------------------------------------- */
+
+.node.selected .node-icon {
+    transform: scale(1.12);
+
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.12),
+        0 0 22px rgba(255, 255, 255, 0.3);
+}
+
+
+/* ---------------------------------------------------------
+   LOCKED + HOVER
+   Не позволяем locked нодам выглядеть активными
+   --------------------------------------------------------- */
+
+.node-icon.node-status-locked.hover::after,
+.node-icon.node-hidden.hover::after {
+    box-shadow: none;
+}
+
+
+/* ---------------------------------------------------------
+   ANIMATION COMPLETED
+   --------------------------------------------------------- */
+
+@keyframes node-completed-pulse {
+    0%,
+    100% {
+        box-shadow:
+            0 0 8px rgba(80, 220, 130, 0.25),
+            inset 0 0 12px rgba(80, 220, 130, 0.05);
+    }
+
+    50% {
+        box-shadow:
+            0 0 16px rgba(80, 220, 130, 0.45),
+            inset 0 0 16px rgba(80, 220, 130, 0.1);
+    }
+}
+
+.node-icon.node-status-completed {
+    animation: node-completed-pulse 3s ease-in-out infinite;
+}
+
+
+/* ---------------------------------------------------------
+   ACCESSIBILITY / REDUCED MOTION
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .node-icon {
+        transition: none;
+    }
+
+    .node-icon.node-status-completed {
+        animation: none;
+    }
+}

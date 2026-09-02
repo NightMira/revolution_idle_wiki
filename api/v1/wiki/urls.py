@@ -13,7 +13,7 @@ urlpatterns = [
     path("tree/", TreeAPIView.as_view(), name="api-tree"),
 
     path("nodes/", NodeListView.as_view(), name="api-node-list"),
-    path("nodes/<slug:slug>/", NodeDetailView.as_view(), name="api-node-detail"),
+    path("nodes/<int:pk>/", NodeDetailView.as_view(), name="api-node-detail"),
     path("nodes/create/", NodeCreateView.as_view(), name="api-node-create"),
 	
     path("orbits/", OrbitListCreateView.as_view(), name="api-orbit-list-create"),
@@ -23,10 +23,10 @@ urlpatterns = [
     path("categories/<int:pk>/", CategoryDetailView.as_view(), name="api-category-detail"),
 
     # progress
-    path("progress/<slug:slug>/complete/", CompleteNodeAPIView.as_view(), name="api-progress-complete"),
+    path("progress/<int:pk>/complete/", CompleteNodeAPIView.as_view(), name="api-progress-complete"),
 
     # favorites
-    path("favorites/<slug:slug>/", FavoriteAPIView.as_view(), name="api-favorite-toggle"),
+    path("favorites/<int:pk>/", FavoriteAPIView.as_view(), name="api-favorite-toggle"),
     path("favorites/", FavoriteAPIView.as_view(), name="api-favorite-list"),
 
     # achievements

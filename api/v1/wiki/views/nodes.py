@@ -13,21 +13,21 @@ class NodeListView(APIView):
         return Response(serializer.data)
 
 class NodeDetailView(APIView):
-    def get(self, request, slug):
-        node = get_object_or_404(GuideNode, slug=slug)
+    def get(self, request, pk):
+        node = get_object_or_404(GuideNode, pk=pk)
         serializer = NodeSerializer(node)
         return Response(serializer.data)
 
-    def patch(self, request, slug):
-        node = get_object_or_404(GuideNode, slug=slug)
+    def patch(self, request, pk):
+        node = get_object_or_404(GuideNode, pk=pk)
         serializer = NodeSerializer(node, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    def delete(self, request, slug):
-        node = get_object_or_404(GuideNode, slug=slug)
+    def delete(self, request, pk):
+        node = get_object_or_404(GuideNode, pk=pk)
         try:
             NodeService.delete_node(node)
         except ValueError as e:

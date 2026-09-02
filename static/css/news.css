@@ -1,0 +1,17 @@
+.news-page { max-width: 900px; margin: 0 auto; padding: 2rem; }
+.news-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.news-controls { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.news-categories { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.category-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #ccc; padding: 0.4rem 1rem; border-radius: 999px; cursor: pointer; }
+.category-btn.active { background: rgba(138,43,226,0.3); border-color: #8a2be2; color: #fff; }
+#news-search { padding: 0.5rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; }
+.news-list { display: flex; flex-direction: column; gap: 1rem; }
+.news-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.25rem; }
+.news-card-header { display: flex; justify-content: space-between; }
+.news-date { color: #888; }
+.news-excerpt { color: #aaa; margin: 0.5rem 0; }
+.news-meta { display: flex; justify-content: space-between; color: #777; font-size: 0.9rem; }
+.news-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.news-modal, .news-editor-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 700; }
+.news-modal-content, .news-editor-window { background: rgba(24,24,34,0.95); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 2rem; width: 90%; max-width: 700px; max-height: 80vh; overflow-y: auto; position: relative; }
+.close-modal { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: #aaa; font-size: 1.5rem; cursor: pointer; }

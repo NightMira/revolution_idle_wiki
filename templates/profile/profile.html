@@ -1,86 +1,553 @@
-{% extends "profile/base.html" %}
+{% extends "base.html" %}
+{% load static %}
 {% load static i18n %}
 
-{% block profile_content %}
-<section class="profile-main" id="profile-root"
-         data-username="{{ profile_user.username }}"
-         data-current-user="{{ request.user.username|default:'' }}"
-         data-is-owner="{% if is_own_profile %}true{% else %}false{% endif %}"
-         data-is-moderator="{% if request.user.is_moder %}true{% else %}false{% endif %}">
 
-  <!-- HEADER -->
-  <section class="profile-card">
-    <div class="avatar-block">
-      {% if profile_user.avatar %}
-        <img src="{{ profile_user.avatar.url }}" class="avatar" alt="">
-      {% else %}
-        <img src="https://ui-avatars.com/api/?name={{ profile_user.username }}&background=8a2be2&color=fff" class="avatar" alt="">
-      {% endif %}
-    </div>
+{% block title %}
+    {{ profile_user.username }} — Профиль
+{% endblock %}
 
-    <div class="profile-info">
-      <h1 class="username {% if user_group_style.gradient %}username-gradient{% endif %}"
-          style="{% if user_group_style.gradient %}background-image: {{ user_group_style.gradient }}; animation: {{ user_group_style.animation }};{% else %}color: {{ user_group_style.color }};{% endif %}">
-          @{{ profile_user.username }}
-          {% if user_group_style.icon_svg %}
-            <div class="icon-link">
-              <svg width="124" height="124" viewBox="0 0 124 124" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {{ user_group_style.icon_svg|safe }}</svg>
-            </div>
-          {% endif %}
-      </h1>
-      <span class="group">{{ user_group|default:_("Участник") }}</span>
-      <div class="level">{% trans "Уровень" %} {{ user_level|default:1 }}</div>
+{% block content %}
 
-      <!-- Прогресс -->
-      <div class="progress-section">
-        <h2>Прогресс</h2>
-        <div class="progress-bar-container">
-          <div class="progress-bar">
-            <div class="progress-fill" data-progress="{{ progress_percent|stringformat:'.1f' }}"></div>
-          </div>
+<div
+    class="profile-page"
+    data-username="{{ profile_user.username }}"
+    data-user-id="{{ profile_user.id }}"
+>
+
+    <section
+        class="profile-hero"
+        style="
+            --group-color: {{ user_group_color }};
+            {% if user_group_style.gradient %}
+            --group-gradient: {{ user_group_style.gradient }};
+            {% endif %}
+        "
+    >
+
+        <div class="profile-hero-bg"></div>
+
+        <div class="profile-avatar-wrap">
+
+            {% if profile_user.avatar %}
+
+                <img
+                    class="profile-avatar"
+                    src="{{ profile_user.avatar.url }}"
+                    alt="{{ profile_user.username }}"
+                >
+
+            {% else %}
+
+                <div class="profile-avatar profile-avatar-empty">
+                    {{ profile_user.username|first|upper }}
+                </div>
+
+            {% endif %}
+
+            <span
+                class="
+                    profile-online-dot
+                    status-{{ online_status }}
+                "
+                title="{{ online_status }}"
+            ></span>
+
         </div>
-        <p>{{ completed_nodes }} / {{ total_nodes }} нод завершено</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- СТАТИСТИКА -->
-  <section class="profile-stats">
-    <div class="stat-card"><div class="number">{{ completed_nodes }}</div><div class="label">{% trans "Завершено нод" %}</div></div>
-    <div class="stat-card"><div class="number">{{ current_stage|default:1 }}</div><div class="label">{% trans "Этап" %}</div></div>
-    <div class="stat-card"><div class="number">{{ favorites_count }}</div><div class="label">{% trans "Избранное" %}</div></div>
-  </section>
+        <div class="profile-identity">
 
-  <!-- ИГРОВАЯ СТАТИСТИКА -->
-  <section class="profile-block">
-    <h2>{% trans "Игровая статистика" %}</h2>
-    <div class="game-stats">
-      <div class="game-card"><div class="value">--</div><span>{% trans "Время игры" %}</span></div>
-      <div class="game-card"><div class="value">--</div><span>{% trans "Prestige" %}</span></div>
-      <div class="game-card"><div class="value">--</div><span>{% trans "Ascension" %}</span></div>
-      <div class="game-card"><div class="value">--</div><span>{% trans "Infinity" %}</span></div>
-    </div>
-  </section>
+            <div class="profile-username-row">
 
-  <!-- СТЕНА -->
-  <section id="profile-wall" class="profile-block">
-    <h2>Стена</h2>
-    {% if is_own_profile %}
-      <button id="create-post-btn" class="primary-btn">Создать пост</button>
-    {% endif %}
-    <div id="post-editor" class="hidden">
-      <textarea class="profile-editor"></textarea>
-      <div class="editor-actions">
-        <button class="primary-btn publish-post">Опубликовать</button>
-        <button class="secondary-btn cancel-post">Отмена</button>
-      </div>
+                <h1 class="profile-username {% if user_group_style.gradient %}has-gradient{% else %}solid-color{% endif %}"
+                    style="
+                        {% if user_group_style.gradient %}
+                            --group-gradient: {{ user_group_style.gradient }};
+                            --group-animation: {{ user_group_style.animation }};
+                        {% else %}
+                            --group-color: {{ user_group_color }};
+                        {% endif %}
+                    ">
+                    {{ profile_user.username }}
+                </h1>
+
+                <div
+                    class="profile-group"
+                    style="
+                        --group-color: {{ user_group_color }};  
+                    "
+                >
+                    {% if user_group_icon_svg %}
+                        <span
+                            class="profile-group-icon"
+                            style="--group-color: {{ user_group_color }}"
+                        >
+                            {{ user_group_icon_svg|safe }}
+                        </span>
+                    {% endif %}
+                    {{ user_group }}
+                </div>
+
+            </div>
+
+            <div class="profile-status">
+                <span
+                    class="
+                        status-indicator
+                        status-{{ online_status }}
+                    "
+                ></span>
+
+                {% if online_status == "online" %}
+                    В сети
+                {% elif online_status == "recent" %}
+                    Был недавно
+                {% else %}
+                    Не в сети
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% if can_edit_profile %}
+
+            <a
+                class="profile-edit-button"
+                href="{% url 'user_settings' username=profile_user.username %}"
+            >
+                <span>⚙</span>
+                Настройки
+            </a>
+
+        {% endif %}
+
+    </section>
+
+
+    <nav class="profile-navigation">
+
+        <a
+            href="{% url 'user_profile' username=profile_user.username %}"
+            class="
+                profile-nav-item
+                {% if active_page == 'profile' %}active{% endif %}
+            "
+        >
+            Профиль
+        </a>
+
+        <a
+            href="{% url 'user_achievements' username=profile_user.username %}"
+            class="
+                profile-nav-item
+                {% if active_page == 'achievements' %}active{% endif %}
+            "
+        >
+            Достижения
+        </a>
+
+        {% if is_own_profile %}
+
+            <a
+                href="{% url 'user_tickets' username=profile_user.username %}"
+                class="
+                    profile-nav-item
+                    {% if active_page == 'tickets' %}active{% endif %}
+                "
+            >
+                Тикеты
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+
+    <div class="profile-grid">
+
+        <main class="profile-main">
+            <section class="steam-profile-card" id="steam-profile">
+
+                <div class="steam-profile-header">
+
+                    <div class="steam-profile-identity">
+
+                        <img
+                            class="steam-avatar"
+                            id="steam-avatar"
+                            src=""
+                            alt=""
+                        >
+
+                        <div class="steam-profile-name">
+                            <div
+                                class="steam-name"
+                                id="steam-name"
+                            ></div>
+
+                            <a
+                                id="steam-profile-link"
+                                class="steam-profile-link"
+                                href="#"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Steam
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="steam-refresh-button"
+                        id="steam-refresh"
+                    >
+                        ↻ Обновить
+                    </button>
+
+                </div>
+
+                <div class="steam-achievements">
+
+                    <div class="steam-achievements-header">
+                        <div>
+                            <h3>Достижения</h3>
+                            <span id="steam-achievement-count"></span>
+                        </div>
+                    </div>
+
+                    <div
+                        class="steam-achievement-list"
+                        id="steam-achievement-list"
+                    ></div>
+
+                </div>
+
+            </section>
+            <section class="profile-card profile-progress-card">
+
+                <div class="profile-card-header">
+                    <div id="mini-tree-container" class="mini-tree"></div>
+                    <div class="profile-progress">
+                      <svg class="progress-ring" viewBox="0 0 120 120">
+                          <circle
+                              class="progress-ring__background"
+                              cx="60"
+                              cy="60"
+                              r="50"
+                          />
+
+                          <circle
+                              class="progress-ring__value"
+                              cx="60"
+                              cy="60"
+                              r="50"
+                              data-progress="{{ progress_percent|stringformat:'.1f' }}"
+                          />
+                      </svg>
+
+                      <div class="progress-ring__content">
+                        <span class="progress-ring__percent">
+                            {{ progress_percent|floatformat:0 }}%
+                        </span>
+
+                        <span class="progress-ring__label">
+                            ПРОГРЕСС
+                        </span>
+
+                        <span class="progress-ring__count">
+                            {{ completed_nodes }} / {{ total_nodes }}
+                        </span>
+                    </div>
+                  </div>
+
+                <div class="profile-progress-info">
+
+                    <span>
+                        {{ completed_nodes }}
+                        из
+                        {{ total_nodes }}
+                        нод
+                    </span>
+
+                    <span>
+                        Стадия:
+                        <strong>
+                            {{ current_stage }}
+                        </strong>
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <section class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div>
+                        <span class="profile-card-kicker">
+                            ДОСТИЖЕНИЯ
+                        </span>
+
+                        <h2>
+                            Последние достижения
+                        </h2>
+                    </div>
+
+                    <a
+                        href="{% url 'user_achievements' username=profile_user.username %}"
+                        class="profile-card-link"
+                    >
+                        Все
+                    </a>
+
+                </div>
+
+
+                <div class="achievement-preview-grid">
+
+                    {% for achievement in game_achievements|slice:":6" %}
+
+                        <div
+                            class="
+                                achievement-preview
+                                {% if not achievement.unlocked %}
+                                locked
+                                {% endif %}
+                            "
+                            title="{{ achievement.title }}"
+                        >
+
+                            <div class="achievement-icon">
+
+                                {% if achievement.icon %}
+                                    {{ achievement.icon|safe }}
+                                {% else %}
+                                    🏆
+                                {% endif %}
+
+                            </div>
+
+                            <div class="achievement-name">
+                                {{ achievement.title }}
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="profile-empty">
+                            Достижений пока нет.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <section class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div>
+                        <span class="profile-card-kicker">
+                            ИНФОРМАЦИЯ
+                        </span>
+
+                        <h2>
+                            О пользователе
+                        </h2>
+                    </div>
+
+                </div>
+
+                <div class="profile-info-list">
+
+                    <div class="profile-info-row">
+                        <span>Уровень</span>
+                        <strong>
+                            {{ user_level }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Очки</span>
+                        <strong>
+                            {{ user_points }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Избранное</span>
+                        <strong>
+                            {{ favorites_count }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Достижения</span>
+                        <strong>
+                            {{ unlocked_count }}
+                            /
+                            {{ total_achievements }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Дата регистрации</span>
+                        <strong>
+                            {{ profile_user.date_joined|date:"d.m.Y" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <aside class="profile-sidebar">
+
+            <section class="profile-card profile-level-card">
+              <div class="profile-progress">
+                      <svg class="progress-ring" viewBox="0 0 120 120">
+                          <circle
+                              class="progress-ring__background"
+                              cx="60"
+                              cy="60"
+                              r="50"
+                          />
+
+                          <circle
+                              class="progress-ring__value"
+                              cx="60"
+                              cy="60"
+                              r="50"
+                              data-progress="{{ level_progress.progress_percent|stringformat:'.1f' }}"
+                          />
+                      </svg>
+
+                      <div class="progress-ring__content">
+                        <span class="progress-ring__percent">
+                            {{ user_level }}%
+                        </span>
+
+                        <span class="progress-ring__label">
+                            LVL
+                        </span>
+
+                        <span class="progress-ring__count">
+                            {{ level_progress.progress_points }} / {{ level_progress.required_points }}
+                        </span>
+                    </div>
+                  </div>
+
+                <div class="profile-level-info">
+
+                    <span class="profile-card-kicker">
+                        УРОВЕНЬ
+                    </span>
+
+                    <h3>
+                        {{ user_points }} очков
+                    </h3>
+
+                    <p>
+                        Продолжайте выполнять достижения,
+                        чтобы повысить уровень.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <section class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div>
+                        <span class="profile-card-kicker">
+                            СТАТИСТИКА
+                        </span>
+
+                        <h2>
+                            Активность
+                        </h2>
+                    </div>
+
+                </div>
+
+                <div class="profile-stat-grid">
+
+                    <div class="profile-stat">
+                        <strong>
+                            {{ completed_nodes }}
+                        </strong>
+                        <span>
+                            Завершено
+                        </span>
+                    </div>
+
+                    <div class="profile-stat">
+                        <strong>
+                            {{ favorites_count }}
+                        </strong>
+                        <span>
+                            Избранное
+                        </span>
+                    </div>
+
+                    <div class="profile-stat">
+                        <strong>
+                            {{ unlocked_count }}
+                        </strong>
+                        <span>
+                            Достижения
+                        </span>
+                    </div>
+
+                    <div class="profile-stat">
+                        <strong>
+                            {{ user_level }}
+                        </strong>
+                        <span>
+                            Уровень
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </aside>
+
     </div>
-    <div id="posts-list"></div>
-  </section>
-</section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{% static 'css/profile/profile.css' %}"
+>
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'js/profile/profile_app.js' %}"></script>
+<script
+    type="module"
+    src="{% static 'js/profile/profile.js' %}"
+></script>
+<script
+    type="module"
+    src="{% static 'js/profile/mini_tree.js' %}"
+></script>
 {% endblock %}

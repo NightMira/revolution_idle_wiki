@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Пользователи
+{% endblock %}
+
+{% block content %}
+
+<div class="users-page">
+
+    <header class="users-header">
+
+        <div>
+
+            <span class="profile-card-kicker">
+                СООБЩЕСТВО
+            </span>
+
+            <h1>
+                Пользователи
+            </h1>
+
+        </div>
+
+        <div class="users-search">
+
+            <input
+                id="users-search"
+                type="search"
+                placeholder="Поиск пользователя..."
+                autocomplete="off"
+            >
+
+        </div>
+
+    </header>
+
+
+    <section
+        id="users-list"
+        class="users-grid"
+    >
+
+        <div class="users-loading">
+            Загрузка...
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{% static 'css/profile/profile.css' %}"
+>
+{% endblock %}
+
+{% block extra_js %}
+<script
+    type="module"
+    src="{% static 'js/profile/users.js' %}"
+></script>
+{% endblock %}

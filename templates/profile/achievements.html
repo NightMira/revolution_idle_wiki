@@ -1,59 +1,93 @@
-{% extends "profile/base.html" %}
-{% load static i18n %}
+{% extends "base.html" %}
+{% load static %}
 
-{% block profile_content %}
-<section class="profile-main">
-  <div class="page-header">
-    <h1>{% trans "Достижения" %}</h1>
-    <p>{{ unlocked_count }} / {{ total_achievements }} {% trans "получено" %}</p>
-  </div>
+{% block title %}
+    Достижения — {{ profile_user.username }}
+{% endblock %}
 
-  <section class="profile-block achievements-section">
-    <div class="achievement-category">
-      <button class="achievement-category-header">
-        <span>{% trans "Игровые достижения" %}</span>
-        <span class="arrow">▼</span>
-      </button>
-      <div class="achievement-category-body">
-        {% for achievement in game_achievements %}
-          {% include "includes/achievement_card.html" %}
-        {% empty %}
-          <p>{% trans "Нет достижений." %}</p>
-        {% endfor %}
-      </div>
+{% block content %}
+
+<main
+    class="achievements-page"
+    data-achievements-page
+    data-username="{{ profile_user.username }}"
+>
+
+    <header class="achievements-header">
+
+        <div>
+            <h1>Достижения</h1>
+
+            <p>
+                Достижения пользователя
+                <strong>
+                    {{ profile_user.username }}
+                </strong>
+            </p>
+        </div>
+
+        <div class="achievements-total">
+            <strong data-achievements-unlocked>
+                {{ unlocked_count }}
+            </strong>
+
+            <span>/</span>
+
+            <span>
+                {{ total_achievements }}
+            </span>
+        </div>
+
+    </header>
+
+    <div
+        class="achievements-filters"
+        data-achievements-filters
+    >
+        <button
+            type="button"
+            class="achievement-filter achievement-filter--active"
+            data-filter="all"
+        >
+            Все
+        </button>
+
+        <button
+            type="button"
+            class="achievement-filter"
+            data-filter="unlocked"
+        >
+            Полученные
+        </button>
+
+        <button
+            type="button"
+            class="achievement-filter"
+            data-filter="locked"
+        >
+            Не полученные
+        </button>
     </div>
 
-    <div class="achievement-category">
-      <button class="achievement-category-header">
-        <span>{% trans "Секретные достижения" %}</span>
-        <span class="arrow">▼</span>
-      </button>
-      <div class="achievement-category-body">
-        {% for achievement in secret_achievements %}
-          {% include "includes/achievement_card.html" %}
-        {% empty %}
-          <p>{% trans "Нет достижений." %}</p>
-        {% endfor %}
-      </div>
-    </div>
+    <section
+        class="achievements-grid"
+        data-achievements-list
+    ></section>
 
-    <div class="achievement-category">
-      <button class="achievement-category-header">
-        <span>{% trans "Достижения сайта" %}</span>
-        <span class="arrow">▼</span>
-      </button>
-      <div class="achievement-category-body">
-        {% for achievement in site_achievements %}
-          {% include "includes/achievement_card.html" %}
-        {% empty %}
-          <p>{% trans "Нет достижений." %}</p>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-</section>
+</main>
+
+{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{% static 'css/profile/achievements.css' %}"
+>
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'js/profile/achievements.js' %}"></script>
+<script
+    type="module"
+    src="{% static 'js/profile/achievements.js' %}"
+></script>
 {% endblock %}

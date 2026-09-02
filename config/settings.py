@@ -29,7 +29,9 @@ DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 
-
+# Steam Integration
+STEAM_API_KEY = os.environ.get('STEAM_API_KEY', '')
+STEAM_APP_ID = os.environ.get('STEAM_APP_ID', '')   # AppID вашей игры
 # Application definition
 
 AUTH_USER_MODEL = 'core.CustomUser'
@@ -48,8 +50,9 @@ INSTALLED_APPS = [
     'apps.core',
     'apps.common',
     'apps.wiki',
+    'apps.shop',
     'apps.social',
-    # 'apps.news',
+    'apps.news',
     'api',
 ]
 
@@ -62,6 +65,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.core.middleware.OnlineActivityMiddleware',
+    # 'apps.core.middleware.SteamSyncMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -87,24 +92,31 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if DEBUG:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv(
+            "POSTGRES_DB",
+            "revolution_idle_wiki",
+        ),
+        "USER": os.getenv(
+            "POSTGRES_USER",
+            "revolution_idle_wiki",
+        ),
+        "PASSWORD": os.getenv(
+            "POSTGRES_PASSWORD",
+            "",
+        ),
+        "HOST": os.getenv(
+            "POSTGRES_HOST",
+            "127.0.0.1",
+        ),
+        "PORT": os.getenv(
+            "POSTGRES_PORT",
+            "5432",
+        ),
     }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.getenv('DB_NAME', 'revolution_idle_wiki'),
-            'USER': os.getenv('DB_USER', 'postgres'),
-            'PASSWORD': os.getenv('DB_PASSWORD', ''),
-            'HOST': os.getenv('DB_HOST', 'localhost'),
-            'PORT': os.getenv('DB_PORT', '5432'),
-        }
-    }
+}
 
 
 # Password validation

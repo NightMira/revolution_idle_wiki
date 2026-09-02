@@ -104,9 +104,17 @@ class ApiClient {
 
   // ---------- Core: пользователи ----------
   getCurrentUser()      { return this.get('/core/auth/me/'); }
-  updateCurrentUser(data) { return this.patch('/core/users/me/', data); }
+  updateProfile(data) { return this.patch('/core/me/', data); }
+  uploadAvatar(formData) { return this.upload('/core/me/', formData, 'PATCH'); }
   getUser(username)     { return this.get(`/core/users/${username}/`); }
+  getUsers(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.get(`/core/users/${query ? `?${query}` : ''}`);
+  }
   getUserGroups()       { return this.get('/core/me/groups/'); } // доступные группы
+
+  getOnlineUsers() { return this.get('/core/online/users/'); }
+  getOnlineCount() { return this.get('/core/online/count/'); }
 
   // ---------- Core: группы ----------
   getGroups()     { return this.get('/core/groups/'); }
@@ -143,6 +151,42 @@ class ApiClient {
   createPost(data) { return this.post('/social/profile/posts/', data); }
   updatePost(id, data) { return this.put(`/social/profile/posts/${id}/`, data); }
   deletePost(id) { return this.delete(`/social/profile/posts/${id}/`); }
+
+  // ---------- Shop: товары ----------
+  getProducts(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.get(`/shop/products/${query ? `?${query}` : ''}`);
+  }
+  createProduct(data) { return this.post('/shop/products/', data); }
+  updateProduct(id, data) { return this.patch(`/shop/products/${id}/`, data); }
+  deleteProduct(id) { return this.delete(`/shop/products/${id}/`); }
+
+  // ---------- Shop: категории ----------
+  getShopCategories() { return this.get('/shop/categories/'); }
+  createShopCategory(data) { return this.post('/shop/categories/', data); }
+  updateShopCategory(id, data) { return this.patch(`/shop/categories/${id}/`, data); }
+  deleteShopCategory(id) { return this.delete(`/shop/categories/${id}/`); }
+
+  // ---------- Shop: покупки ----------
+  purchaseProduct(productId) { return this.post(`/shop/purchase/${productId}/`); }
+  getPurchases() { return this.get('/shop/purchases/'); }
+  getPurchase(id) { return this.get(`/shop/purchases/${id}/`); }
+  refundPurchase(id) { return this.post(`/shop/purchases/${id}/refund/`); }
+
+  // ---------- News ----------
+  getNewsCategories() { return this.get('/news/categories/'); }
+  createNewsCategory(data) { return this.post('/news/categories/', data); }
+  updateNewsCategory(id, data) { return this.patch(`/news/categories/${id}/`, data); }
+  deleteNewsCategory(id) { return this.delete(`/news/categories/${id}/`); }
+
+  getNewsPosts(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.get(`/news/posts/${query ? `?${query}` : ''}`);
+  }
+  createNewsPost(data) { return this.post('/news/posts/', data); }
+  updateNewsPost(id, data) { return this.patch(`/news/posts/${id}/`, data); }
+  deleteNewsPost(id) { return this.delete(`/news/posts/${id}/`); }
+  getNewsPost(id) { return this.get(`/news/posts/${id}/`); }
 
   // ---------- Debug: маршруты API ----------
   getApiRoutes() { return this.get('/debug/routes/'); }

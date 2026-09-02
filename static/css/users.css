@@ -1,0 +1,151 @@
+.users-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.users-header h1 {
+  margin: 0;
+  color: #fff;
+}
+
+.users-controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.users-controls input,
+.users-controls select {
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.users-controls input::placeholder {
+  color: #888;
+}
+
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+  text-decoration: none;
+  color: #ddd;
+  transition: background 0.2s;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.user-row:hover {
+  background: rgba(138,43,226,0.08);
+  border-color: rgba(138,43,226,0.3);
+}
+
+.user-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-nick {
+  font-weight: 600;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.user-group-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.user-group-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.user-level {
+  font-size: 0.85rem;
+  color: #aaa;
+  margin-top: 0.2rem;
+}
+
+.user-progress {
+  width: 200px;
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: #8a2be2;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 0.3rem;
+  display: block;
+}
+
+.user-last-seen {
+  font-size: 0.85rem;
+  color: #888;
+  white-space: nowrap;
+}
+
+.no-users,
+.error {
+  text-align: center;
+  color: #aaa;
+  padding: 2rem;
+}
+
+.username-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.online-badge { font-size: 0.8rem; }
+.online-badge.online { color: #35d07f; }
+.online-badge.recent { color: #f5b642; }
+.online-badge.offline { color: #888; }

@@ -14,7 +14,7 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ("Дополнительно", {
             "fields": (
-                "avatar", "group", "steam_id", "discord_id", "google_id", "apple_id",
+                "avatar", "group", "steam_id", "steam_username", "steam_avatar", "steam_profile_url", "last_steam_sync", "discord_id", "google_id", "apple_id",
                 "is_banned", "created_at", "updated_at",
             )
         }),

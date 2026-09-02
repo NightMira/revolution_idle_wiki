@@ -6,6 +6,8 @@ from apps.core.services.profile import ProfileService
 from apps.core.models import CustomUser
 
 def home(request):
+	context = ProfileService.get_profile(request.user, request.user)
 	data = TreeService.get_tree(user=request.user)
+	data.update(context)
 	return render(request, "wiki/home.html", data)
 

@@ -1,5 +1,6 @@
 from django.urls import path
-from .views.users import UserProfileView, CurrentUserView
+from api.v1.core.views.online import OnlineCountView, OnlineUsersView
+from .views.users import UserListView, UserProfileView, CurrentUserView, MeView
 from .views.groups import UserGroupListCreateView, UserGroupDetailView, UserGroupsView
 from .views.inventory import UserInventoryView, UserInventoryDetailView, MyInventoryView
 from .views.permissions import PermissionsListView, MyPermissionsView, CheckPermissionsView
@@ -7,6 +8,8 @@ from .views.permissions import PermissionsListView, MyPermissionsView, CheckPerm
 urlpatterns = [
     path("users/<str:username>/", UserProfileView.as_view(), name="api-user-profile"),
     path("auth/me/", CurrentUserView.as_view(), name="api-current-user"),
+    path("users/", UserListView.as_view(), name="api-user-list"),
+	path("me/", MeView.as_view(), name="api-me"),
 	
     path("users/<str:username>/inventory/", UserInventoryView.as_view(), name="api-user-inventory"),
     path("users/<str:username>/inventory/<str:item_type>/<int:item_id>/", UserInventoryDetailView.as_view(), name="api-user-inventory-detail"),
@@ -21,4 +24,7 @@ urlpatterns = [
     path("permissions/", PermissionsListView.as_view(), name="api-permissions-list"),
     path("me/permissions/", MyPermissionsView.as_view(), name="api-my-permissions"),
 	path("me/check-permissions/", CheckPermissionsView.as_view(), name="api-check-permissions"),
+
+    path("online/users/", OnlineUsersView.as_view(), name="api-online-users"),
+    path("online/count/", OnlineCountView.as_view(), name="api-online-count"),
 ]

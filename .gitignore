@@ -63,3 +63,5 @@ npm-debug.log*
 *.mo
 staged.diff
 changes.txt
+db.sqlite3.backup
+sqlite_data.json

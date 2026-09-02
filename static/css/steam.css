@@ -1,0 +1,64 @@
+/* static/css/auth/steam.css */
+
+.steam-login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 46px;
+
+    border: 1px solid rgba(102, 192, 244, 0.35);
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(27, 40, 56, 0.95),
+            rgba(23, 37, 52, 0.95)
+        );
+
+    color: #ffffff;
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.steam-login-button:hover {
+    border-color: rgba(102, 192, 244, .8);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(42, 62, 83, 1),
+            rgba(27, 50, 70, 1)
+        );
+
+    box-shadow:
+        0 0 24px rgba(102, 192, 244, .15);
+
+    transform: translateY(-1px);
+}
+
+.steam-login-icon {
+    width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.steam-login-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}

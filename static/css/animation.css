@@ -1,17 +1,42 @@
-@keyframes rainbow {
-    /* from {
-        background-position: 0 0;
-    }
+@keyframes rotateLight {
     to {
-        background-position: 200% 0;
-    } */
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes profile-gradient-shift {
     0% {background-position: 0% 50%;}
     50% {background-position: 100% 50%;}
     100% {background-position: 0% 50%;}
 }
 
-@keyframes rotateLight {
-    to {
-        transform: rotate(360deg);
-    }
+@keyframes gradient-slide {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+@keyframes gradient-flow {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@property --gradient-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rotate-gradient {
+  0% { --gradient-angle: 0deg; }
+  100% { --gradient-angle: 360deg; }
+}
+
+@keyframes breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+@keyframes glow-pulses {
+  0%, 100% { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--group-color) 50%, #000 50%)); }
+  50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--group-color) 50%, #fff 50%)); }
 }

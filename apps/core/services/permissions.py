@@ -1,7 +1,6 @@
 from apps.core.models import UserGroup, InventoryItem
 
 class PermissionsService:
-    # Словарь доступных прав
     PERMISSION_CHOICES = {
         'wiki.manage_nodes': 'Управление нодами',
         'wiki.publish_nodes': 'Публикация нод',
@@ -17,6 +16,8 @@ class PermissionsService:
     @staticmethod
     def get_all_user_groups(user):
         """Все группы пользователя (отображаемая + инвентарные)."""
+        if not user.is_authenticated:
+            return UserGroup.objects.none()
         group_ids = set()
         if user.group_id:
             group_ids.add(user.group_id)
@@ -28,26 +29,23 @@ class PermissionsService:
     @staticmethod
     def get_all_permissions(user):
         """Собрать все права из всех групп пользователя."""
+        if not user.is_authenticated:
+            return set()
         perms = set()
         for group in PermissionsService.get_all_user_groups(user):
             perms.update(group.permissions or [])
         return perms
-    @staticmethod
-    def get_all_permission_choices():
-        """Возвращает список всех прав в виде [{'key': '...', 'label': '...'}]."""
-        return [
-            {'key': key, 'label': label}
-            for key, label in PermissionsService.PERMISSION_CHOICES.items()
-        ]
-    
+
     @staticmethod
     def has_perm(user, perm):
         """Проверить наличие права, учитывая суперпользователя."""
+        if not user.is_authenticated:
+            return False
         if user.is_superuser:
             return True
         return perm in PermissionsService.get_all_permissions(user)
 
-    # Удобные обёртки
+    # Удобные обёртки (оставлены для совместимости)
     @staticmethod
     def can_edit_node(user):
         return PermissionsService.has_perm(user, 'wiki.manage_nodes')
@@ -62,7 +60,7 @@ class PermissionsService:
 
     @staticmethod
     def can_access_admin(user):
-        return PermissionsService.has_perm(user, 'core.manage_users')
+        return PermissionsService.has_perm(user, 'core.manage_users') or user.is_superuser
 
     @staticmethod
     def can_moderate_posts(user):
