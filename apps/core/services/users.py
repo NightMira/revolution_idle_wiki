@@ -12,6 +12,11 @@ class UserService:
         user.save(update_fields=["is_banned"])
 
     @staticmethod
+    def assign_staff(user: CustomUser):
+        user.is_staffed = True
+        user.save(update_fields=["is_staffed"])
+
+    @staticmethod
     def assign_group(user: CustomUser, group):
         user.group = group
         user.save(update_fields=["group"])

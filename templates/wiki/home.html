@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{% static 'css/tree/guide-modal.css' %}">
 <link rel="stylesheet" href="{% static 'css/tree/node_editor.css' %}">
 <link rel="stylesheet" href="{% static 'css/tree/control_panel.css' %}">
+<link rel="stylesheet" href="{% static 'css/tree/bubbles.css' %}">
 {% endblock %}
 
 {% block body_class %}home-page{% endblock %}
@@ -18,18 +19,18 @@
   <svg id="tree-svg" width="100%" height="800"></svg>
 </div>
 <!-- Контейнеры для панелей -->
-<div id="guide-panel"></div>
+<!-- <div id="guide-panel"></div> -->
 
 <!-- Бар с бабблами -->
 <div class="bubble-bar">
   <div id="guide-bubble-container"></div>
-  {% if request.user.is_staff %}
+  {% if request.user.is_superuser %}
     <div id="control-bubble-container"></div>
   {% endif %}
 </div>
 
 <div id="tree-config"
-     data-is-admin="{{ user.is_staff|yesno:'true,false' }}"
+     data-is-admin="{{ user.is_superuser|yesno:'true,false' }}"
      hidden></div>
 {% endblock %}
 

@@ -1,405 +1,268 @@
+
 import { Layout } from './layout.js';
-import { Animations } from './animations.js';
 
-export class MiniTreeRenderer {
-    constructor(container) {
-        this.svg = d3.select(container).append('svg')
-            .attr('width', '100%')
-            .attr('height', '100%')
-            .attr('viewBox', '0 0 1600 1000');
-        this.viewport = this.svg.append('g');
-    }
+const d3 = window.d3;
 
-    render(data) {
-        // Просто отрисовываем ноды и линии в миниатюре
-        this.viewport.selectAll('circle.node')
-            .data(data.nodes)
-            .enter().append('circle')
-            .attr('cx', d => d.x)
-            .attr('cy', d => d.y)
-            .attr('r', 10)
-            .attr('fill', d => d.status === 'locked' ? '#555' : '#8a2be2');
-    }
+if (!d3) {
+  throw new Error(
+    'D3 не найден. Подключи d3.min.js перед tree_app.js.'
+  );
 }
 
 export class Renderer {
-  constructor(svgElement) {
+  constructor(svgElement, options = {}) {
+    if (!svgElement) {
+      throw new Error('Renderer: SVG-элемент не найден.');
+    }
+
+    this.mode = options.mode === 'mini' ? 'mini' : 'main';
+    this.interactive = this.mode === 'main';
+    this.projection = Layout.projections[this.mode];
+
     this.svg = d3.select(svgElement);
-
     this.svg.selectAll('*').remove();
-
-    this.width = Layout.centerX * 2;
-    this.height = Layout.centerY * 2;
 
     this.viewport = this.svg
       .append('g')
-      .attr('id', 'viewport');
+      .attr('class', `tree-viewport tree-viewport--${this.mode}`);
 
     this.layers = {
       orbits: this.viewport
         .append('g')
-        .attr('id', 'orbits'),
+        .attr('class', 'tree-orbits')
+        .attr('id', `orbits-${this.mode}`),
 
       links: this.viewport
         .append('g')
-        .attr('id', 'links'),
+        .attr('class', 'tree-links')
+        .attr('id', `links-${this.mode}`),
 
       nodes: this.viewport
         .append('g')
-        .attr('id', 'nodes'),
-
-      labels: this.viewport
-        .append('g')
-        .attr('id', 'labels'),
+        .attr('class', 'tree-nodes')
+        .attr('id', `nodes-${this.mode}`),
     };
+
+    this.layers.orbits.attr('visibility', 'hidden');
 
     this.onNodeClick = null;
     this.onNodeContextMenu = null;
-    this.onBackgroundContextMenu = null;
-
-    this.svg.on('contextmenu', (event) => {
-      if (event.target.closest('.node')) {
-        return;
-      }
-
-      event.preventDefault();
-
-      if (this.onBackgroundContextMenu) {
-        this.onBackgroundContextMenu(
-          event.clientX,
-          event.clientY
-        );
-      }
-    });
   }
 
-  render(data) {
-    this.drawOrbits(data.orbits);
-    this.drawLinks(data.links);
-    this.drawNodes(data.nodes);
+  render(tree) {
+    if (!tree) return;
 
-    Animations.animateEntrance(this.svg);
+    const nodes = Array.isArray(tree.nodes) ? tree.nodes : [];
+    const links = Array.isArray(tree.links) ? tree.links : [];
+    const orbits = Array.isArray(tree.orbits) ? tree.orbits : [];
+
+    this.drawOrbits(orbits);
+    this.drawLinks(links);
+    this.drawNodes(nodes);
   }
 
-  drawOrbits(orbits = []) {
-    const tiltY = 0.7; // должно совпадать с Layout
-    const ellipses = this.layers.orbits.selectAll("ellipse")
-        .data(orbits, d => d.id);
+  drawOrbits(orbits) {
+    const selection = this.layers.orbits
+      .selectAll('ellipse')
+      .data(orbits, (orbit) => orbit.id ?? orbit.level);
 
-    ellipses.exit().remove();
+    selection.exit().remove();
 
-    ellipses
-      .transition()
-      .duration(500)
+    selection
+      .enter()
+      .append('ellipse')
+      .attr('fill', 'none')
+      .attr('stroke', 'none')
+      .merge(selection)
       .attr('cx', Layout.centerX)
       .attr('cy', Layout.centerY)
-      .attr('r', d => d.radius);
-
-    ellipses.enter().append("ellipse")
-        .attr("cx", this.width / 2)
-        .attr("cy", this.height / 2)
-        .attr("rx", d => d.radius)
-        .attr("ry", d => d.radius * tiltY)
-        .attr("fill", "none")
-        .attr("stroke", "#2a2a40")
-        .attr("stroke-width", 2)
-        .attr("stroke-dasharray", "8 8");
+      .attr('rx', (orbit) => orbit.radius * this.projection.scaleX)
+      .attr('ry', (orbit) => orbit.radius * this.projection.scaleY)
+      .attr('visibility', 'hidden');
   }
 
   drawLinks(links) {
-    const path = this.layers.links.selectAll("path").data(links, d => d.id);
-    path.exit().remove();
+    const selection = this.layers.links
+      .selectAll('path.tree-link')
+      .data(links, (link) => link.id);
 
-    path.enter()
-        .append("path")
-        .attr("fill", "none")
-        .attr("stroke", d => {
-            const source = d.source;
-            if (source.status === 'locked') return '#555';
-            return source.category_color || '#888';
-        })
-        .attr("stroke-width", 2)
-        .attr("class", d => d.source.status === 'locked' ? 'link locked' : 'link')
-        .attr("d", d => Layout.createBezier(d.source, d.target))
-        .style("opacity", d => d.source.status === 'locked' ? 0.4 : 1);
+    selection.exit().remove();
 
-    path.transition().duration(400)
-        .attr("d", d => Layout.createBezier(d.source, d.target));
+    const entered = selection
+      .enter()
+      .append('path')
+      .attr('class', 'tree-link')
+      .attr('fill', 'none')
+      .attr('stroke-width', 2)
+      .attr('stroke-linecap', 'round');
+
+    entered.merge(selection)
+      .attr('data-source-id', (link) => link.source.id)
+      .attr('data-target-id', (link) => link.target.id)
+      .attr('stroke', (link) => Layout.getNodeColor(link.source))
+      .attr('d', (link) => Layout.createBezier(
+        link.source,
+        link.target,
+        this.projection
+      ));
   }
 
-  drawNodes(nodes = []) {
-    const nodeGroups = this.layers.nodes
+  drawNodes(nodes) {
+    const selection = this.layers.nodes
       .selectAll('g.node')
-      .data(nodes, d => d.id);
+      .data(nodes, (node) => node.id);
 
-    nodeGroups.exit().remove();
+    selection.exit().remove();
 
-    nodeGroups.attr("transform", d => `translate(${d.x},${d.y})`)
-        .select("polygon, circle")
-        .attr("class", d => `node-shape status-${d.status}`)
-        .attr("points", d => this._getNodePoints(d))
-        .attr("cx", d => d.status === 'completed' || d.status === 'locked' ? 0 : null)
-        .attr("cy", d => d.status === 'completed' || d.status === 'locked' ? 0 : null)
-        .attr("r", d => d.status === 'completed' || d.status === 'locked' ? 30 : null);
+    const entered = selection
+      .enter()
+      .append('g')
+      .attr('class', 'node')
+      .attr('data-id', (node) => node.id);
 
-    const enterGroups = nodeGroups.enter()
-        .append("g")
-        .attr("class", d => `node ${d.status} ${d.is_published ? '' : 'node-unpublished'}`)
-        .attr("data-id", d => d.id)
-        .attr("transform", d => `translate(${d.x},${d.y})`);
+    entered.append('circle')
+      .attr('class', 'node-shape node-shape--circle');
 
-    // Форма
-    const shape = enterGroups.append(d => 
-        d.status === 'completed' || d.status === 'locked'
-            ? document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-            : document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
-    );
-    shape.attr("class", d => `node-shape status-${d.status}`)
-         .attr("r", d => d.status === 'completed' || d.status === 'locked' ? 30 : null)
-         .attr("points", d => d.status !== 'completed' && d.status !== 'locked' ? this._getNodePoints(d) : null)
-         .style("fill", d => d.status === 'locked' ? '#444' : 'var(--node-bg, #1a1a2e)')
-         .style("stroke", d => d.status === 'locked' ? '#666' : 'var(--cat-color, #888)');
+    entered.append('polygon')
+      .attr('class', 'node-shape node-shape--hexagon');
 
-    // Иконка
-    enterGroups.append("foreignObject")
-        .attr("x", -20)
-        .attr("y", -20)
-        .attr("width", 40)
-        .attr("height", 40)
-        .append("xhtml:div")
-        .attr("class", "node-icon")
-        .html(d => {
-            if (d.status === 'locked') return '🔒';
-            return d.icon ? d.icon.svg_code : '⭐';
-        });
+    entered.append('foreignObject')
+      .attr('class', 'node-icon-container')
+      .attr('x', -20)
+      .attr('y', -20)
+      .attr('width', 40)
+      .attr('height', 40)
+      .append('xhtml:div')
+      .attr('class', 'node-icon');
 
-    // Обработчики
-    enterGroups
-        .on("mouseenter", function() { d3.select(this).classed("hover", true); })
-        .on("mouseleave", function() { d3.select(this).classed("hover", false); })
-        .on("click", (event, node) => {
-            event.stopPropagation();
-            if (this.onNodeClick) this.onNodeClick(node);
+    const merged = entered.merge(selection);
+
+    merged
+      .attr('class', (node) => this.getNodeClasses(node))
+      .attr('data-id', (node) => node.id)
+      .attr('data-status', (node) => node.status ?? '')
+      .attr('data-category-id', (node) => node.category?.id ?? '')
+      .style('--node-color', (node) => Layout.getNodeColor(node))
+      .attr('transform', (node) => {
+        const position = Layout.getNodePosition(
+          node,
+          this.projection
+        );
+
+        return `translate(${position.x},${position.y})`;
+      });
+
+    merged.select('.node-shape--circle')
+      .attr('r', 30)
+      .attr('display', (node) =>
+        node.status === 'completed' || node.status === 'locked'
+          ? null
+          : 'none'
+      );
+
+    merged.select('.node-shape--hexagon')
+      .attr('points', Layout.getHexPoints(35))
+      .attr('display', (node) =>
+        node.status === 'completed' || node.status === 'locked'
+          ? 'none'
+          : null
+      );
+
+    // Удаляем только обработчики, добавленные этим Renderer.
+    merged.on('.tree', null);
+
+    if (this.interactive) {
+      merged
+        .on('click.tree', (event, node) => {
+          event.stopPropagation();
+          this.onNodeClick?.(node);
         })
-        .on('contextmenu', (event, node) => {
-            event.preventDefault();
-            if (this.onNodeContextMenu) this.onNodeContextMenu(node, event.clientX, event.clientY);
+        .on('contextmenu.tree', (event, node) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          this.onNodeContextMenu?.(
+            node,
+            event.clientX,
+            event.clientY
+          );
         });
+    }
 
-    // Обновляем позиции
-    nodeGroups.merge(enterGroups)
-        .transition().duration(400)
-        .attr("transform", d => `translate(${d.x},${d.y})`);
+    merged.select('.node-icon')
+      .html((node) => this.getNodeIcon(node));
   }
 
-  _getNodePoints(d) {
-      const size = 35;
-      const angle = Math.PI / 6;
-      const points = [];
-      for (let i = 0; i < 6; i++) {
-          const a = angle + i * Math.PI / 3;
-          points.push(`${(Math.cos(a) * size).toFixed(2)},${(Math.sin(a) * size).toFixed(2)}`);
-      }
-      return points.join(' ');
-  }
-
-  getNodeClass(node) {
+  getNodeClasses(node) {
     const classes = ['node'];
 
-    if (!node.is_published) {
-      classes.push('node-unpublished');
-    }
-
-    if (node.is_main) {
-      classes.push('node-main');
-    }
-
     if (node.status) {
-      classes.push(`node-status-${node.status}`);
+      classes.push(`node--${this.toClassToken(node.status)}`);
     }
 
-    if (node.completed) {
-      classes.push('node-completed');
-    }
-
-    if (node.favorite) {
-      classes.push('node-favorite');
+    if (!node.is_published) {
+      classes.push('node--unpublished');
     }
 
     return classes.join(' ');
   }
 
-  getIconClass(node) {
-    const category =
-      node.category?.slug ||
-      node.category?.name ||
-      'default';
-
-    const status =
-      node.status ||
-      'available';
-
-    return [
-      'node-icon',
-      `node-${category}`,
-      `node-${status}`,
-    ].join(' ');
+  toClassToken(value) {
+    return String(value)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-');
   }
 
-  getIconHtml(node) {
-    if (!node.icon) {
-      return '⭐';
+  getNodeIcon(node) {
+    if (node.status === 'locked') {
+      return '<span aria-hidden="true">🔒</span>';
     }
 
-    const svgCode =
-      node.icon.svg_code;
-
-    if (!svgCode) {
-      return '⭐';
+    if (node.icon?.svg_code) {
+      return node.icon.svg_code;
     }
 
-    return this._wrapIcon(
-      svgCode,
-      node.icon.id
-    );
+    return '<span aria-hidden="true">⭐</span>';
   }
 
-  bindNodeEvents(selection) {
-    selection
-      .on('mouseenter', function () {
-        d3.select(this)
-          .select('.node-icon')
-          .classed('hover', true);
-      })
-      .on('mouseleave', function () {
-        d3.select(this)
-          .select('.node-icon')
-          .classed('hover', false);
-      })
-      .on('click', (event, node) => {
-        event.stopPropagation();
+  highlightLinks(ids = []) {
+    const highlighted = new Set(ids);
 
-        if (this.onNodeClick) {
-          this.onNodeClick(node);
-        }
-      })
-      .on('contextmenu', (event, node) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (this.onNodeContextMenu) {
-          this.onNodeContextMenu(
-            node,
-            event.clientX,
-            event.clientY
-          );
-        }
-      });
-  }
-
-  _wrapIcon(
-    svgCode,
-    iconId = '',
-    size = 64
-  ) {
-    if (!svgCode) {
-      return '⭐';
-    }
-
-    const prefix =
-      `icon_${iconId || Math.random()
-        .toString(36)
-        .slice(2, 9)}_`;
-
-    const uniquify = (code) => {
-      let result = code;
-
-      result = result.replace(
-        /\bid="([^"]+)"/g,
-        (_, id) =>
-          `id="${prefix}${id}"`
+    this.layers.links
+      .selectAll('path.tree-link')
+      .classed('is-highlighted', (link) =>
+        highlighted.has(link.source.id) &&
+        highlighted.has(link.target.id)
       );
-
-      result = result.replace(
-        /url\(#([^)]+)\)/g,
-        (_, id) =>
-          `url(#${prefix}${id})`
-      );
-
-      result = result.replace(
-        /(href|xlink:href)="?#([^"]+)"?/g,
-        (_, attr, id) =>
-          `${attr}="#${prefix}${id}"`
-      );
-
-      return result;
-    };
-
-    let code =
-      uniquify(svgCode.trim());
-
-    if (/^<svg\b/i.test(code)) {
-      code = code
-        .replace(
-          /\s(width|height)="[^"]*"/gi,
-          ''
-        )
-        .replace(
-          /^<svg\b/i,
-          `<svg width="${size}" height="${size}" ` +
-          `style="display:block;overflow:visible"`
-        );
-
-      return code;
-    }
-
-    return `
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 124 124"
-        width="${size}"
-        height="${size}"
-        fill="none"
-        style="display:block;overflow:visible"
-      >
-        ${code}
-      </svg>
-    `;
   }
 
   highlightPath(ids = []) {
-    const idSet = new Set(ids);
+    const highlighted = new Set(ids);
 
-    this.layers.links
-      .selectAll('path')
-      .classed(
-        'highlight',
-        d => idSet.has(d.target.id)
-      );
+    this.layers.nodes
+      .selectAll('g.node')
+      .classed('is-path', (node) => highlighted.has(node.id));
+
+    this.highlightLinks(ids);
   }
 
   clearHighlight() {
+    this.layers.nodes
+      .selectAll('g.node')
+      .classed('is-path', false)
+      .classed('is-selected', false);
+
     this.layers.links
-      .selectAll('path')
-      .classed(
-        'highlight',
-        false
+      .selectAll('path.tree-link')
+      .classed('is-highlighted', false);
+  }
+
+  setNodeSelected(nodeId, selected = true) {
+    this.layers.nodes
+      .selectAll('g.node')
+      .classed('is-selected', (node) =>
+        node.id === nodeId && selected
       );
-  }
-
-  get width() {
-    return Layout.centerX * 2;
-  }
-
-  set width(value) {
-    // Совместимость со старым кодом.
-  }
-
-  get height() {
-    return Layout.centerY * 2;
-  }
-
-  set height(value) {
-    // Совместимость со старым кодом.
   }
 }

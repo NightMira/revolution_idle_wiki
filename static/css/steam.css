@@ -62,3 +62,123 @@
     height: 22px;
     fill: currentColor;
 }
+
+.steam-profile-card {
+  margin: 0;
+  border: 1px solid rgba(102, 192, 244, 0.16);
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(24, 40, 56, 0.95), rgba(12, 18, 28, 0.98));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.steam-profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(102, 192, 244, 0.04);
+}
+
+.steam-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(102, 192, 244, 0.35);
+  background: #0b1520;
+}
+
+.steam-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #eaf6ff;
+}
+
+.steam-profile-link {
+  color: #66c0f4;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.steam-refresh-button,
+.steam-show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(102, 192, 244, 0.28);
+  background: rgba(102, 192, 244, 0.1);
+  color: #d7f0ff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.steam-refresh-button:hover,
+.steam-show-all:hover {
+  background: rgba(102, 192, 244, 0.18);
+}
+
+.steam-achievements {
+  padding: 16px 18px 18px;
+}
+
+.steam-achievements-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.steam-achievements-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.steam-achievements-header span {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+}
+
+.steam-achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.steam-achievement {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.steam-achievement-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #0d1722;
+}
+
+
+
+@media (max-width: 640px) {
+  .steam-profile-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

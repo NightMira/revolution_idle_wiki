@@ -1,7 +1,4 @@
-/**
- * Загрузка и кэширование дерева Wiki.
- */
-
+// static/js/tree/data/tree_loader.js
 import { api } from '../../core/api.js';
 import { Layout } from '../layout.js';
 
@@ -11,18 +8,9 @@ export async function loadTree(forceRefresh = false) {
   if (!forceRefresh && cachedTreeData) {
     return cachedTreeData;
   }
-
-  const rawNodes = await api.getTree();
-
-  const nodes =
-    Array.isArray(rawNodes)
-      ? rawNodes
-      : rawNodes?.nodes || [];
-
-  const tree = Layout.calculate(nodes);
-
+  const raw = await api.getTree();
+  const tree = Layout.calculate(raw.nodes);
   cachedTreeData = tree;
-
   return tree;
 }
 

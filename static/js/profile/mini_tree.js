@@ -1,20 +1,28 @@
-import { MiniTreeRenderer } from '../tree/renderer.js';
-import { api } from '../core/api.js';
+// static/js/profile/mini_tree.js
 
-document.addEventListener(
-    "DOMContentLoaded",
-    initProfile
-);
+import { loadTree } from '../tree/data/tree_loader.js';
+import { Renderer } from '../tree/renderer.js';
 
-async function initProfile() {
-	const root = document.getElementById('profile-root');
-	if (!root) return;
-	const render = null;
+/**
+ * Инициализирует мини-карту прогресса пользователя.
+ * Полностью пассивна: только отрисовка, без взаимодействия.
+ *
+ * @param {string} containerId - id SVG-элемента (по умолчанию 'mini-tree-container')
+ */
+export async function initMiniTree(containerId = 'mini-tree-container') {
+  const svg = document.getElementById(containerId);
+  if (!svg) return;
 
-	const data = await api.getTree();
-	const svg = document.getElementById('mini-tree-container');
-	if (svg) {
-		render = new MiniTreeRenderer(svg);
-		render.render(data);
-	}
+  try {
+    // Загружаем дерево (при необходимости кэшируется)
+    const treeData = await loadTree();
+
+    // Создаём рендерер в режиме mini
+    const miniRenderer = new Renderer(svg, { mode: 'mini' });
+
+    // Отрисовываем данные без обработчиков и анимаций
+    miniRenderer.render(treeData);
+  } catch (error) {
+    console.error('Mini tree error:', error);
+  }
 }

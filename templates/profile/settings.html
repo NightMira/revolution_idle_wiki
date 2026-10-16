@@ -132,53 +132,21 @@
 
         </section>
 
-        <section class="settings-card steam-settings">
-
-    <div class="settings-card-header">
-
-        <div>
-            <h3>Steam</h3>
-
-            <p>
-                Подключите Steam для отображения
-                профиля и достижений.
-            </p>
-        </div>
-
-    </div>
-
-    <div
-        class="steam-settings-content"
-        id="steam-settings"
-    >
-
-        <div class="steam-settings-status">
-            <span
-                class="steam-status-dot"
-                id="steam-status-dot"
-            ></span>
-
-            <div>
-                <strong id="steam-status-text">
-                    Проверка...
-                </strong>
-
-                <small id="steam-status-description">
-                </small>
+        <section class="settings-section" data-steam-settings>
+            <h2>Steam</h2>
+            <div class="steam-settings-content">
+                <div class="steam-settings-status">
+                <span class="steam-status-dot" id="steam-status-dot"></span>
+                <div>
+                    <strong id="steam-status-text">Проверка...</strong>
+                    <small id="steam-status-description">Загрузка статуса привязки.</small>
+                </div>
+                </div>
+                <button type="button" class="settings-action-button" id="steam-connect-button">
+                Привязать Steam
+                </button>
             </div>
-        </div>
-
-        <button
-            type="button"
-            id="steam-connect-button"
-            class="settings-action-button"
-        >
-            Привязать Steam
-        </button>
-
-    </div>
-
-</section>
+        </section>
 
         <section class="settings-section">
 
@@ -248,8 +216,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script
-    type="module"
-    src="{% static 'js/profile/settings.js' %}"
-></script>
+<script type="module" src="{% static 'js/profile/settings.js' %}"></script>
 {% endblock %}

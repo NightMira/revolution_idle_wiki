@@ -51,6 +51,8 @@ class CustomUser(AbstractUser):
     last_seen = models.DateTimeField(null=True, blank=True, verbose_name="Последняя активность")
     is_online = models.BooleanField(default=False, verbose_name="В сети")
 
+    is_staffed = models.BooleanField(default=False, verbose_name="Сотрудник")
+
     is_banned = models.BooleanField(default=False, verbose_name=_("Заблокирован"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Дата создания"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Дата обновления"))
@@ -82,9 +84,5 @@ class CustomUser(AbstractUser):
 
     # Права
     @property
-    def is_admin(self):
-        return self.is_superuser
-
-    @property
-    def is_moderator(self):
-        return self.is_staff or self.is_superuser
+    def is_staff(self):
+        return self.is_staffed

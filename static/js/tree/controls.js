@@ -1,8 +1,13 @@
 // static/js/tree/controls.js
+import { Layout } from './layout.js';
+
 export class Controls {
-  constructor(svgElement, viewport) {
+  constructor(svgElement, viewport, projection) {
     this.svg = d3.select(svgElement);
     this.viewport = viewport;
+    this.projection = projection;
+    this.currentTransform = d3.zoomIdentity;
+
     this.zoom = d3.zoom()
       .scaleExtent([0.35, 4])
       .filter(event => {
@@ -11,24 +16,23 @@ export class Controls {
         if (event.type === "touchstart") return true;
         return !event.ctrlKey;
       })
-      .on("zoom", event => {
-        this.viewport.attr("transform", event.transform);
+      .on("zoom", (event) => {
         this.currentTransform = event.transform;
+        this.viewport.attr("transform", event.transform);
       });
-    this.currentTransform = d3.zoomIdentity;
+
     this.svg.call(this.zoom);
-    this._attachShortcuts();
   }
 
   centerOn(node) {
     if (!node) return;
-    const k = this.currentTransform.k;
+    const pos = Layout.getNodePosition(node, this.projection);
     const transform = d3.zoomIdentity
       .translate(
-        this.svg.node().clientWidth / 2 - node.x * k,
-        this.svg.node().clientHeight / 2 - node.y * k
+        this.svg.node().clientWidth / 2 - pos.x * this.currentTransform.k,
+        this.svg.node().clientHeight / 2 - pos.y * this.currentTransform.k
       )
-      .scale(k);
+      .scale(this.currentTransform.k);
     this.svg.transition().duration(700).call(this.zoom.transform, transform);
   }
 
@@ -42,39 +46,27 @@ export class Controls {
 
   fit(nodes) {
     if (!nodes.length) return;
-    const minX = d3.min(nodes, d => d.x);
-    const maxX = d3.max(nodes, d => d.x);
-    const minY = d3.min(nodes, d => d.y);
-    const maxY = d3.max(nodes, d => d.y);
+    const positions = nodes.map(n => Layout.getNodePosition(n, this.projection));
+    const minX = d3.min(positions, p => p.x);
+    const maxX = d3.max(positions, p => p.x);
+    const minY = d3.min(positions, p => p.y);
+    const maxY = d3.max(positions, p => p.y);
     const width = maxX - minX;
     const height = maxY - minY;
+
     const svgWidth = this.svg.node().clientWidth;
     const svgHeight = this.svg.node().clientHeight;
     const scale = Math.min(svgWidth / (width + 200), svgHeight / (height + 200));
+
     const transform = d3.zoomIdentity
       .translate(svgWidth / 2, svgHeight / 2)
       .scale(scale)
       .translate(-(minX + maxX) / 2, -(minY + maxY) / 2);
+
     this.svg.transition().duration(800).call(this.zoom.transform, transform);
   }
 
   reset() {
     this.svg.transition().duration(600).call(this.zoom.transform, d3.zoomIdentity);
-  }
-
-  _attachShortcuts() {
-    document.addEventListener("keydown", event => {
-      switch (event.key) {
-        case "+":
-        case "=":
-          this.zoomIn(); break;
-        case "-":
-          this.zoomOut(); break;
-        case "0":
-          this.reset(); break;
-        case "f":
-          if (window.Tree?.nodes) this.fit(window.Tree.nodes); break;
-      }
-    });
   }
 }

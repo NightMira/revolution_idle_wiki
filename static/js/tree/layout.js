@@ -1,124 +1,106 @@
+
 export const Layout = {
   centerX: 800,
   centerY: 500,
 
-  // Радиус первой внешней орбиты
   firstRadius: 160,
-
-  // Расстояние между орбитами
   orbitSpacing: 175,
 
-  /**
-   * Расположение всех нод по орбитам.
-   *
-   * ВАЖНО:
-   * parent здесь не используется.
-   * Связи создаются ТОЛЬКО между нодами одной орбиты.
-   */
+  projections: {
+    main: {
+      scaleX: 1,
+      scaleY: 0.7,
+    },
+
+    mini: {
+      scaleX: 0.5,
+      scaleY: 0.35,
+    },
+  },
+
   calculate(nodes) {
-    const tiltY = 0.7;
+    if (!Array.isArray(nodes)) {
+      throw new TypeError(
+        'Layout.calculate: nodes должен быть массивом.'
+      );
+    }
+
     const orbitMap = this.groupByOrbit(nodes);
 
-    nodes.forEach(node => {
-        if (node.x !== undefined && node.y !== undefined) {
-            node.y = this.centerY + (node.y - this.centerY) * tiltY;
-        }
-    });
+    const entries = Object.entries(orbitMap).sort(
+      ([keyA, nodesA], [keyB, nodesB]) => {
+        const orderA = this.getOrbitOrder(nodesA[0], keyA);
+        const orderB = this.getOrbitOrder(nodesB[0], keyB);
 
-    const links = [];
+        return orderA - orderB ||
+          String(keyA).localeCompare(String(keyB));
+      }
+    );
+
     const orbits = [];
+    const links = [];
 
-    const orbitEntries = Object.entries(orbitMap)
-      .map(([id, orbitNodes]) => ({
-        id,
-        nodes: orbitNodes,
-        orbit: orbitNodes[0]?.orbit || null,
-      }))
-      .sort((a, b) => {
-        const orderA = a.orbit?.order ?? 0;
-        const orderB = b.orbit?.order ?? 0;
+    entries.forEach(([key, orbitNodes]) => {
+      if (!orbitNodes.length) return;
 
-        return orderA - orderB;
-      });
+      const orbit = orbitNodes[0]?.orbit ?? null;
+      const order = this.getOrbitOrder(orbitNodes[0], key);
 
-    orbitEntries.forEach((entry, index) => {
-      const orbitNodes = entry.nodes;
-      const orbit = entry.orbit;
-
-      /*
-       * Орбита с order === 0 считается центральной.
-       *
-       * Если центральных нод несколько, первая становится
-       * центральной, остальные будут распределены вокруг неё
-       * как обычные ноды этой орбиты.
-       */
-      if (orbit?.order === 0) {
+      if (order === 0) {
         this.placeCenterOrbit(orbitNodes);
+      } else {
+        const radius =
+          this.firstRadius +
+          Math.max(0, order - 1) * this.orbitSpacing;
 
-        orbits.push({
-          id: orbit?.id ?? Number(entry.id),
-          level: orbit?.order ?? 0,
-          radius: 0,
-        });
-
-        return;
+        this.placeOrbit(orbitNodes, radius);
       }
 
-      const radius =
-        this.firstRadius +
-        (index - 1) * this.orbitSpacing;
-
-      this.placeOrbit(orbitNodes, radius);
-
       orbits.push({
-        id: orbit?.id ?? Number(entry.id),
-        level: orbit?.order ?? index,
-        radius,
+        id: orbit?.id ?? key,
+        level: order,
+        radius: orbitNodes[0]?.radius ?? 0,
       });
 
-      /*
-       * Связи создаются только внутри этой орбиты.
-       */
       links.push(...this.createOrbitLinks(orbitNodes));
     });
 
-    return {
-      nodes,
-      links,
-      orbits,
-    };
+    return { nodes, links, orbits };
   },
 
-  /**
-   * Группировка нод по орбите.
-   */
-  groupByOrbit(nodes) {
-    const map = {};
+  getOrbitOrder(node, fallbackKey) {
+    const order = node?.orbit?.order;
 
-    nodes.forEach(node => {
-      const orbitId = node.orbit?.id ?? 0;
+    if (order !== null && order !== undefined) {
+      const value = Number(order);
 
-      if (!map[orbitId]) {
-        map[orbitId] = [];
-      }
-
-      map[orbitId].push(node);
-    });
-
-    return map;
-  },
-
-  /**
-   * Центральная орбита.
-   *
-   * Если там одна нода — она находится в центре.
-   * Если несколько — первая в центре, остальные распределяются
-   * по маленькой окружности вокруг центра.
-   */
-  placeCenterOrbit(nodes) {
-    if (!nodes.length) {
-      return;
+      if (Number.isFinite(value)) return value;
     }
+
+    const fallback = Number(fallbackKey);
+
+    return Number.isFinite(fallback) ? fallback : 0;
+  },
+
+  groupByOrbit(nodes) {
+    return nodes.reduce((groups, node) => {
+      const orbitId =
+        node.orbit?.id ??
+        node.orbit_id ??
+        0;
+
+      const key = String(orbitId);
+
+      if (!groups[key]) groups[key] = [];
+
+      groups[key].push(node);
+
+      return groups;
+    }, {});
+  },
+
+  placeCenterOrbit(nodes) {
+    if (!nodes.length) return;
 
     if (nodes.length === 1) {
       const node = nodes[0];
@@ -126,138 +108,147 @@ export const Layout = {
       node.x = this.centerX;
       node.y = this.centerY;
       node.radius = 0;
-      node.angle = 0;
+      node.angle = undefined;
 
       return;
     }
 
-    /*
-     * На случай, если в центральной орбите несколько нод.
-     */
-    const radius = this.firstRadius * 0.55;
+    const radius = Math.max(
+      55,
+      Math.min(90, nodes.length * 12)
+    );
 
     this.placeOrbit(nodes, radius);
   },
 
-  /**
-   * Равномерное размещение нод на окружности.
-   */
   placeOrbit(nodes, radius) {
-    if (!nodes.length) {
-      return;
-    }
+    if (!nodes.length) return;
 
-    const angleStep = (Math.PI * 2) / nodes.length;
+    const step = (Math.PI * 2) / nodes.length;
 
     nodes.forEach((node, index) => {
-      const angle =
-        index * angleStep -
-        Math.PI / 2;
+      const angle = index * step - Math.PI / 2;
 
-      node.x =
-        this.centerX +
-        Math.cos(angle) * radius;
-
-      node.y =
-        this.centerY +
-        Math.sin(angle) * radius;
-
+      node.x = this.centerX + Math.cos(angle) * radius;
+      node.y = this.centerY + Math.sin(angle) * radius;
       node.radius = radius;
       node.angle = angle;
     });
   },
 
-  /**
-   * Создаёт связи ТОЛЬКО внутри одной орбиты.
-   *
-   * Каждая нода соединяется со следующей.
-   * Последняя соединяется с первой, поэтому получается
-   * замкнутое кольцо.
-   */
-  createOrbitLinks(nodes) {
-    if (nodes.length < 2) {
-      return [];
+  getNodeColor(node) {
+    if (node?.status === 'locked') {
+      return '#555555';
     }
+
+    const color =
+      node?.category?.color ??
+      node?.category_color;
+
+    return typeof color === 'string' && color.trim()
+      ? color
+      : '#888888';
+  },
+
+  createOrbitLinks(nodes) {
+    if (nodes.length < 2) return [];
+
+    const sorted = [...nodes].sort(
+      (a, b) => (a.angle ?? 0) - (b.angle ?? 0)
+    );
+
+    // Для двух узлов достаточно одной линии.
+    const count = sorted.length === 2
+      ? 1
+      : sorted.length;
 
     const links = [];
 
-    for (let i = 0; i < nodes.length; i++) {
-      const source = nodes[i];
-      const target = nodes[(i + 1) % nodes.length];
+    for (let index = 0; index < count; index++) {
+      const source = sorted[index];
+      const target = sorted[(index + 1) % sorted.length];
 
       links.push({
-        id: `orbit-${source.id}-${target.id}`,
+        id: `${source.id}-${target.id}`,
         source,
         target,
+        color: this.getNodeColor(source),
       });
     }
 
     return links;
   },
 
-  /**
-   * Создание дуги между двумя нодами одной орбиты.
-   *
-   * Дуга идёт вдоль окружности, а не через центр.
-   */
-  createBezier(source, target) {
-    if (
-      source.radius === 0 ||
-      target.radius === 0
-    ) {
-      return `M ${source.x} ${source.y} L ${target.x} ${target.y}`;
+  getNodePosition(node, projection = this.projections.main) {
+    const dx = node.x - this.centerX;
+    const dy = node.y - this.centerY;
+
+    return {
+      x: this.centerX + dx * projection.scaleX,
+      y: this.centerY + dy * projection.scaleY,
+    };
+  },
+
+  getProjectedPositions(nodes, projection = this.projections.main) {
+    return nodes.map((node) => ({
+      node,
+      ...this.getNodePosition(node, projection),
+    }));
+  },
+
+  getHexPoints(size) {
+    const points = [];
+
+    for (let index = 0; index < 6; index++) {
+      const angle = Math.PI / 6 + index * Math.PI / 3;
+
+      const x = Math.cos(angle) * size;
+      const y = Math.sin(angle) * size;
+
+      points.push(`${x.toFixed(2)},${y.toFixed(2)}`);
     }
 
-    if (source.radius !== target.radius) {
-      return `M ${source.x} ${source.y} L ${target.x} ${target.y}`;
+    return points.join(' ');
+  },
+
+  createBezier(source, target, projection = this.projections.main) {
+    const start = this.getNodePosition(source, projection);
+    const end = this.getNodePosition(target, projection);
+
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const distance = Math.hypot(dx, dy);
+
+    if (distance < 0.001) {
+      return `M ${start.x} ${start.y}`;
     }
 
-    const cx = this.centerX;
-    const cy = this.centerY;
-    const radius = source.radius;
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
 
-    let startAngle = source.angle;
-    let endAngle = target.angle;
+    const normalX = -dy / distance;
+    const normalY = dx / distance;
 
-    /*
-     * Нормализуем разницу углов, чтобы выбирать
-     * кратчайшую дугу.
-     */
-    let delta = endAngle - startAngle;
+    const centerDX = midX - this.centerX;
+    const centerDY = midY - this.centerY;
 
-    while (delta > Math.PI) {
-      delta -= Math.PI * 2;
-    }
+    const dot =
+      normalX * centerDX +
+      normalY * centerDY;
 
-    while (delta < -Math.PI) {
-      delta += Math.PI * 2;
-    }
+    const direction = dot < 0 ? -1 : 1;
 
-    endAngle = startAngle + delta;
+    const curve = Math.max(
+      12,
+      Math.min(70, distance * 0.12)
+    );
 
-    const startX =
-      cx + Math.cos(startAngle) * radius;
+    const controlX = midX + normalX * curve * direction;
+    const controlY = midY + normalY * curve * direction;
 
-    const startY =
-      cy + Math.sin(startAngle) * radius;
-
-    const endX =
-      cx + Math.cos(endAngle) * radius;
-
-    const endY =
-      cy + Math.sin(endAngle) * radius;
-
-    const largeArcFlag =
-      Math.abs(delta) > Math.PI ? 1 : 0;
-
-    const sweepFlag =
-      delta >= 0 ? 1 : 0;
-
-    return [
-      `M ${startX} ${startY}`,
-      `A ${radius} ${radius} 0`,
-      `${largeArcFlag} ${sweepFlag}`,
-      `${endX} ${endY}`,
-    ].join(" ");
+    return (
+      `M ${start.x} ${start.y} ` +
+      `Q ${controlX} ${controlY} ${end.x} ${end.y}`
+    );
   },
 };

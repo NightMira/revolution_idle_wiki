@@ -5,9 +5,9 @@ from .models import CustomUser, UserGroup, InventoryItem
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
     list_display = (
-        "id", "username", "email", "group", "is_staff", "is_superuser", "is_banned",
+        "id", "username", "email", "group", "is_superuser", "is_banned",
     )
-    list_filter = ("is_staff", "is_superuser", "is_banned", "group")
+    list_filter = ("is_staffed", "is_superuser", "is_banned", "group")
     search_fields = ("username", "email")
     readonly_fields = ("created_at", "updated_at")
 

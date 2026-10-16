@@ -1,0 +1,56 @@
+/* ============================================
+   Мини-карта (в профиле)
+   ============================================ */
+
+.mini-tree {
+  width: 100%;
+  height: 200px;
+  position: relative;
+}
+
+#mini-tree-container {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Переопределяем стили для мини-карты: упрощённый вид */
+#mini-tree-container .node-shape {
+  transition: none;
+}
+
+/* В мини-карте все ноды – круги, без иконок */
+#mini-tree-container .node-shape.status-locked,
+#mini-tree-container .node-shape.status-available,
+#mini-tree-container .node-shape.status-current,
+#mini-tree-container .node-shape.status-completed {
+  fill: #2a2a3a;
+  stroke: #8a2be2;
+  stroke-width: 1.5;
+  filter: none;
+}
+
+/* Убираем иконки и свечения */
+#mini-tree-container .node-icon {
+  display: none;
+}
+
+#mini-tree-container .node.selected .node-shape {
+  fill: #ffffff;
+  stroke: #8a2be2;
+  stroke-width: 2;
+  filter: none;
+}
+
+/* Линии в мини-карте тонкие и тусклые */
+#mini-tree-container .tree-link {
+  stroke: #555;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+#mini-tree-container .tree-link.highlight {
+  stroke: #8a2be2;
+  stroke-width: 2;
+  opacity: 1;
+}

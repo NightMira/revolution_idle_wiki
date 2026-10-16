@@ -8,4 +8,5 @@ urlpatterns = [
     path('core/', include('api.v1.core.urls')),
 	path('debug/', include('api.v1.debug.urls')),
     path('news/', include('api.v1.news.urls')),
+	path("steam/", include("api.v1.steam.urls")),
 ]

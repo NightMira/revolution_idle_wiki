@@ -1,272 +1,743 @@
-.bubble-bar {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  z-index: 200;
+
+/* =========================================================
+   GUIDE UI — общий визуальный стиль
+   ========================================================= */
+
+:root {
+  --guide-bg: rgba(17, 24, 39, 0.84);
+  --guide-surface: rgba(255, 255, 255, 0.055);
+  --guide-surface-hover: rgba(255, 255, 255, 0.095);
+  --guide-border: rgba(255, 255, 255, 0.12);
+  --guide-border-strong: rgba(255, 255, 255, 0.2);
+  --guide-text: #f3f4f6;
+  --guide-muted: #9ca3af;
+  --guide-accent: #8b9cff;
+  --guide-accent-strong: #6578f5;
+  --guide-success: #45d6a0;
+  --guide-warning: #f5c76a;
+  --guide-danger: #ff7185;
+  --guide-radius: 18px;
+  --guide-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.guide-panel,
+.full-guide-overlay > .glass-panel,
+.guide-content-editor-overlay > .glass-panel {
+  color: var(--guide-text);
+  font-family: inherit;
+}
+
+.guide-panel button,
+.full-guide-overlay button,
+.guide-content-editor-overlay button {
+  font: inherit;
+}
+
+.guide-panel button:focus-visible,
+.full-guide-overlay button:focus-visible,
+.guide-content-editor-overlay button:focus-visible {
+  outline: 2px solid var(--guide-accent);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   Плавающая кнопка «Карта развития»
+   ========================================================= */
+
+#guide-bubble-container {
+  position: relative;
+  z-index: 100;
 }
 
 .guide-bubble {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 22px;
+  gap: 10px;
+  min-height: 46px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 10px 16px;
+  color: var(--guide-text);
+  background:
+    radial-gradient(
+      circle at 10% 0%,
+      rgba(139, 156, 255, 0.2),
+      transparent 55%
+    ),
+    rgba(17, 24, 39, 0.84);
+  border: 1px solid var(--guide-border-strong);
   border-radius: 999px;
+  box-shadow: var(--guide-shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  color: #fff;
-  background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18),
-      rgba(255, 255, 255, 0.05)
-  );
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-  animation: float 4s ease-in-out infinite;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .guide-bubble:hover {
-  transform: translateY(-6px) scale(1.04);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  transform: translateY(-2px);
+  background-color: rgba(31, 41, 65, 0.95);
+  border-color: rgba(139, 156, 255, 0.55);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
 }
 
-/* Убираем индивидуальное позиционирование, теперь бабблы управляются общим баром */
-#guide-bubble-container,
-#control-bubble-container {
-  position: static;
+.guide-bubble:active {
+  transform: translateY(0) scale(0.98);
 }
 
-/* Панель гайда теперь раскрывается над бабблом */
-.guide-panel {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  margin-bottom: 12px;
-}
-
-/* ====== Стеклянная панель (баббл) ====== */
-.guide-panel {
-  position: fixed;
-  bottom: 50px;
-  left: 60%;
-  transform: translateX(-50%);
-  width: 420px;
-  max-width: calc(100vw - 48px);
-  z-index: 100;
-  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-              height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-              border-radius 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-              background 0.45s ease,
-              backdrop-filter 0.45s ease;
-}
-
-/* Развёрнутое состояние */
-.guide-panel.expanded {
-  display: flex;
-  flex-direction: column;
-  border-radius: 28px;
-  background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18),
-      rgba(255, 255, 255, 0.05)
-  );
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-}
-
-/* Свёрнутое состояние */
-.guide-panel.collapsed {
-  width: auto;
-  height: auto;
-  background: none;
-  backdrop-filter: none;
-  border: none;
-  box-shadow: none;
-}
-
-/* Кнопка-баббл */
-/* .guide-bubble {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 22px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  color: #fff;
-  background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18),
-      rgba(255, 255, 255, 0.05)
-  );
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-  animation: float 4s ease-in-out infinite;
-}
-
-.guide-bubble:hover {
-  transform: translateY(-6px) scale(1.04);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
-} */
-
-/* Иконка в баббле */
 .bubble-icon {
-  width: 36px;
-  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, #8b9cff, #6875e8);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle, #9b5cff, #4b1fa8);
-  font-size: 1.3rem;
-  flex-shrink: 0;
 }
 
 .bubble-icon svg {
-  width: 24px;
-  height: 24px;
+  display: block;
+  width: 19px;
+  height: 19px;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .bubble-title {
-  white-space: nowrap;
   overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
   text-overflow: ellipsis;
-  max-width: 180px;
+  white-space: nowrap;
 }
 
-/* Контент внутри развёрнутой панели */
-.guide-content {
+/* =========================================================
+   Компактная панель выбранной ноды
+   ========================================================= */
+
+.guide-panel {
+  position: fixed;
+  z-index: 1000;
+  right: 20px;
+  bottom: 84px;
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(640px, calc(100dvh - 120px));
   overflow: hidden;
-  max-height: 0;
+  color: var(--guide-text);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(112, 128, 255, 0.13),
+      transparent 42%
+    ),
+    var(--guide-bg);
+  border: 1px solid var(--guide-border);
+  border-radius: 22px;
+  box-shadow: var(--guide-shadow);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  transform-origin: bottom right;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 220ms ease;
+}
+
+.guide-panel.collapsed {
+  visibility: hidden;
   opacity: 0;
-  padding: 0 1.5rem;
-  transition: max-height 0.5s ease, opacity 0.3s ease, padding 0.3s ease;
-  color: #ddd;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.97);
 }
 
-.guide-panel.expanded .guide-content {
-  max-height: 500px;
+.guide-panel.expanded {
+  visibility: visible;
   opacity: 1;
-  padding: 1.25rem 1.5rem 1.5rem;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
 }
 
-/* Внутренние элементы */
+.guide-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: inherit;
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.guide-content::-webkit-scrollbar,
+.full-guide-overlay .glass-panel-body::-webkit-scrollbar,
+.guide-content-editor-overlay .glass-panel-body::-webkit-scrollbar {
+  width: 7px;
+}
+
+.guide-content::-webkit-scrollbar-thumb,
+.full-guide-overlay .glass-panel-body::-webkit-scrollbar-thumb,
+.guide-content-editor-overlay .glass-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+}
+
 .guide-panel-header {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.75rem;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--guide-border);
 }
 
-#gp-title {
-  font-size: 1.3rem;
-  color: #fff;
+.guide-panel-header h2 {
+  min-width: 0;
   margin: 0;
-}
-
-.status-badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  background: rgba(255,255,255,0.1);
-}
-
-.status-badge.completed {
-  background: rgba(34,197,94,0.2);
-  color: #22c55e;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 #gp-desc {
-  margin-bottom: 1.25rem;
-  color: #aaa;
-  line-height: 1.5;
+  margin: 0;
+  color: #c5ccda;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  max-width: 150px;
+  padding: 5px 9px;
+  color: var(--guide-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--guide-border);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.status-completed {
+  color: var(--guide-success);
+  background: rgba(69, 214, 160, 0.1);
+  border-color: rgba(69, 214, 160, 0.25);
+}
+
+.status-current {
+  color: #b9c2ff;
+  background: rgba(139, 156, 255, 0.13);
+  border-color: rgba(139, 156, 255, 0.3);
+}
+
+.status-available {
+  color: var(--guide-success);
+  background: rgba(69, 214, 160, 0.08);
+}
+
+.status-locked {
+  color: #b1b5c0;
+  background: rgba(156, 163, 175, 0.1);
+}
+
+/* =========================================================
+   Кнопки панели
+   ========================================================= */
 
 .guide-panel-actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
 }
 
-.guide-panel-actions button {
-  flex: 1;
-  padding: 0.75rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.08);
-  color: #ccc;
+.guide-panel-actions button,
+.full-guide-overlay .glass-panel-footer button,
+.guide-content-editor-overlay .glass-panel-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 39px;
+  padding: 9px 12px;
+  border: 1px solid var(--guide-border);
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
   cursor: pointer;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
 }
 
-.guide-panel-actions button:hover {
-  background: rgba(138,43,226,0.2);
-  border-color: rgba(138,43,226,0.4);
+.guide-panel-actions button:hover:not(:disabled),
+.full-guide-overlay .glass-panel-footer button:hover:not(:disabled),
+.guide-content-editor-overlay .glass-panel-footer button:hover:not(:disabled) {
+  transform: translateY(-1px);
 }
 
-.guide-panel-actions .primary-btn {
-  background: #8a2be2;
-  border-color: #8a2be2;
+.guide-panel-actions .primary-btn,
+.full-guide-overlay .glass-panel-footer .primary-btn,
+.guide-content-editor-overlay .glass-panel-footer .primary-btn {
   color: #fff;
+  background: linear-gradient(135deg, #788aff, #5e6de0);
+  border-color: rgba(174, 185, 255, 0.4);
+  box-shadow: 0 5px 16px rgba(95, 111, 235, 0.2);
 }
 
-.guide-panel-actions .primary-btn:hover {
-  background: #9d4cf0;
+.guide-panel-actions .primary-btn:hover:not(:disabled),
+.full-guide-overlay .glass-panel-footer .primary-btn:hover:not(:disabled),
+.guide-content-editor-overlay .glass-panel-footer .primary-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8998ff, #6b7af0);
 }
 
-.guide-panel-actions button.active {
-  background: rgba(138,43,226,0.3);
-  border-color: #8a2be2;
+.guide-panel-actions .secondary-btn,
+.full-guide-overlay .glass-panel-footer .secondary-btn,
+.guide-content-editor-overlay .glass-panel-footer .secondary-btn {
+  color: #e1e5ef;
+  background: var(--guide-surface);
 }
 
-.action-divider {
+.guide-panel-actions .secondary-btn:hover:not(:disabled),
+.full-guide-overlay .glass-panel-footer .secondary-btn:hover:not(:disabled),
+.guide-content-editor-overlay .glass-panel-footer .secondary-btn:hover:not(:disabled) {
+  background: var(--guide-surface-hover);
+  border-color: var(--guide-border-strong);
+}
+
+.guide-panel-actions .danger,
+.full-guide-overlay .glass-panel-footer .danger {
+  color: #ffb0bb;
+  background: rgba(255, 113, 133, 0.08);
+  border-color: rgba(255, 113, 133, 0.22);
+}
+
+.guide-panel-actions button:disabled,
+.full-guide-overlay .glass-panel-footer button:disabled,
+.guide-content-editor-overlay .glass-panel-footer button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.guide-panel-actions .action-divider {
+  grid-column: 1 / -1;
   width: 100%;
-  border: none;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  margin: 0.25rem 0;
+  height: 1px;
+  margin: 3px 0;
+  background: var(--guide-border);
+  border: 0;
 }
 
-button.danger {
-  color: #ff6666;
-}
-button.danger:hover {
-  background: rgba(255,68,68,0.2);
+/* =========================================================
+   Полный гайд — большое окно для чтения
+   ========================================================= */
+
+.full-guide-overlay,
+.guide-content-editor-overlay {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 8, 18, 0.68);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    visibility 220ms ease;
 }
 
-/* Анимации */
-@keyframes glassAppear {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.85);
+.full-guide-overlay.open,
+.guide-content-editor-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.full-guide-overlay > .glass-panel,
+.guide-content-editor-overlay > .glass-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 980px);
+  max-height: min(900px, calc(100dvh - 48px));
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(112, 128, 255, 0.13),
+      transparent 40%
+    ),
+    rgba(17, 24, 39, 0.97);
+  border: 1px solid var(--guide-border-strong);
+  border-radius: 24px;
+  box-shadow: 0 35px 100px rgba(0, 0, 0, 0.48);
+  transform: translateY(14px) scale(0.985);
+  transition: transform 220ms ease;
+}
+
+.full-guide-overlay.open > .glass-panel,
+.guide-content-editor-overlay.open > .glass-panel {
+  transform: translateY(0) scale(1);
+}
+
+.full-guide-overlay .glass-panel-header,
+.guide-content-editor-overlay .glass-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--guide-border);
+}
+
+.full-guide-overlay .glass-panel-header h2,
+.guide-content-editor-overlay .glass-panel-header h2 {
+  margin: 0;
+  color: var(--guide-text);
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.full-guide-overlay .glass-panel-header button,
+.guide-content-editor-overlay .glass-panel-header button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  color: #d6dbea;
+  background: var(--guide-surface);
+  border: 1px solid var(--guide-border);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.full-guide-overlay .glass-panel-header button:hover,
+.guide-content-editor-overlay .glass-panel-header button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.full-guide-overlay .glass-panel-body,
+.guide-content-editor-overlay .glass-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 26px 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: #dce2ee;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.full-guide-overlay .glass-panel-body > :first-child {
+  margin-top: 0;
+}
+
+.full-guide-overlay .glass-panel-body h1,
+.full-guide-overlay .glass-panel-body h2,
+.full-guide-overlay .glass-panel-body h3,
+.full-guide-overlay .glass-panel-body h4 {
+  margin: 1.6em 0 0.65em;
+  color: #f5f7ff;
+  line-height: 1.35;
+}
+
+.full-guide-overlay .glass-panel-body h1 {
+  font-size: 27px;
+}
+
+.full-guide-overlay .glass-panel-body h2 {
+  padding-bottom: 9px;
+  font-size: 22px;
+  border-bottom: 1px solid var(--guide-border);
+}
+
+.full-guide-overlay .glass-panel-body h3 {
+  font-size: 17px;
+}
+
+.full-guide-overlay .glass-panel-body p,
+.full-guide-overlay .glass-panel-body ul,
+.full-guide-overlay .glass-panel-body ol {
+  margin: 0 0 1em;
+}
+
+.full-guide-overlay .glass-panel-body a {
+  color: #aeb9ff;
+  text-decoration: underline;
+  text-decoration-color: rgba(174, 185, 255, 0.4);
+  text-underline-offset: 3px;
+}
+
+.full-guide-overlay .glass-panel-body a:hover {
+  color: #d0d7ff;
+}
+
+.full-guide-overlay .glass-panel-body blockquote {
+  margin: 1.2em 0;
+  padding: 12px 16px;
+  color: #cbd3e4;
+  background: rgba(139, 156, 255, 0.07);
+  border-left: 3px solid var(--guide-accent);
+  border-radius: 0 10px 10px 0;
+}
+
+.full-guide-overlay .glass-panel-body pre {
+  max-width: 100%;
+  padding: 16px;
+  overflow-x: auto;
+  color: #e8ebf5;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--guide-border);
+  border-radius: 13px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.full-guide-overlay .glass-panel-body code {
+  padding: 2px 5px;
+  color: #c8d0ff;
+  background: rgba(139, 156, 255, 0.1);
+  border-radius: 5px;
+}
+
+.full-guide-overlay .glass-panel-body pre code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+
+.full-guide-overlay .glass-panel-body img,
+.full-guide-overlay .glass-panel-body video,
+.full-guide-overlay .glass-panel-body iframe {
+  max-width: 100%;
+  border-radius: 12px;
+}
+
+.full-guide-overlay .glass-panel-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.full-guide-overlay .glass-panel-body th,
+.full-guide-overlay .glass-panel-body td {
+  padding: 9px 12px;
+  border: 1px solid var(--guide-border);
+}
+
+.full-guide-overlay .glass-panel-body th {
+  color: #f3f4f6;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.full-guide-overlay .glass-panel-footer,
+.guide-content-editor-overlay .glass-panel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 16px 24px;
+  background: rgba(7, 11, 22, 0.34);
+  border-top: 1px solid var(--guide-border);
+}
+
+/* =========================================================
+   Редактор полного гайда
+   ========================================================= */
+
+.guide-content-editor-overlay > .glass-panel {
+  width: min(100%, 1080px);
+  height: min(850px, calc(100dvh - 48px));
+}
+
+.guide-content-editor-overlay .glass-panel-body {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+}
+
+#guide-content-textarea {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 280px;
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--guide-text);
+  background: rgba(4, 8, 18, 0.52);
+  border: 1px solid var(--guide-border);
+  border-radius: 13px;
+  outline: none;
+  resize: vertical;
+}
+
+#guide-content-textarea:focus {
+  border-color: rgba(139, 156, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(139, 156, 255, 0.1);
+}
+
+/* Контейнер редактора, если createEditor создаёт собственную оболочку */
+.guide-content-editor-overlay .glass-panel-body > * {
+  max-width: 100%;
+}
+
+.loader {
+  width: 28px;
+  height: 28px;
+  margin: 20px auto;
+  border: 3px solid rgba(255, 255, 255, 0.13);
+  border-top-color: var(--guide-accent);
+  border-radius: 50%;
+  animation: guide-spin 800ms linear infinite;
+}
+
+@keyframes guide-spin {
+  to { transform: rotate(360deg); }
+}
+
+.full-guide-overlay .error,
+.guide-content-editor-overlay .error {
+  color: #ff9aa8;
+}
+
+/* =========================================================
+   Адаптация под мобильные экраны
+   ========================================================= */
+
+@media (max-width: 700px) {
+  .guide-panel {
+    right: 10px;
+    bottom: 76px;
+    width: calc(100vw - 20px);
+    max-height: min(68dvh, 600px);
+    border-radius: 19px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+
+  .guide-content {
+    padding: 16px;
+    gap: 13px;
+  }
+
+  .guide-panel-header h2 {
+    font-size: 17px;
+  }
+
+  .guide-panel-actions {
+    gap: 8px;
+  }
+
+  .guide-panel-actions button {
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .full-guide-overlay,
+  .guide-content-editor-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .full-guide-overlay > .glass-panel,
+  .guide-content-editor-overlay > .glass-panel {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .full-guide-overlay .glass-panel-header,
+  .guide-content-editor-overlay .glass-panel-header {
+    padding: 16px 18px;
+  }
+
+  .full-guide-overlay .glass-panel-header h2,
+  .guide-content-editor-overlay .glass-panel-header h2 {
+    font-size: 17px;
+  }
+
+  .full-guide-overlay .glass-panel-body {
+    padding: 20px 18px;
+    font-size: 13px;
+  }
+
+  .full-guide-overlay .glass-panel-footer,
+  .guide-content-editor-overlay .glass-panel-footer {
+    justify-content: stretch;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .full-guide-overlay .glass-panel-footer button,
+  .guide-content-editor-overlay .glass-panel-footer button {
+    flex: 1 1 auto;
+  }
+
+  .guide-content-editor-overlay > .glass-panel {
+    height: 92dvh;
   }
 }
 
-.guide-panel {
-  animation: glassAppear 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+@media (max-width: 420px) {
+  .guide-panel-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-panel-actions .action-divider {
+    margin: 0;
+  }
+
+  .guide-bubble {
+    min-height: 42px;
+    padding: 8px 12px;
+  }
+
+  .bubble-title {
+    max-width: calc(100vw - 100px);
+  }
 }
 
-@keyframes float {
-  50% { transform: translateY(-8px); }
+@media (prefers-reduced-motion: reduce) {
+  .guide-bubble,
+  .guide-panel,
+  .full-guide-overlay,
+  .guide-content-editor-overlay,
+  .full-guide-overlay > .glass-panel,
+  .guide-content-editor-overlay > .glass-panel,
+  .guide-panel-actions button {
+    transition: none !important;
+  }
+
+  .loader {
+    animation-duration: 2s;
+  }
 }

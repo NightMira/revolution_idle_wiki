@@ -1,457 +1,350 @@
-import {
-  loadTree,
-  clearCache
-} from './data/tree_loader.js';
 
+import { api } from '../core/api.js';
+import { loadTree, clearCache } from './data/tree_loader.js';
 import { Renderer } from './renderer.js';
-import { Controls } from './controls.js';
 import { Selection } from './selection.js';
+import { Controls } from './controls.js';
 import { Animations } from './animations.js';
-
 import { GuidePanel } from './guide/guide_panel.js';
 import { FullGuideModal } from './guide/full_guide_modal.js';
 import { NodeEditor } from './guide/node_editor.js';
 import { GuideContentEditor } from './guide/guide_content_editor.js';
-
-import { ContextMenu } from './context_menu.js';
 import { ControlPanel } from './control_panel.js';
-
-import { api } from '../core/api.js';
-import {
-  withLoading,
-  showToast
-} from '../core/ui.js';
-
-import { debounce } from '../core/utils.js';
+import { ContextMenu } from './context_menu.js';
+import { showToast } from '../core/toast.js';
 import { confirmAction } from '../core/confirm.js';
+import { debounce } from '../core/utils.js';
 
 let treeData = null;
-
 let renderer = null;
+let miniRenderer = null;
 let controls = null;
 let selection = null;
-
 let guidePanel = null;
 let fullGuideModal = null;
 let nodeEditor = null;
 let guideContentEditor = null;
-
-let contextMenu = null;
 let controlPanel = null;
+let contextMenu = null;
 
 let initialized = false;
+let initializationPromise = null;
+let treeLoadPromise = null;
 
 async function init() {
-  if (initialized) {
-    return;
+  if (initialized) return;
+  if (initializationPromise) return initializationPromise;
+
+  initializationPromise = initializeApplication();
+
+  try {
+    await initializationPromise;
+  } catch (error) {
+    console.error('Ошибка инициализации карты:', error);
+    showToast('Не удалось инициализировать карту', 'error');
+  } finally {
+    initializationPromise = null;
+  }
+}
+
+async function initializeApplication() {
+  const mainSvg = document.getElementById('tree-svg');
+  const miniSvg = document.getElementById('mini-tree-svg');
+
+  if (!mainSvg) return;
+
+  const configEl = document.getElementById('tree-config');
+  const isAdmin = configEl?.dataset?.isAdmin === 'true';
+
+  renderer = new Renderer(mainSvg, { mode: 'main' });
+
+  controls = new Controls(
+    mainSvg,
+    renderer.viewport,
+    renderer.projection
+  );
+
+  if (miniSvg) {
+    miniRenderer = new Renderer(miniSvg, { mode: 'mini' });
   }
 
-  const svgEl =
-    document.getElementById('tree-svg');
+  contextMenu = new ContextMenu();
 
-  if (!svgEl) {
-    return;
-  }
+  guideContentEditor = new GuideContentEditor({
+    onSave: refreshTree,
+  });
 
-  initialized = true;
+  fullGuideModal = new FullGuideModal({
+    onEditGuide: (slug) => guideContentEditor.open(slug),
+    onProgressChanged: refreshTree,
+  });
 
-  renderer =
-    new Renderer(svgEl);
+  nodeEditor = new NodeEditor({
+    onSave: refreshTree,
+  });
 
-  controls =
-    new Controls(
-      svgEl,
-      renderer.viewport
-    );
+  guidePanel = new GuidePanel(
+    document.getElementById('guide-bubble-container'),
+    {
+      isAdmin,
 
-  contextMenu =
-    new ContextMenu();
+      onOpenFullGuide: (node) => fullGuideModal.open(node),
 
-  guideContentEditor =
-    new GuideContentEditor({
-      onSave: async () => {
-        clearCache();
-        await initTree();
-      },
-    });
+      onEdit: (node) => nodeEditor.open(node),
 
-  fullGuideModal =
-    new FullGuideModal({
-      onEditGuide: (slug) => {
-        guideContentEditor.open(slug);
-      },
+      onCreate: (data) => nodeEditor.open(null, data),
 
-      onProgressChanged: async () => {
-        clearCache();
-        await initTree();
-      },
-    });
+      onDelete: async (nodeId) => {
+        if (!(await confirmAction('Удалить ноду?'))) return;
 
-  nodeEditor =
-    new NodeEditor({
-      onSave: async (savedNode) => {
-        clearCache();
-
-        await initTree();
-
-        if (!savedNode || !selection) {
-          return;
+        try {
+          await api.deleteNode(nodeId);
+          await refreshTree();
+          showToast('Нода удалена', 'success');
+        } catch (error) {
+          console.error('Ошибка удаления ноды:', error);
+          showToast('Не удалось удалить ноду', 'error');
         }
+      },
 
-        const node =
-          treeData.nodes.find(
-            item => item.id === savedNode.id
-          );
+      onTogglePublish: async (nodeId, newState) => {
+        try {
+          await api.patch(`/wiki/nodes/${nodeId}/update/`, {
+            is_published: newState,
+          });
 
-        if (node) {
-          selection.selectNode(node);
+          await refreshTree();
+        } catch (error) {
+          console.error('Ошибка изменения публикации:', error);
+          showToast('Не удалось изменить публикацию', 'error');
         }
       },
-    });
 
-  guidePanel =
-    new GuidePanel(
-      document.getElementById('guide-panel'),
-      {
-        onOpenFullGuide: (node) => {
-          fullGuideModal.open(node);
-        },
-
-        onEdit: (node) => {
-          nodeEditor.open(node);
-        },
-
-        onCreate: (presets) => {
-          nodeEditor.open(
-            null,
-            presets
-          );
-        },
-
-        onDelete: async (nodeId) => {
-          const ok =
-            await confirmAction(
-              'Удалить ноду?'
-            );
-
-          if (!ok) {
-            return;
-          }
-
-          try {
-            await api.deleteNode(nodeId);
-
-            clearCache();
-
-            await initTree();
-
-            guidePanel.reset();
-
-            showToast(
-              'Нода удалена',
-              'success'
-            );
-          } catch (error) {
-            showToast(
-              error.message,
-              'error'
-            );
-          }
-        },
-
-        onTogglePublish:
-          async (nodeId, newState) => {
-            try {
-              await api.updateNode(
-                nodeId,
-                {
-                  is_published: newState,
-                }
-              );
-
-              const updatedNode =
-                treeData.nodes.find(
-                  node => node.id === nodeId
-                );
-
-              if (updatedNode) {
-                updatedNode.is_published =
-                  newState;
-
-                selection.updateNodes(
-                  treeData.nodes
-                );
-
-                renderer.drawNodes(
-                  treeData.nodes
-                );
-
-                guidePanel.updatePublishButton(
-                  newState
-                );
-              }
-
-              showToast(
-                newState
-                  ? 'Нода опубликована'
-                  : 'Нода скрыта',
-                'success'
-              );
-            } catch (error) {
-              showToast(
-                error.message,
-                'error'
-              );
-            }
-          },
-
-        onProgressChanged: async () => {
-          clearCache();
-          await initTree();
-        },
-      }
-    );
-
-  const controlPanelInstance =
-    new ControlPanel({
-      nodeEditor,
-    });
-
-  const hasControlAccess =
-    await controlPanelInstance.init();
-
-  if (hasControlAccess) {
-    controlPanel =
-      controlPanelInstance;
-  }
-
-  await initTree();
-
-  renderer.onNodeClick =
-    (node) => {
-      selection.selectNode(node);
-    };
-
-  renderer.onNodeContextMenu =
-    (node, x, y) => {
-      if (
-        contextMenu &&
-        typeof contextMenu.open === 'function'
-      ) {
-        contextMenu.open(
-          node,
-          x,
-          y
-        );
-      }
-    };
-
-  renderer.onBackgroundContextMenu =
-    (x, y) => {
-      if (
-        contextMenu &&
-        typeof contextMenu.openBackground === 'function'
-      ) {
-        contextMenu.openBackground(
-          x,
-          y
-        );
-      }
-    };
-
-  svgEl.addEventListener(
-    'click',
-    (event) => {
-      if (
-        !event.target.closest('.node')
-      ) {
-        selection.clear();
-      }
+      onProgressChanged: refreshTree,
     }
   );
 
-  document.addEventListener(
-    'keydown',
-    handleKeyDown
-  );
+  const controlPanelInstance = new ControlPanel({ nodeEditor });
+  const hasControlAccess = await controlPanelInstance.init();
 
-  initSearch();
-
-  initUrlNode();
-
-  controls.fit(
-    treeData.nodes
-  );
-}
-
-async function initTree() {
-  const container =
-    document.getElementById(
-      'tree-svg'
-    );
-
-  if (!container) {
-    return;
+  if (hasControlAccess) {
+    controlPanel = controlPanelInstance;
   }
 
-  treeData =
-    await withLoading(
-      container,
-      loadTree(),
-      {
-        errorMessage:
-          'Ошибка загрузки дерева',
-      }
-    );
+  renderer.onNodeClick = (node) => {
+    selection?.selectNode(node);
+  };
 
-  if (!selection) {
-    renderer.render(treeData);
-
-    selection =
-      new Selection(
-        renderer,
-        controls,
-        guidePanel,
-        treeData.nodes
-      );
-  } else {
-    selection.updateNodes(
-      treeData.nodes
-    );
-
-    renderer.drawOrbits(
-      treeData.orbits
-    );
-
-    renderer.drawLinks(
-      treeData.links
-    );
-
-    renderer.drawNodes(
-      treeData.nodes
-    );
-  }
-
-  controls.fit(
-    treeData.nodes
-  );
-}
-
-function handleKeyDown(event) {
-  if (event.key !== 'Escape') {
-    return;
-  }
-
-  guidePanel?.hide();
-  fullGuideModal?.close();
-  guideContentEditor?.close();
-
-  if (
-    contextMenu &&
-    typeof contextMenu.close === 'function'
-  ) {
-    contextMenu.close();
-  }
-}
-
-function initSearch() {
-  const searchInput =
-    document.getElementById(
-      'global-search'
-    );
-
-  if (!searchInput) {
-    return;
-  }
-
-  searchInput.addEventListener(
-    'input',
-    debounce(
-      async (event) => {
-        const query =
-          event.target.value.trim();
-
-        if (!query) {
-          Animations.clearSearch();
-          return;
-        }
-
-        try {
-          const results =
-            await api.get(
-              `/wiki/nodes/?search=${encodeURIComponent(
-                query
-              )}`
-            );
-
-          const ids =
-            results.map(
-              result => result.id
-            );
-
-          Animations.search(ids);
-
-          if (results.length) {
-            const firstId =
-              results[0].id;
-
-            const node =
-              treeData.nodes.find(
-                item =>
-                  item.id === firstId
-              );
-
-            if (node) {
-              controls.centerOn(node);
-            }
-          }
-        } catch (error) {
-          showToast(
-            'Ошибка поиска',
-            'error'
-          );
-        }
-      },
-      300
-    )
-  );
-}
-
-function initUrlNode() {
-  const urlParams =
-    new URLSearchParams(
-      window.location.search
-    );
-
-  const nodeSlug =
-    urlParams.get('node');
-
-  if (!nodeSlug || !treeData) {
-    return;
-  }
-
-  setTimeout(() => {
-    const node =
-      treeData.nodes.find(
-        item =>
-          item.slug === nodeSlug
-      );
-
-    if (!node) {
+  renderer.onNodeContextMenu = (node, x, y) => {
+    if (!isAdmin) {
+      contextMenu.show([], x, y);
       return;
     }
 
-    selection.selectNode(node);
+    const items = [
+      {
+        label: '✏️ Редактировать ноду',
+        action: () => nodeEditor.open(node),
+      },
+      {
+        label: '➕ Создать дочернюю',
+        action: () => nodeEditor.open(null, {
+          parent: node.id,
+          category: node.category?.id,
+          orbit: node.orbit?.id ?? node.orbit_id,
+          order: (node.order ?? 0) + 1,
+        }),
+      },
+      {
+        label: '🗑️ Удалить ноду',
+        action: async () => {
+          if (!(await confirmAction('Удалить ноду?'))) return;
 
-    history.replaceState(
-      null,
-      '',
-      window.location.pathname
-    );
-  }, 500);
+          try {
+            await api.deleteNode(node.id);
+            await refreshTree();
+          } catch (error) {
+            console.error('Ошибка удаления ноды:', error);
+            showToast('Не удалось удалить ноду', 'error');
+          }
+        },
+      },
+      {
+        label: node.is_published ? '👁️ Скрыть' : '👁️ Опубликовать',
+        action: async () => {
+          try {
+            await api.patch(`/wiki/nodes/${node.id}/update/`, {
+              is_published: !node.is_published,
+            });
+
+            await refreshTree();
+          } catch (error) {
+            console.error('Ошибка изменения публикации:', error);
+            showToast('Не удалось изменить публикацию', 'error');
+          }
+        },
+      },
+    ];
+
+    contextMenu.show(items, x, y);
+  };
+
+  mainSvg.addEventListener('click', handleBackgroundClick);
+  document.addEventListener('keydown', handleKeydown);
+
+  initSearch();
+
+  initialized = true;
+
+  try {
+    await initTree();
+    openNodeFromUrl();
+  } catch (error) {
+    initialized = false;
+    throw error;
+  }
 }
 
-document.addEventListener(
-  'DOMContentLoaded',
-  init
-);
+function handleBackgroundClick(event) {
+  if (!event.target.closest('.node')) {
+    selection?.clear();
+  }
+}
+
+function handleKeydown(event) {
+  if (event.key === 'Escape') {
+    guidePanel?.hide();
+    fullGuideModal?.close();
+    guideContentEditor?.close();
+    contextMenu?.hide?.();
+  }
+
+  const configEl = document.getElementById('tree-config');
+  const isAdmin = configEl?.dataset?.isAdmin === 'true';
+
+  if (
+    isAdmin &&
+    event.ctrlKey &&
+    event.key.toLowerCase() === 'n'
+  ) {
+    event.preventDefault();
+    nodeEditor?.open();
+  }
+}
+
+async function initTree() {
+  if (treeLoadPromise) {
+    return treeLoadPromise;
+  }
+
+  treeLoadPromise = (async () => {
+    const nextTreeData = await loadTree();
+
+    if (!nextTreeData || !Array.isArray(nextTreeData.nodes)) {
+      throw new Error('Получены некорректные данные дерева');
+    }
+
+    treeData = nextTreeData;
+
+    renderer.render(treeData);
+    miniRenderer?.render(treeData);
+
+    if (!selection) {
+      selection = new Selection(
+        renderer,
+        controls,
+        guidePanel,
+        treeData.nodes,
+        treeData.links
+      );
+    } else {
+      selection.updateNodes(treeData.nodes, treeData.links);
+    }
+
+    controls.fit(treeData.nodes);
+  })();
+
+  try {
+    await treeLoadPromise;
+  } finally {
+    treeLoadPromise = null;
+  }
+
+  return treeData;
+}
+
+async function refreshTree() {
+  clearCache();
+  await initTree();
+}
+
+function initSearch() {
+  const searchInput = document.getElementById('global-search');
+
+  if (!searchInput) return;
+
+  searchInput.addEventListener(
+    'input',
+    debounce(async (event) => {
+      const query = event.target.value.trim();
+
+      if (!query) {
+        Animations.clearSearch(renderer?.layers);
+        return;
+      }
+
+      try {
+        const response = await api.get(
+          `/wiki/nodes/?search=${encodeURIComponent(query)}`
+        );
+
+        const results = Array.isArray(response)
+          ? response
+          : response?.results ?? response?.nodes ?? [];
+
+        const resultIds = results.map((node) => node.id);
+
+        Animations.search(resultIds, renderer?.layers);
+
+        if (results.length) {
+          const firstResult = treeData?.nodes.find(
+            (node) => node.id === results[0].id
+          );
+
+          if (firstResult) {
+            controls.centerOn(firstResult);
+          }
+        }
+      } catch (error) {
+        console.error('Ошибка поиска:', error);
+        showToast('Не удалось выполнить поиск', 'error');
+      }
+    }, 300)
+  );
+}
+
+function openNodeFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get('node');
+
+  if (!slug || !treeData) return;
+
+  const node = treeData.nodes.find((item) => item.slug === slug);
+
+  if (!node) return;
+
+  selection?.selectNode(node);
+
+  params.delete('node');
+
+  const query = params.toString();
+  const nextUrl = [
+    window.location.pathname,
+    query ? `?${query}` : '',
+    window.location.hash,
+  ].join('');
+
+  history.replaceState(null, '', nextUrl);
+}
+
+document.addEventListener('DOMContentLoaded', init);

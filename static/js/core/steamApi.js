@@ -1,103 +1,53 @@
-// static/js/core/steamApi.js
-
 import { api } from './api.js';
 
+const BASE = '/steam';
+
 class SteamApiClient {
-  /**
-   * Начать авторизацию через Steam.
-   *
-   * Для login:
-   *   /core/steam/login/
-   *
-   * Для привязки:
-   *   /core/steam/link/
-   */
-  login() {
-    window.location.href = '/steam/login/';
+  login(next = '') {
+    const url = new URL('/steam/login/', window.location.origin);
+    if (next) url.searchParams.set('next', next);
+    window.location.href = url.pathname + url.search;
   }
 
-  link() {
-    window.location.href = '/steam/link/';
+  link(next = window.location.pathname) {
+    this.login(next);
   }
 
-  /**
-   * Отвязать Steam от текущего пользователя.
-   */
   unlink() {
-    return api.delete('/core/steam/link/');
+    return api.delete(`${BASE}/unlink/`);
   }
 
-  /**
-   * Получить состояние Steam-привязки текущего пользователя.
-   */
   getConnection() {
-    return api.get('/core/steam/');
+    return api.get(`${BASE}/connection/`);
   }
 
-  /**
-   * Получить Steam-профиль текущего пользователя.
-   */
   getProfile() {
-    return api.get('/core/steam/profile/');
+    return api.get(`${BASE}/profile/`);
   }
 
-  /**
-   * Получить список достижений текущего пользователя.
-   *
-   * В ответе:
-   * {
-   *   game: {...},
-   *   achievements: [...]
-   * }
-   */
   getAchievements(params = {}) {
-    const query = new URLSearchParams(params).toString();
-
-    return api.get(
-      `/core/steam/achievements/${query ? `?${query}` : ''}`
-    );
+    const q = new URLSearchParams(params).toString();
+    return api.get(`${BASE}/achievements/${q ? `?${q}` : ''}`);
   }
 
-  /**
-   * Принудительно синхронизировать Steam-профиль
-   * и достижения.
-   */
   refreshAchievements() {
-    return api.post('/core/steam/refresh/');
+    return api.post(`${BASE}/refresh/`);
   }
 
-  /**
-   * Получить список игр пользователя.
-   */
   getOwnedGames(params = {}) {
-    const query = new URLSearchParams(params).toString();
-
-    return api.get(
-      `/core/steam/games/${query ? `?${query}` : ''}`
-    );
+    const q = new URLSearchParams(params).toString();
+    return api.get(`${BASE}/games/${q ? `?${q}` : ''}`);
   }
 
-  /**
-   * Недавно запущенные игры.
-   */
   getRecentlyPlayedGames(params = {}) {
-    const query = new URLSearchParams(params).toString();
-
-    return api.get(
-      `/core/steam/games/recent/${query ? `?${query}` : ''}`
-    );
+    const q = new URLSearchParams(params).toString();
+    return api.get(`${BASE}/games/recent/${q ? `?${q}` : ''}`);
   }
 
-  /**
-   * Steam Level.
-   */
   getSteamLevel() {
-    return api.get('/core/steam/level/');
+    return api.get(`${BASE}/level/`);
   }
 
-  /**
-   * Проверка подключения Steam.
-   */
   async isConnected() {
     try {
       const data = await this.getConnection();

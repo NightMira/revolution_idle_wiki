@@ -1,0 +1,214 @@
+
+/* ============================================
+   css/tree/bubbles.css
+   Единый стиль бабблов
+   ============================================ */
+
+.bubble-bar {
+    position: fixed;
+    z-index: 200;
+    left: 50%;
+    bottom: calc(45px + var(--safe-bottom, 0px));
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bubble-gap, 12px);
+
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    transform: translateX(-50%);
+    isolation: isolate;
+    font-family: var(--font-main);
+}
+
+#guide-bubble-container,
+#control-bubble-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.guide-bubble,
+.control-bubble {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    box-sizing: border-box;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: var(--bubble-size, 54px);
+    max-width: calc(100vw - 32px);
+    padding: 9px 16px;
+
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+
+    background:
+        linear-gradient(145deg, var(--glass-highlight), transparent 55%),
+        var(--glass-bg);
+
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    box-shadow: var(--glass-shadow);
+
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        transform 220ms ease,
+        background-color 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        color 220ms ease;
+}
+
+.guide-bubble::before,
+.control-bubble::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+
+    background: linear-gradient(
+        135deg,
+        var(--glass-highlight),
+        transparent 55%
+    );
+
+    opacity: 0.7;
+    transition: opacity 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .guide-bubble:hover,
+    .control-bubble:hover {
+        transform: translateY(-2px);
+        border-color: var(--glass-border);
+        box-shadow: var(--shadow, var(--glass-shadow));
+    }
+
+    .guide-bubble:hover::before,
+    .control-bubble:hover::before {
+        opacity: 1;
+    }
+}
+
+.guide-bubble:active,
+.control-bubble:active {
+    transform: scale(0.97);
+}
+
+.guide-bubble:focus-visible,
+.control-bubble:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.bubble-icon {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    color: var(--text-primary);
+
+    background: color-mix(
+        in srgb,
+        var(--accent) 30%,
+        var(--glass-bg)
+    );
+
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+
+    transition:
+        transform 220ms ease,
+        box-shadow 220ms ease;
+}
+
+.bubble-icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    stroke: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .guide-bubble:hover .bubble-icon,
+    .control-bubble:hover .bubble-icon {
+        transform: scale(1.06);
+        box-shadow: 0 0 12px var(--accent-glow);
+    }
+}
+
+.bubble-title {
+    display: block;
+    min-width: 0;
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+    .bubble-bar {
+        bottom: calc(12px + var(--safe-bottom, 0px));
+        gap: 8px;
+        max-width: calc(100vw - 24px);
+    }
+
+    .guide-bubble,
+    .control-bubble {
+        min-height: 48px;
+        gap: 8px;
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .bubble-icon {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .bubble-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .bubble-title {
+        max-width: 125px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-bubble,
+    .control-bubble,
+    .bubble-icon,
+    .guide-bubble::before,
+    .control-bubble::before {
+        transition: none;
+        animation: none;
+    }
+}

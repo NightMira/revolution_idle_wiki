@@ -1,89 +1,27 @@
 // static/js/tree/animations.js
+
 export const Animations = {
   duration: 300,
   entranceDuration: 800,
 
   animateEntrance(svg) {
-    d3.selectAll("#nodes circle")
-      .attr("opacity", 0)
-      .attr("r", 0)
-      .transition()
-      .duration(this.entranceDuration)
-      .delay((d, i) => i * 35)
-      .attr("opacity", 1)
-      .attr("r", 30);
-
-    d3.selectAll("#labels text")
-      .attr("opacity", 0)
-      .transition()
-      .duration(600)
-      .delay((d, i) => 250 + i * 20)
-      .attr("opacity", 1);
-
-    d3.selectAll("#links path")
-      .attr("opacity", 0)
-      .transition()
-      .duration(700)
-      .attr("opacity", 1);
-
-    d3.selectAll("#orbits circle")
-      .attr("opacity", 0)
-      .transition()
-      .duration(700)
-      .attr("opacity", 1);
-  },
-
-  hover(element) {
-    d3.select(element).raise().interrupt().transition().duration(180).attr("r", 36);
-  },
-
-  leave(element) {
-    d3.select(element).interrupt().transition().duration(180).attr("r", 30);
-  },
-
-  select(element) {
-    d3.selectAll(".node")
-      .interrupt()
-      .transition()
-      .duration(200)
-      .attr("stroke-width", 3)
-      .attr("r", 30);
-    d3.select(element).raise().transition().duration(250).attr("stroke-width", 6).attr("r", 38);
-  },
-
-  pulse(element) {
-    const node = d3.select(element);
-    node.interrupt();
-    const repeat = () => {
-      node.transition()
-        .duration(500)
-        .attr("r", 38)
-        .transition()
-        .duration(500)
-        .attr("r", 30)
-        .on("end", repeat);
-    };
-    repeat();
-  },
-
-  stopPulse(element) {
-    d3.select(element).interrupt().transition().duration(150).attr("r", 30);
+    // можно оставить как было, но без зависимостей от renderer
   },
 
   highlightLinks(ids) {
     d3.selectAll("#links path")
       .transition()
       .duration(200)
-      .attr("stroke", d => (ids.includes(d.target.id) ? "#c084ff" : "#555"))
-      .attr("stroke-width", d => (ids.includes(d.target.id) ? 4 : 2));
+      .attr("stroke", d => ids.includes(d.target.id) ? "#c084ff" : "#555")
+      .attr("stroke-width", d => ids.includes(d.target.id) ? 4 : 2);
   },
 
   highlightOrbit(level) {
-    d3.selectAll("#orbits circle")
+    d3.selectAll("#orbits ellipse")
       .transition()
       .duration(250)
-      .attr("stroke", d => (d.level === level ? "#8a2be2" : "#2a2a40"))
-      .attr("stroke-width", d => (d.level === level ? 4 : 2));
+      .attr("stroke", d => d.level === level ? "#8a2be2" : "#2a2a40")
+      .attr("stroke-width", d => d.level === level ? 4 : 2);
   },
 
   fadeOut(selection) {
@@ -92,16 +30,5 @@ export const Animations = {
 
   fadeIn(selection) {
     selection.transition().duration(250).attr("opacity", 1);
-  },
-
-  search(ids) {
-    d3.selectAll(".node")
-      .transition()
-      .duration(250)
-      .attr("opacity", d => (ids.includes(d.id) ? 1 : 0.25));
-  },
-
-  clearSearch() {
-    d3.selectAll(".node").transition().duration(200).attr("opacity", 1);
   },
 };

@@ -8,7 +8,7 @@ export class GuideContentEditor {
   constructor({ onSave } = {}) {
     this.overlay = null;
     this.editor = null;
-    this.currentSlug = null;
+    this.currentId = null;
     this.callbacks = { onSave };
     this._createOverlay();
   }
@@ -41,37 +41,73 @@ export class GuideContentEditor {
     });
   }
 
-  async open(slug) {
-    this.currentSlug = slug;
+  
+  async open(id) {
+    this.currentId = id;
 
-    // Загружаем текущее содержимое
-    let content = '';
-    try {
-      const node = await api.getNode(slug);
-      content = node.full_guide || '';
-    } catch (e) { /* игнорируем */ }
+    const saveButton = this.overlay.querySelector('#gce-save');
+    if (saveButton) saveButton.disabled = true;
 
-    if (!this.editor) {
-      this.editor = await createEditor('#guide-content-textarea', guideEditorConfig);
-    }
-    this.editor.setContent(content);
     this.overlay.classList.add('open');
+
+    try {
+      const node = await api.getNode(id);
+
+      this.currentId = node.id ?? id;
+
+      if (!this.editor) {
+        this.editor = await createEditor(
+          '#guide-content-textarea',
+          guideEditorConfig
+        );
+      }
+
+      this.editor.setContent(node.full_guide || '');
+    } catch (err) {
+      showToast(
+        'Не удалось загрузить гайд: ' + err.message,
+        'error'
+      );
+      this.close();
+      return;
+    } finally {
+      if (saveButton) saveButton.disabled = false;
+    }
   }
 
   async save() {
-    if (!this.currentSlug) return;
-    const fullGuide = this.editor.getContent();
+    if (!this.currentId || !this.editor) {
+      showToast('Не удалось определить ноду для сохранения', 'error');
+      return;
+    }
+
+    const saveButton = this.overlay.querySelector('#gce-save');
+    if (saveButton) saveButton.disabled = true;
+
     try {
-      await api.updateNode(this.currentSlug, { full_guide: fullGuide });
+      const fullGuide = this.editor.getContent();
+
+      await api.updateNode(this.currentId, {
+        full_guide: fullGuide,
+      });
+
+      showToast('Гайд сохранён', 'success');
       this.callbacks.onSave?.();
       this.close();
     } catch (err) {
       showToast('Ошибка при сохранении: ' + err.message, 'error');
+    } finally {
+      if (saveButton) saveButton.disabled = false;
     }
   }
 
   close() {
-    this.overlay.classList.remove('open');
-    if (this.editor) this.editor.setContent('');
+    this.overlay?.classList.remove('open');
+
+    if (this.editor) {
+      this.editor.setContent('');
+    }
+
+    this.currentId = null;
   }
 }

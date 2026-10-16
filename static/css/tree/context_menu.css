@@ -1,27 +1,70 @@
+/* ============================================
+   css/tree/context_menu.css
+   Контекстное меню ноды
+   ============================================ */
+
 .context-menu {
-  position: fixed;
-  background: #1a1a2e;
-  border: 1px solid #2a2a40;
-  border-radius: 8px;
-  padding: 0.5rem 0;
-  z-index: 1000;
-  min-width: 180px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    position: fixed;
+    z-index: 1000;
+
+    min-width: 180px;
+    max-width: min(280px, calc(100vw - 16px));
+    max-height: min(70vh, 480px);
+
+    padding: 0.4rem 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    color: #ddd;
+    background: #1a1a2e;
+
+    border: 1px solid #2a2a40;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.context-menu.hidden {
+    display: none !important;
 }
 
 .context-menu-item {
-  display: block;
-  width: 100%;
-  padding: 0.6rem 1.2rem;
-  background: none;
-  border: none;
-  color: #ccc;
-  text-align: left;
-  font-size: 0.9rem;
-  cursor: pointer;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+
+    padding: 0.65rem 1.2rem;
+
+    color: #ccc;
+    text-align: left;
+    font: inherit;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 }
 
-.context-menu-item:hover {
-  background: #8a2be2;
-  color: #fff;
+.context-menu-item:hover,
+.context-menu-item:focus-visible {
+    color: #fff;
+    background: #8a2be2;
+    outline: none;
+}
+
+.context-menu-item:disabled {
+    color: #666;
+    cursor: not-allowed;
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .context-menu-item {
+        transition: none;
+    }
 }

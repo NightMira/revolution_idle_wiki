@@ -1,114 +1,87 @@
-// static/js/profile/posts.js
 import { api } from '../core/api.js';
-import { createEditor, removeEditor } from '../core/editor.js';
+import { createEditor } from '../core/editor.js';
 import { profileEditorConfig } from '../editors/profile.js';
 import { showToast } from '../core/ui.js';
 import { formatPostDate } from '../core/utils.js';
 import { confirmAction } from '../core/confirm.js';
-import { userPermissions } from '../core/user_permissions.js'
+import { userPermissions } from '../core/user_permissions.js';
 
 export class ProfilePosts {
-  constructor(containerEl, username, isOwner = false) {
+  constructor(containerEl, { username, currentUser = '', isOwner = false } = {}) {
     this.container = containerEl;
     this.username = username;
+    this.currentUser = currentUser;
     this.isOwner = isOwner;
-    this.isModerator = userPermissions.canModeratePosts();
+    this.isModerator = userPermissions.canModeratePosts?.() ?? false;
     this.editor = null;
     this.editingId = null;
-    this._bindGlobalEvents();
+    this._bindEvents();
   }
 
   async init() {
     await this.loadPosts();
   }
 
-  // ------------------------------------------------------
-  // Загрузка постов
-  // ------------------------------------------------------
   async loadPosts() {
     const listEl = this.container.querySelector('#posts-list');
     if (!listEl) return;
 
     listEl.innerHTML = '<div class="loader"></div>';
+
     try {
       const posts = await api.getProfilePosts(this.username);
-      listEl.innerHTML = '';
-      posts.forEach(post => {
-        listEl.insertAdjacentHTML('beforeend', this._renderPost(post));
-      });
+      listEl.innerHTML = (posts || []).map((post) => this._renderPost(post)).join('');
     } catch (err) {
-      listEl.innerHTML = `<p class="error">Ошибка загрузки: ${err.message}</p>`;
-      showToast("Ошибка загрузки постов: ${err.message}", "error");
+      listEl.innerHTML = `<p class="error">Ошибка загрузки: ${this._escape(err.message)}</p>`;
+      showToast(`Ошибка загрузки постов: ${err.message}`, 'error');
     }
   }
 
-  // ------------------------------------------------------
-  // HTML одного поста
-  // ------------------------------------------------------
   _renderPost(post) {
-    const canEdit =
-      post.author === this.currentUser;
-    const canDelete = 
-      post.author === this.currentUser ||
-      this.isOwner ||
-      this.isModerator;
-
-    // Аватар: если есть URL, используем его, иначе генерируем через ui-avatars
-    const avatarUrl = post.avatar
-      ? post.avatar
-      : `https://ui-avatars.com/api/?name=${encodeURIComponent(post.author)}&background=8a2be2&color=fff`;
+    const author = post.author || post.author_username || '';
+    const canEdit = author === this.currentUser;
+    const canDelete = canEdit || this.isOwner || this.isModerator;
+    const avatarUrl =
+      post.avatar ||
+      `https://ui-avatars.com/api/?name=${encodeURIComponent(author)}&background=8a2be2&color=fff`;
 
     return `
-      <article class="post">
+      <article class="post" data-post-id="${post.id}">
         <header class="post-header">
-          <div class="post-user" data-user-mention="${post.author}">
-            <img class="post-avatar" src="${avatarUrl}" alt="">
+          <div class="post-user" data-user-mention="${this._escape(author)}">
+            <img class="post-avatar" src="${this._escape(avatarUrl)}" alt="">
             <div class="post-user-info">
-              <div class="post-name">${post.author}</div>
-              <div class="post-group">${post.group || ''}</div>
+              <div class="post-name">${this._escape(author)}</div>
+              <div class="post-group">${this._escape(post.group || '')}</div>
             </div>
           </div>
           <div class="post-date">${formatPostDate(post.created_at)}</div>
         </header>
-        <div class="post-content">${post.content}</div>
+        <div class="post-content">${post.content || ''}</div>
         <footer class="post-footer">
-          ${canEdit ? `<button class="secondary-btn edit-post" data-id="${post.id}">Редактировать</button>` : ``}
-          ${canDelete ? `<button class="secondary-btn delete-post" data-id="${post.id}">Удалить</button>` : ``}
+          ${canEdit ? `<button type="button" class="secondary-btn edit-post" data-id="${post.id}">Редактировать</button>` : ''}
+          ${canDelete ? `<button type="button" class="secondary-btn delete-post" data-id="${post.id}">Удалить</button>` : ''}
         </footer>
       </article>
     `;
   }
 
-  // ------------------------------------------------------
-  // События (клики по кнопкам)
-  // ------------------------------------------------------
-  _bindGlobalEvents() {
+  _bindEvents() {
     this.container.addEventListener('click', async (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
 
-      if (btn.matches('#create-post-btn')) {
-        await this.openEditor();
-      } else if (btn.matches('.publish-post')) {
-        await this.publish();
-      } else if (btn.matches('.cancel-post')) {
-        this.closeEditor();
-      } else if (btn.matches('.edit-post')) {
-        await this.edit(btn.dataset.id);
-      } else if (btn.matches('.delete-post')) {
-        await this.remove(btn.dataset.id);
-      }
+      if (btn.matches('#create-post-btn')) await this.openEditor();
+      else if (btn.matches('.publish-post')) await this.publish();
+      else if (btn.matches('.cancel-post')) this.closeEditor();
+      else if (btn.matches('.edit-post')) await this.edit(btn.dataset.id);
+      else if (btn.matches('.delete-post')) await this.remove(btn.dataset.id);
     });
   }
 
-  // ------------------------------------------------------
-  // Редактор
-  // ------------------------------------------------------
   async openEditor(content = '') {
-    const btn = this.container.querySelector('#create-post-btn');
-    if (btn) btn.classList.add('hidden');
-    const editorArea = this.container.querySelector('#post-editor');
-    if (editorArea) editorArea.classList.remove('hidden');
+    this.container.querySelector('#create-post-btn')?.classList.add('hidden');
+    this.container.querySelector('#post-editor')?.classList.remove('hidden');
 
     if (!this.editor) {
       this.editor = await createEditor('.profile-editor', profileEditorConfig);
@@ -121,16 +94,11 @@ export class ProfilePosts {
 
   closeEditor() {
     this.editingId = null;
-    const btn = this.container.querySelector('#create-post-btn');
-    if (btn) btn.classList.remove('hidden');
-    const editorArea = this.container.querySelector('#post-editor');
-    if (editorArea) editorArea.classList.add('hidden');
-    if (this.editor) this.editor.setContent('');
+    this.container.querySelector('#create-post-btn')?.classList.remove('hidden');
+    this.container.querySelector('#post-editor')?.classList.add('hidden');
+    this.editor?.setContent('');
   }
 
-  // ------------------------------------------------------
-  // Публикация
-  // ------------------------------------------------------
   async publish() {
     if (!this.editor) return;
     const content = this.editor.getContent();
@@ -138,9 +106,9 @@ export class ProfilePosts {
 
     try {
       if (this.editingId) {
-        await api.updatePost(this.editingId, {content});
+        await api.updatePost(this.editingId, { content });
       } else {
-        await api.createPost({content});
+        await api.createPost({ content });
       }
       this.closeEditor();
       await this.loadPosts();
@@ -149,22 +117,16 @@ export class ProfilePosts {
     }
   }
 
-  // ------------------------------------------------------
-  // Редактирование существующего поста
-  // ------------------------------------------------------
   async edit(id) {
     try {
       const post = await api.getPost(id);
       this.editingId = id;
       await this.openEditor(post.content);
-    } catch (err) {
+    } catch {
       showToast('Не удалось загрузить пост', 'error');
     }
   }
 
-  // ------------------------------------------------------
-  // Удаление поста
-  // ------------------------------------------------------
   async remove(id) {
     const ok = await confirmAction('Удалить пост?');
     if (!ok) return;
@@ -174,5 +136,13 @@ export class ProfilePosts {
     } catch (err) {
       showToast(err.message, 'error');
     }
+  }
+
+  _escape(value) {
+    return String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
   }
 }

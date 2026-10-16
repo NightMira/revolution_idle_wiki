@@ -36,10 +36,16 @@ export class FullGuideModal {
     this.overlay.addEventListener('click', e => {
       if (e.target === this.overlay) this.close();
     });
-    this.overlay.querySelector('#fg-edit').onclick = () => {
-      this.onEditGuide?.(this.currentNode?.slug);
+    this._get('#fg-edit')?.addEventListener('click', () => {
+      if (!this.currentNode?.id) return;
+
+      this.onEditGuide?.(this.currentNode.id);
       this.close();
-    };
+    });
+  }
+
+  _get(selector) {
+    return this.overlay?.querySelector(selector) ?? null;
   }
 
   async open(node) {
@@ -50,13 +56,13 @@ export class FullGuideModal {
     }
     this.currentNode = node;
 
-    document.getElementById('fg-title').textContent = node.title;
-    const body = document.getElementById('fg-body');
+    this._get('#fg-title').textContent = node.title || 'Без названия';
+    const body = this._get('#fg-body');
     body.innerHTML = '<div class="loader"></div>';
 
     // Загружаем полный гайд
     try {
-      const data = await api.getNode(node.slug);
+      const data = await api.getNode(node.id);
       body.innerHTML = data.full_guide || '<p style="color: #888;">Полный гайд отсутствует.</p>';
     } catch (err) {
       body.innerHTML = `<p class="error">Ошибка загрузки: ${err.message}</p>`;
@@ -64,7 +70,7 @@ export class FullGuideModal {
 
     // Проверяем статус завершения и избранного
     const [progressRes, favsRes] = await Promise.allSettled([
-      api.isCompleteNode(node.slug),
+      api.isCompleteNode(node.id),
       api.getFavorites()
     ]);
 
@@ -74,12 +80,12 @@ export class FullGuideModal {
       : false;
 
     // Кнопка завершения
-    const completeBtn = document.getElementById('fg-complete');
+    const completeBtn = this._get('#fg-complete')
     completeBtn.textContent = isCompleted ? '✓ Завершено' : '✅ Завершить';
     completeBtn.disabled = isCompleted;
     completeBtn.onclick = async () => {
       try {
-        await api.completeNode(node.slug);
+        await api.completeNode(node.id);
         completeBtn.textContent = '✓ Завершено';
         completeBtn.disabled = true;
         showToast('Нода завершена', 'success');
@@ -90,16 +96,16 @@ export class FullGuideModal {
     };
 
     // Кнопка избранного
-    const favBtn = document.getElementById('fg-favorite');
+    const favBtn = this._get('#fg-favorite')
     favBtn.textContent = isFav ? '⭐ В избранном' : '⭐ В избранное';
     favBtn.onclick = async () => {
       const newIsFav = favBtn.textContent.includes('В избранном');
       try {
         if (newIsFav) {
-          await api.deleteFavorite(node.slug);
+          await api.deleteFavorite(node.id);
           favBtn.textContent = '⭐ В избранное';
         } else {
-          await api.addFavorite(node.slug);
+          await api.addFavorite(node.id);
           favBtn.textContent = '⭐ В избранном';
         }
       } catch (err) {

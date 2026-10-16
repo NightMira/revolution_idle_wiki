@@ -1,7 +1,28 @@
-// static/js/profile/profile_app.js
 import { ProfilePosts } from './posts.js';
-import { initAchievements } from './achievements.js';
-import { initProgressBar } from './stats.js';
+import { initProgressBar, initProgressRings } from './stats.js';
+import { initMiniTree } from './mini_tree.js';
+import { SteamProfile } from './steam_profile.js';
+
+function initAnimations() {
+  const cards = document.querySelectorAll('.profile-card, .achievement-card');
+  if (!('IntersectionObserver' in window)) {
+    cards.forEach((card) => card.classList.add('visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.08 }
+  );
+
+  cards.forEach((card) => observer.observe(card));
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('profile-root');
@@ -11,20 +32,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentUser = root.dataset.currentUser || '';
   const isOwner = root.dataset.isOwner === 'true';
 
-  // Прогресс-бар (если есть)
   initProgressBar();
-
-  // Ачивки (если на странице есть категории)
-  if (document.querySelector('.achievement-category')) {
-    initAchievements();
+  initProgressRings();
+  initAnimations();
+  if (document.getElementById('mini-tree-container')) {
+    initMiniTree();
   }
 
-  // Стена (если есть контейнер)
-  const wallContainer = document.getElementById('profile-wall');
-  if (wallContainer) {
-    const posts = new ProfilePosts(wallContainer, username, isOwner);
-    // Прокидываем дополнительные данные
-    posts.currentUser = currentUser;
-    posts.init();
+  const steamRoot = document.querySelector('#steam-profile');
+  if (steamRoot) {
+    new SteamProfile(steamRoot).init();
+  }
+
+  const wall = document.getElementById('profile-wall');
+  if (wall) {
+    new ProfilePosts(wall, { username, currentUser, isOwner }).init();
   }
 });

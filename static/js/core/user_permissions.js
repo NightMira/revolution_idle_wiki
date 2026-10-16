@@ -12,8 +12,8 @@ class UserPermissions {
     return result;
   }
 
-  can(perm) {
-    return this.cache[perm] || false;
+  async can(perm) {
+    return await this._check(perm);
   }
 
   // Удобные обёртки, повторяющие методы PermissionsService

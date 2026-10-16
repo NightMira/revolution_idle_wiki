@@ -37,11 +37,15 @@ class PermissionsService:
         return perms
 
     @staticmethod
+    def get_all_permission_choices():
+        return PERMISSION_CHOICES
+
+    @staticmethod
     def has_perm(user, perm):
         """Проверить наличие права, учитывая суперпользователя."""
         if not user.is_authenticated:
             return False
-        if user.is_superuser:
+        if user.is_staffed:
             return True
         return perm in PermissionsService.get_all_permissions(user)
 
@@ -60,7 +64,7 @@ class PermissionsService:
 
     @staticmethod
     def can_access_admin(user):
-        return PermissionsService.has_perm(user, 'core.manage_users') or user.is_superuser
+        return PermissionsService.has_perm(user, 'core.manage_users')
 
     @staticmethod
     def can_moderate_posts(user):

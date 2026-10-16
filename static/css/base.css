@@ -9,9 +9,9 @@
     --text-primary: #ffffff;
     --text-secondary: #a0a0b8;
 
-    --accent: #8a2be2;
-    --accent-hover: #9d4dff;
-    --accent-glow: rgba(138, 43, 226, 0.45);
+    --accent: #575757;
+    --accent-hover: #424242;
+    --accent-glow: rgba(58, 58, 58, 0.45);
 
     --border: rgba(255, 255, 255, 0.08);
     --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
@@ -25,6 +25,40 @@
     /* Для Safari */
     --safe-top: env(safe-area-inset-top);
     --safe-bottom: env(safe-area-inset-bottom);
+
+    /* Производные переменные стеклянного интерфейса */
+    --glass-bg: color-mix(
+        in srgb,
+        var(--bg-primary) 68%,
+        transparent
+    );
+
+    --glass-bg-hover: color-mix(
+        in srgb,
+        var(--bg-secondary) 76%,
+        transparent
+    );
+
+    --glass-border: color-mix(
+        in srgb,
+        var(--text-primary) 16%,
+        transparent
+    );
+
+    --glass-highlight: color-mix(
+        in srgb,
+        var(--text-primary) 10%,
+        transparent
+    );
+
+    --glass-shadow:
+        0 12px 36px color-mix(in srgb, var(--bg-primary) 45%, transparent),
+        inset 0 1px 0 var(--glass-highlight);
+
+    --glass-blur: 28px;
+
+    --bubble-size: 54px;
+    --bubble-gap: 12px;
 }
 
 
@@ -45,8 +79,8 @@ body::before{
     z-index:-1;
 
     background:
-        radial-gradient(circle at 20% 20%, rgba(138,43,226,.10), transparent 40%),
-        radial-gradient(circle at 80% 10%, rgba(0,123,255,.08), transparent 35%),
+        radial-gradient(circle at 20% 20%, rgba(196, 196, 196, 0.1), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(131, 131, 131, 0.08), transparent 35%),
         linear-gradient(180deg,#0a0a0f,#050507);
 
 }

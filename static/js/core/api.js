@@ -59,7 +59,7 @@ class ApiClient {
 
   // ---------- Wiki: дерево и ноды ----------
   getTree()       { return this.get('/wiki/tree/'); }
-  getNode(slug)   { return this.get(`/wiki/nodes/${slug}/`); }
+  getNode(id)   { return this.get(`/wiki/nodes/${id}/`); }
   getNodes()      { return this.get('/wiki/nodes/'); }
   createNode(data){ return this.post('/wiki/nodes/create/', data); }
   updateNode(id, data) { return this.patch(`/wiki/nodes/${id}/`, data); }
@@ -78,14 +78,14 @@ class ApiClient {
   deleteCategory(id) { return this.delete(`/wiki/categories/${id}/`); }
 
   // ---------- Wiki: прогресс ----------
-  isCompleteNode(slug) { return this.get(`/wiki/progress/${slug}/complete/`).then(data => data.completed || false); }
-  completeNode(slug)   { return this.post(`/wiki/progress/${slug}/complete/`); }
-  undoCompleteNode(slug) { return this.delete(`/wiki/progress/${slug}/complete/`); }
+  isCompleteNode(id) { return this.get(`/wiki/progress/${id}/complete/`).then(data => data.completed || false); }
+  completeNode(id)   { return this.post(`/wiki/progress/${id}/complete/`); }
+  undoCompleteNode(id) { return this.delete(`/wiki/progress/${id}/complete/`); }
 
   // ---------- Wiki: избранное ----------
   getFavorites() { return this.get('/wiki/favorites/'); }
-  addFavorite(slug) { return this.post(`/wiki/favorites/${slug}/`); }
-  removeFavorite(slug) { return this.delete(`/wiki/favorites/${slug}/`); }
+  addFavorite(id) { return this.post(`/wiki/favorites/${id}/`); }
+  removeFavorite(id) { return this.delete(`/wiki/favorites/${id}/`); }
 
   // ---------- Wiki: достижения ----------
   getAchievements()   { return this.get('/wiki/achievements/list/'); }
