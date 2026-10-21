@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 
 class UserGroup(models.Model):
@@ -13,7 +14,6 @@ class UserGroup(models.Model):
         related_name="user_groups",
         verbose_name=_("Иконка"),
     )
-    permissions = models.JSONField(default=list, blank=True, verbose_name=_("Права группы"))
 
     class Meta:
         ordering = ["name"]

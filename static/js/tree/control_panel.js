@@ -1,24 +1,29 @@
+// js/tree/control_panel.js
+
 import { api } from '../core/api.js';
 import { showToast } from '../core/toast.js';
 import { EntityEditor } from './entity_editor.js';
 import { confirmAction } from '../core/confirm.js';
 
+const asArray = value => Array.isArray(value) ? value : Array.isArray(value?.results) ? value.results : [];
+
 export class ControlPanel {
   constructor({ nodeEditor }) {
     this.nodeEditor = nodeEditor;
     this.activeTab = 'dashboard';
-    this.permissionData = {
-      permissions: [],
-      is_superuser: false,
-    };
-
+    this.permissionData = { permissions: [], is_superuser: false, is_staffed: false };
     this.overlay = null;
     this.panel = null;
     this.content = null;
     this.bubble = null;
     this.tabs = [];
+    this.nodes = [];
 
-    this.entityEditor = new EntityEditor(() => this._renderTab());
+    this.entityEditor = new EntityEditor(() => this._renderTab(), { canManagePermissions: false });
+  }
+
+  render(nodes) {
+    this.nodes = nodes;
   }
 
   async init() {
@@ -63,7 +68,7 @@ export class ControlPanel {
   // --------------------------------------------------
 
   _hasPermission(permission) {
-    if (this.permissionData.is_superuser) {
+    if (this.permissionData.is_superuser || this.permissionData.is_staffed) {
       return true;
     }
 
@@ -964,7 +969,7 @@ export class ControlPanel {
   // --------------------------------------------------
 
   async _renderApi(container) {
-    const routes = await api.getDebugRoutes();
+    const routes = await api.getApiRoutes();
     const apiRoutes = routes.filter(route => route.path.includes('api/'));
 
     container.innerHTML = `
@@ -1112,8 +1117,8 @@ export class ControlPanel {
 
         if (entityType === 'node') {
           try {
-            const nodes = await api.getNodes();
-            const node = nodes.find(item => String(item.id) === id);
+            // const nodes = await api.getNodes();
+            const node = this.nodes.find(item => String(item.id) === id);
 
             if (node) {
               this.nodeEditor.open(node);

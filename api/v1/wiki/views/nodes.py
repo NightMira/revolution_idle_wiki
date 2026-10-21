@@ -8,7 +8,9 @@ from api.v1.wiki.serializers.nodes import NodeSerializer, NodeCreateSerializer
 
 class NodeListView(APIView):
     def get(self, request):
-        nodes = GuideNode.objects.all()
+        nodes = GuideNode.objects.select_related(
+            "orbit", "category", "icon", "parent"
+        ).all()
         serializer = NodeSerializer(nodes, many=True)
         return Response(serializer.data)
 

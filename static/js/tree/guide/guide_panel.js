@@ -191,6 +191,7 @@ export class GuidePanel {
     });
     this._get('#gp-toggle-publish')?.addEventListener('click', () => {
       this.callbacks.onTogglePublish?.(this.currentNode.id, !this.currentNode.is_published);
+      this.updatePublishButton(!this.currentNode.is_published);
     });
   }
 

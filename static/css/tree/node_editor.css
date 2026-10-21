@@ -310,3 +310,276 @@
         transition: none;
     }
 }
+
+/* ============================================
+   Права группы
+   ============================================ */
+
+/* Контейнер секции прав */
+.permissions-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+}
+
+/* Заголовок и кнопки управления */
+.permissions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.permissions-title {
+    margin: 0;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Кнопки «Выбрать всё» / «Снять всё» */
+.permissions-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.permissions-actions button {
+    padding: 0.4rem 0.75rem;
+
+    color: #ccc;
+    font: inherit;
+    font-size: 0.8rem;
+
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.permissions-actions button:hover {
+    color: #fff;
+    background: rgba(138, 43, 226, 0.15);
+    border-color: rgba(138, 43, 226, 0.55);
+}
+
+.permissions-actions button:focus-visible {
+    outline: none;
+    border-color: #8a2be2;
+    box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
+}
+
+/* Прокручиваемый список прав */
+.permissions-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+
+    max-height: 280px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 0.25rem;
+}
+
+/* Карточка одного права */
+.permissions-list .permission-item {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.65rem;
+
+    min-width: 0;
+    padding: 0.75rem;
+
+    color: #ccc;
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Не растягиваем чекбокс на всю ширину */
+.permissions-list .permission-item input[type="checkbox"] {
+    flex: 0 0 auto;
+
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.1rem 0 0;
+
+    accent-color: #8a2be2;
+    cursor: pointer;
+}
+
+/* Название и описание права */
+.permission-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    min-width: 0;
+}
+
+.permission-name {
+    color: #eee;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.permission-description {
+    color: #888;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+}
+
+/* Наведение на карточку */
+.permissions-list .permission-item:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(138, 43, 226, 0.4);
+}
+
+/* Выбранное право */
+.permissions-list .permission-item:has(input[type="checkbox"]:checked) {
+    background: rgba(138, 43, 226, 0.1);
+    border-color: rgba(138, 43, 226, 0.45);
+}
+
+.permissions-list .permission-item:has(input[type="checkbox"]:checked)
+.permission-name {
+    color: #d9b8ff;
+}
+
+/* Фокус клавиатуры */
+.permissions-list .permission-item:has(input[type="checkbox"]:focus-visible) {
+    outline: 2px solid rgba(138, 43, 226, 0.7);
+    outline-offset: 2px;
+}
+
+/* Сообщение при отсутствии прав */
+.permissions-empty {
+    grid-column: 1 / -1;
+
+    padding: 1.25rem;
+    color: #888;
+    font-size: 0.9rem;
+    text-align: center;
+
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+}
+
+/* Мобильная версия */
+@media (max-width: 600px) {
+    .permissions-section {
+        padding: 0.75rem;
+    }
+
+    .permissions-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .permissions-actions {
+        width: 100%;
+    }
+
+    .permissions-actions button {
+        flex: 1 1 auto;
+    }
+
+    .permissions-list {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: 240px;
+    }
+}
+
+/* Уменьшение анимации */
+@media (prefers-reduced-motion: reduce) {
+    .permissions-actions button,
+    .permissions-list .permission-item {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   ENTITY EDITOR — icon preview protection
+   ========================================================= */
+
+/* Секция прав не должна сжимать соседние элементы */
+#entity-editor-body > .permissions-section {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* Превью иконки сохраняет заданные размеры */
+#entity-editor-body .icon-preview {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 62px;
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    min-height: 62px;
+
+    box-sizing: border-box;
+}
+
+/* Если превью находится внутри form-group */
+#entity-editor-body .form-group:has(> .icon-preview) {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* Чекбоксы не должны растягиваться до ширины контейнера */
+#entity-editor-body .permissions-list input[type="checkbox"] {
+    flex: 0 0 16px;
+
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    min-height: 16px;
+
+    padding: 0;
+}
+
+/* Список прав занимает доступную ширину, но не сжимает превью */
+#entity-editor-body .permissions-list {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+/* На мобильных устройствах учитываем размер мобильного превью */
+@media (max-width: 480px) {
+    #entity-editor-body .icon-preview {
+        flex-basis: 50px;
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        min-height: 50px;
+    }
+}

@@ -44,6 +44,7 @@ export class NodeEditor {
               <option value="">Без иконки</option>
             </select>
           </label>
+          <div class="icon-preview" id="icon-preview-box-node"></div>
           <label>Краткое описание <textarea id="node-short_description" rows="3"></textarea></label>
           <label class="checkbox-label">
             <input type="checkbox" id="node-is_published" checked> Опубликовано
@@ -138,7 +139,7 @@ export class NodeEditor {
 
   _populateFields(node) {
     document.getElementById('node-title').value = node.title || '';
-    document.getElementById('node-slug').value = node.slug || null;
+    // document.getElementById('node-slug').value = node.slug || '';
     document.getElementById('node-category').value = node.category?.id || '';
     document.getElementById('node-orbit').value = node.orbit?.id || '';
     document.getElementById('node-parent').value = node.parent || '';
@@ -151,7 +152,7 @@ export class NodeEditor {
 
   _clearFields() {
     document.getElementById('node-title').value = '';
-    document.getElementById('node-slug').value = null;
+    // document.getElementById('node-slug').value = null;
     document.getElementById('node-category').selectedIndex = 0;
     document.getElementById('node-orbit').selectedIndex = 0;
     document.getElementById('node-parent').selectedIndex = 0;
@@ -163,7 +164,7 @@ export class NodeEditor {
   }
 
   _collectData() {
-    const slug = document.getElementById('node-slug').value.trim();
+    // const slug = document.getElementById('node-slug').value.trim();
     const data = {
       title: document.getElementById('node-title').value,
       category: document.getElementById('node-category').value || null,
@@ -175,7 +176,7 @@ export class NodeEditor {
       is_published: document.getElementById('node-is_published').checked,
       is_main: document.getElementById('node-is_main').checked,
     };
-    if (slug) data.slug = slug;
+    // if (slug) data.slug = slug;
     return data;
   }
 

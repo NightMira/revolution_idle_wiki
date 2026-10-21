@@ -191,7 +191,7 @@ class ProfileService:
 				"name": group.name,
 			}
 
-		if user.is_superuser:
+		if user.is_superuser or user.is_staff:
 			return {
 				"color": "#ffd700",
 				"gradient": (
@@ -206,16 +206,6 @@ class ProfileService:
 				"icon_svg": "⭐",
 				"name": "Администратор",
 			}
-
-		if user.is_staff:
-			return {
-				"color": "#1e90ff",
-				"gradient": None,
-				"animation": None,
-				"icon_svg": None,
-				"name": "Модератор",
-			}
-
 
 		return {
 			"color": "#808080",

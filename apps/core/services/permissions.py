@@ -1,71 +1,63 @@
-from apps.core.models import UserGroup, InventoryItem
+# apps/core/services/permissions.py
+
+from apps.core.models import (
+    UserGroup,
+    InventoryItem,
+    Permission,
+)
+
 
 class PermissionsService:
-    PERMISSION_CHOICES = {
-        'wiki.manage_nodes': 'Управление нодами',
-        'wiki.publish_nodes': 'Публикация нод',
-        'wiki.manage_achievements': 'Управление достижениями',
-        'wiki.manage_themes': 'Управление темами',
-        'wiki.manage_categories': 'Управление категориями',
-        'wiki.manage_orbits': 'Управление орбитами',
-        'core.manage_users': 'Управление пользователями',
-        'core.manage_groups': 'Управление группами',
-        'social.moderate_posts': 'Модерация постов',
-    }
-
     @staticmethod
     def get_all_user_groups(user):
-        """Все группы пользователя (отображаемая + инвентарные)."""
         if not user.is_authenticated:
             return UserGroup.objects.none()
-        group_ids = set()
-        if user.group_id:
-            group_ids.add(user.group_id)
-        group_ids.update(
-            InventoryItem.objects.filter(user=user, item_type='group').values_list('item_id', flat=True)
-        )
-        return UserGroup.objects.filter(id__in=group_ids)
+
+        group_ids = InventoryItem.objects.filter(
+            user=user,
+            item_type="group",
+        ).values_list("item_id", flat=True)
+
+        from django.db.models import Q
+
+        return UserGroup.objects.filter(
+            Q(id=user.group_id) | Q(id__in=group_ids)
+        ).distinct()
 
     @staticmethod
     def get_all_permissions(user):
-        """Собрать все права из всех групп пользователя."""
         if not user.is_authenticated:
             return set()
-        perms = set()
-        for group in PermissionsService.get_all_user_groups(user):
-            perms.update(group.permissions or [])
-        return perms
+
+        return set(
+            Permission.objects.filter(
+                group_links__group__in=(
+                    PermissionsService.get_all_user_groups(user)
+                ),
+            ).values_list("key", flat=True)
+        )
+
+    @staticmethod
+    def has_perm(user, permission_key):
+        if not user.is_authenticated:
+            return False
+
+        # Django-суперпользователь имеет полный доступ.
+        if user.is_superuser or user.is_staffed:
+            return True
+        
+        return permission_key in (
+            PermissionsService.get_all_permissions(user)
+        )
+
+    @staticmethod
+    def can_manage_permissions(user):
+        return bool(
+            user.is_authenticated
+            and (user.is_superuser or user.is_staffed)
+        )
 
     @staticmethod
     def get_all_permission_choices():
-        return PERMISSION_CHOICES
-
-    @staticmethod
-    def has_perm(user, perm):
-        """Проверить наличие права, учитывая суперпользователя."""
-        if not user.is_authenticated:
-            return False
-        if user.is_staffed:
-            return True
-        return perm in PermissionsService.get_all_permissions(user)
-
-    # Удобные обёртки (оставлены для совместимости)
-    @staticmethod
-    def can_edit_node(user):
-        return PermissionsService.has_perm(user, 'wiki.manage_nodes')
-
-    @staticmethod
-    def can_publish_node(user):
-        return PermissionsService.has_perm(user, 'wiki.publish_nodes')
-
-    @staticmethod
-    def can_manage_users(user):
-        return PermissionsService.has_perm(user, 'core.manage_users')
-
-    @staticmethod
-    def can_access_admin(user):
-        return PermissionsService.has_perm(user, 'core.manage_users')
-
-    @staticmethod
-    def can_moderate_posts(user):
-        return PermissionsService.has_perm(user, 'social.moderate_posts')
+        return set(Permission.objects.order_by("key"))
+            

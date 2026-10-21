@@ -109,9 +109,7 @@ async function initializeApplication() {
 
       onTogglePublish: async (nodeId, newState) => {
         try {
-          await api.patch(`/wiki/nodes/${nodeId}/update/`, {
-            is_published: newState,
-          });
+          await api.updateNode(nodeId, {is_published: newState})
 
           await refreshTree();
         } catch (error) {
@@ -248,6 +246,7 @@ async function initTree() {
 
     renderer.render(treeData);
     miniRenderer?.render(treeData);
+    controlPanel.render(treeData.nodes);
 
     if (!selection) {
       selection = new Selection(

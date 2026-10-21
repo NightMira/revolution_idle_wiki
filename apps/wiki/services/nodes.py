@@ -10,7 +10,7 @@ class NodeService:
     @staticmethod
     @transaction.atomic
     def create_node(*, title, category, orbit, parent=None, order=0, icon=None,
-                    short_description="", full_guide="", is_published=True, slug=None):
+                    short_description="", full_guide="", is_main=False, is_published=False, slug=None):
         node = GuideNode.objects.create(
             title=title,
             slug=slug or "",
@@ -21,6 +21,7 @@ class NodeService:
             icon=icon,
             short_description=short_description,
             full_guide=full_guide,
+            is_main=is_main,
             is_published=is_published
         )
         return node
@@ -28,7 +29,7 @@ class NodeService:
     @staticmethod
     @transaction.atomic
     def update_node(node, data):
-        direct_fields = ["title", "slug", "order", "short_description", "full_guide", "is_published"]
+        direct_fields = ["title", "slug", "order", "short_description", "full_guide", "is_main", "is_published"]
         for field in direct_fields:
             if field in data:
                 setattr(node, field, data[field])

@@ -10,6 +10,7 @@ export class EntityEditor {
     this.currentEntity = null;
     this.currentId = null;
     this._createOverlay();
+    this._bindPermissionActions();
   }
 
   _createOverlay() {
@@ -66,7 +67,7 @@ export class EntityEditor {
             data = await api.getThemes();
             break;
           case 'group':
-            data = await api.getUserGroups();
+            data = await api.getGroups();
             break;
         }
       } catch (err) {
@@ -74,7 +75,12 @@ export class EntityEditor {
         return;
       }
     }
-    this._renderForm(entityType, data);
+    if(this.currentId) {
+      const dataid = data.find(item => item.id == this.currentId);
+      this._renderForm(entityType, dataid);
+    }
+    else this._renderForm(entityType, data);
+    
     this.overlay.classList.add('open');
   }
 
@@ -101,12 +107,12 @@ export class EntityEditor {
           <label>Название <input id="name" type="text" value="${this._esc(data.name)}"></label>
           <label>SVG-файл <input id="svg_file" type="file" accept=".svg"></label>
           <label>Или полный SVG-код <textarea id="svg_code" rows="8">${this._esc(data.svg_code)}</textarea></label>
-          <div class="icon-preview" id="icon-preview-box"></div>
+          <div class="icon-preview" id="icon-preview-box-icon"></div>
         `;
         setTimeout(() => {
           const codeInput = document.getElementById('svg_code');
           const fileInput = document.getElementById('svg_file');
-          const preview = document.getElementById('icon-preview-box');
+          const preview = document.getElementById('icon-preview-box-icon');
           const paint = (raw) => {
             if (!preview) return;
             let c = (raw || '').trim();
@@ -163,54 +169,195 @@ export class EntityEditor {
           <label>CSS-переменные (JSON) <textarea id="css_variables">${JSON.stringify(data.css_variables || {}, null, 2)}</textarea></label>
         `;
         break;
+      
       case 'group': {
-        const perms = data.permissions || [];
-        // Загружаем список всех прав асинхронно
-        let permOptions = '';
-        try {
-          const allPerms = await api.getPermissions();
-          permOptions = allPerms.map(p => `
-            <label class="checkbox-label">
-              <input type="checkbox" class="perm-checkbox" value="${p.key}" ${perms.includes(p.key) ? 'checked' : ''}>
-              ${p.label}
-            </label>
-          `).join('');
-        } catch {
-          // fallback – пустой список
-          permOptions = '<p>Не удалось загрузить права</p>';
+          const perms = data.permissions || [];
+          let permOptions = '';
+
+          // Проверяем, может ли пользователь редактировать права групп.
+          let canManagePermissions = false;
+
+          try {
+              const myPermissions = await api.getMyPermissions();
+              canManagePermissions = Boolean(
+                  myPermissions.is_superuser || myPermissions.is_staffed
+              );
+          } catch (error) {
+              console.error('Не удалось проверить права пользователя:', error);
+          }
+
+          // Загружаем список всех прав независимо от возможности редактирования.
+          try {
+              const allPerms = await api.getPermissions();
+
+              permOptions = allPerms.map(p => `
+                  <label class="permission-item">
+                      <input
+                          type="checkbox"
+                          class="perm-checkbox"
+                          value="${this._esc(p.key)}"
+                          ${perms.includes(p.key) ? 'checked' : ''}
+                          ${canManagePermissions ? '' : 'disabled'}
+                      >
+                      <span class="permission-info">
+                          <span class="permission-name">${this._esc(p.name)}</span>
+                          <span class="permission-description">
+                              ${this._esc(p.description || '')}
+                          </span>
+                      </span>
+                  </label>
+              `).join('');
+
+              if (!allPerms.length) {
+                  permOptions = '<p class="permissions-empty">Список прав пуст</p>';
+              }
+          } catch (error) {
+              console.error('Не удалось загрузить список прав:', error);
+              permOptions = '<p class="permissions-empty">Не удалось загрузить права</p>';
+          }
+
+          html = `
+              <label>
+                  Название
+                  <input id="name" type="text" value="${this._esc(data.name)}">
+              </label>
+
+              <label>
+                  Основной цвет
+                  <div class="color-input-group">
+                      <input
+                          type="text"
+                          id="color"
+                          value="${this._esc(data.color || '#ffffff')}"
+                          maxlength="7"
+                      >
+                  </div>
+              </label>
+
+              <label>
+                  Доп. цвета градиента (через запятую)
+                  <input
+                      id="gradient_colors"
+                      type="text"
+                      value="${this._esc(data.gradient_colors || '')}"
+                  >
+              </label>
+
+              <label>
+                  Длительность анимации (сек)
+                  <input
+                      id="animation_duration"
+                      type="number"
+                      step="0.1"
+                      value="${data.animation_duration || 3}"
+                  >
+              </label>
+
+              <label>
+                  Иконка
+                  <select id="icon">
+                      <option value="">Без иконки</option>
+                  </select>
+              </label>
+
+              <div class="icon-preview" id="icon-preview-box-group"></div>
+
+              <div class="permissions-section">
+                  <div class="permissions-header">
+                      <h3 class="permissions-title">Права группы</h3>
+
+                      ${
+                          canManagePermissions
+                              ? `
+                                  <div class="permissions-actions">
+                                      <button type="button" class="select-all-permissions">
+                                          Выбрать всё
+                                      </button>
+
+                                      <button type="button" class="deselect-all-permissions">
+                                          Снять всё
+                                      </button>
+                                  </div>
+                              `
+                              : ''
+                      }
+                  </div>
+
+                  <div class="permissions-list">
+                      ${permOptions}
+                  </div>
+
+                  ${
+                      canManagePermissions
+                          ? ''
+                          : '<p class="permissions-readonly-note">У вас нет прав для изменения разрешений этой группы.</p>'
+                  }
+              </div>
+          `;
+
+          // Загружаем иконки после создания HTML.
+          
+            const icons = await api.getIcons();
+
+            setTimeout(() => {
+                const iconSelect = document.getElementById('icon');
+                const preview = document.getElementById('icon-preview-box-group');
+
+                if (!iconSelect || !preview) return;
+
+                icons.forEach(icon => {
+                    const option = document.createElement('option');
+                    option.value = icon.id;
+                    option.textContent = icon.name;
+
+                    if (String(data.icon) === String(icon.id)) {
+                        option.selected = true;
+                    }
+
+                    iconSelect.appendChild(option);
+                });
+
+                const updateIconPreview = () => {
+                    const selectedId = iconSelect.value;
+                    const selectedIcon = icons.find(
+                        icon => String(icon.id) === String(selectedId)
+                    );
+                    
+
+                    if (!selectedIcon) {
+                        preview.innerHTML = '';
+                        return;
+                    }
+
+                    let content = (selectedIcon.svg_code || '').trim();
+
+                    if (/^<svg\b/i.test(content)) {
+                        content = content
+                            .replace(/\s(width|height)="[^"]*"/gi, '')
+                            .replace(/<svg\b/i, '<svg width="48" height="48"');
+                        preview.innerHTML = content;
+                    } else if (content) {
+                        preview.innerHTML = `
+                            <svg viewBox="0 0 124 124"
+                                width="48"
+                                height="48"
+                                fill="none">
+                                ${content}
+                            </svg>
+                        `;
+                        console.log("23");
+                    } else {
+                        preview.innerHTML = '';
+                    }
+                };
+
+                updateIconPreview();
+                iconSelect.addEventListener('change', updateIconPreview);
+            }, 0);
+
+          break;
         }
 
-        html = `
-          <label>Название <input id="name" type="text" value="${this._esc(data.name)}"></label>
-          <label>Основной цвет
-            <div class="color-input-group">
-              <input type="color" id="color" value="${data.color || '#ffffff'}">
-              <input type="text" id="color_hex" value="${data.color || '#ffffff'}" maxlength="7">
-            </div>
-          </label>
-          <label>Доп. цвета градиента (через запятую) <input id="gradient_colors" type="text" value="${this._esc(data.gradient_colors)}"></label>
-          <label>Длительность анимации (сек) <input id="animation_duration" type="number" step="0.1" value="${data.animation_duration || 3}"></label>
-          <label>Иконка
-            <select id="group-icon">
-              <option value="">Без иконки</option>
-            </select>
-          </label>
-          <fieldset>
-            <legend>Права группы</legend>
-            ${permOptions}
-          </fieldset>
-        `;
-        const icons = await api.getIcons();
-        const iconSelect = document.getElementById('group-icon');
-        icons.forEach(icon => {
-          const option = document.createElement('option');
-          option.value = icon.id;
-          option.textContent = icon.name;
-          if (data.icon === icon.id) option.selected = true;
-          iconSelect.appendChild(option);
-        });
-        break;
-      }
       default:
         html = '<p>Неизвестный тип сущности</p>';
     }
@@ -233,6 +380,45 @@ export class EntityEditor {
       }
     });
     return data;
+  }
+
+  _bindPermissionActions() {
+    if (!this.overlay || this.overlay.dataset.permissionActionsBound === 'true') {
+        return;
+    }
+
+    this.overlay.dataset.permissionActionsBound = 'true';
+
+    this.overlay.addEventListener('click', (event) => {
+        const button = event.target.closest(
+            '.select-all-permissions, .deselect-all-permissions'
+        );
+
+        if (!button || !this.overlay.contains(button)) {
+            return;
+        }
+
+        const section = button.closest('.permissions-section');
+
+        if (!section) {
+            return;
+        }
+
+        const checkboxes = section.querySelectorAll('.perm-checkbox');
+
+        const shouldSelect = button.classList.contains('select-all-permissions');
+
+        checkboxes.forEach((checkbox) => {
+            if (checkbox.checked !== shouldSelect) {
+                checkbox.checked = shouldSelect;
+
+                // Сообщаем остальному коду об изменении состояния.
+                checkbox.dispatchEvent(
+                    new Event('change', { bubbles: true })
+                );
+            }
+        });
+    });
   }
 
   async save() {
@@ -296,6 +482,7 @@ export class EntityEditor {
     const svgCode = document.getElementById('svg_code').value;
     const fileInput = document.getElementById('svg_file');
     const formData = new FormData();
+    let res;
     formData.append('name', name || `Icon-${crypto.randomUUID().slice(0,6)}`);
     if (fileInput.files.length > 0) {
       formData.append('svg_file', fileInput.files[0]);
@@ -306,13 +493,6 @@ export class EntityEditor {
       return;
     }
 
-    const url = `/api/v1/common/icons/${this.currentId ? `${this.currentId}/` : ''}`;
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-    const options = {
-      method: this.currentId ? 'PATCH' : 'POST',
-      headers: csrfToken ? { 'X-CSRFToken': csrfToken } : {},
-      body: formData,
-    };
     try {
       if (this.currentId) {
         res = await api.updateIcon(this.currentId, formData);
